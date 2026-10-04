@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cme-sentinel-core"
+version = "0.1.0"
+description = "Core físico puro (sin I/O): propagación, cono CME, incertidumbre, riesgo"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "pydantic>=2.9",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["cme_sentinel_core*"]
