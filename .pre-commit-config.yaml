@@ -1,0 +1,53 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: ^data/|\.parquet$|\.csv$|node_modules/
+      - id: end-of-file-fixer
+        exclude: ^data/|\.parquet$|\.csv$|node_modules/
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-added-large-files
+        args: ['--maxkb=10240']
+        exclude: ^data/|\.parquet$|\.csv$
+      - id: mixed-line-ending
+        args: ['--fix=lf']
+      - id: detect-merge-conflict
+      - id: check-case-conflict
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff
+        args: ['--fix']
+        exclude: ^notebooks/
+      - id: ruff-format
+        exclude: ^notebooks/
+
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.11.2
+    hooks:
+      - id: mypy
+        additional_dependencies: []
+        exclude: ^(notebooks/|tests/fixtures/)
+
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: v4.0.0-alpha.8
+    hooks:
+      - id: prettier
+        exclude: ^(data/|\.venv/|node_modules/|dist/|build/|\.parquet$|\.csv$)
+
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.14.0
+    hooks:
+      - id: markdownlint-cli2
+        args: ['--fix']
+        exclude: ^(data/|\.venv/|node_modules/|CHANGELOG.md)
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.20.0
+    hooks:
+      - id: gitleaks
+        exclude: ^(data/|\.parquet$|\.csv$)
