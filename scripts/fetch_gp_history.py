@@ -40,15 +40,13 @@ Usage
 from __future__ import annotations
 
 import argparse
-import csv
 import io
-import json
 import logging
 import os
 import sys
 import time
 from collections.abc import Iterator, Sequence
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -60,7 +58,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _progress import (  # noqa: E402
     read_progress_file,
     save_progress_preserving,
-    write_parquet_atomic,
 )
 
 # ---------------------------------------------------------------------------
@@ -79,7 +76,7 @@ PROGRESS_FILE = DATA_DIR / ".progress.json"
 ENV_FILE = PROJECT_ROOT / ".env"
 
 # Default range: from the dawn of the catalog era to today.
-DEFAULT_START = datetime(1960, 1, 1, tzinfo=timezone.utc)
+DEFAULT_START = datetime(1960, 1, 1, tzinfo=UTC)
 
 # Columns returned by gp_history, in API order (from the Space-Track
 # model definition page). These are assigned to the CSV data we download.
@@ -192,12 +189,12 @@ def initial_window_days(year: int) -> int:
     fetched in bigger windows to reduce the number of requests.
     """
     if year >= 2020:
-        return 30          # ~monthly
+        return 30  # ~monthly
     if year >= 2016:
-        return 91          # ~quarterly
+        return 91  # ~quarterly
     if year >= 2008:
-        return 182         # ~bi-annual
-    return 365             # yearly (or larger) for the old catalog
+        return 182  # ~bi-annual
+    return 365  # yearly (or larger) for the old catalog
 
 
 def make_windows(start: datetime, end: datetime) -> list[tuple[datetime, datetime]]:
@@ -214,9 +211,7 @@ def make_windows(start: datetime, end: datetime) -> list[tuple[datetime, datetim
         window_end = min(cursor + step, end)
         # Make sure the window does not spill into the next calendar year.
         if window_end.year != cursor.year and window_end != end:
-            window_end = datetime(
-                cursor.year, 12, 31, 23, 59, 59, 999999, tzinfo=timezone.utc
-            )
+            window_end = datetime(cursor.year, 12, 31, 23, 59, 59, 999999, tzinfo=UTC)
         windows.append((cursor, window_end))
         cursor = window_end + timedelta(microseconds=1)
     return windows
@@ -283,7 +278,9 @@ def parse_batch(lines: list[str]) -> pd.DataFrame:
 def normalize_dtypes(df: pd.DataFrame) -> pd.DataFrame:
     """Convert string columns into proper pandas/Parquet types."""
     for col in DATETIME_COLUMNS:
-        df[col] = pd.to_datetime(df[col], errors="coerce", utc=True)
+        # ISO-8601 is the only shape the API emits; being explicit avoids
+        # pandas guessing element by element, which warns and is slower.
+        df[col] = pd.to_datetime(df[col], errors="coerce", utc=True, format="ISO8601")
     for col in FLOAT_COLUMNS:
         df[col] = pd.to_numeric(df[col], errors="coerce")
     for col in INT_COLUMNS:
@@ -294,7 +291,7 @@ def normalize_dtypes(df: pd.DataFrame) -> pd.DataFrame:
 
 def first_line_is_header(first_line: str) -> bool:
     """Detect whether the API prefixed the stream with the field-name row."""
-    probe = first_line.strip().strip('""').split(",")[0].strip('"')
+    probe = first_line.strip().removeprefix('"').split(",")[0].strip('"')
     return probe == COLUMNS[0]
 
 
@@ -372,7 +369,10 @@ def fetch_window(
             LOG.warning(
                 "  Truncated download: %d rows written before the stream failed; "
                 "window %s -> %s stays pending: %s",
-                total_rows, start.isoformat(), end.isoformat(), exc,
+                total_rows,
+                start.isoformat(),
+                end.isoformat(),
+                exc,
             )
             if batch:
                 total_rows += flush_batch(batch, year_dir, prefix, batch_index, year)
@@ -432,7 +432,10 @@ def fetch_window_with_retries(
             backoff = min_interval * (2**attempt)
             LOG.warning(
                 "  Attempt %d/%d failed: %s - retrying in %.1fs",
-                attempt, MAX_RETRIES, exc, backoff,
+                attempt,
+                MAX_RETRIES,
+                exc,
+                backoff,
             )
             time.sleep(backoff)
     raise last_exc  # type: ignore[misc]
@@ -460,12 +463,20 @@ def fetch_window_with_subdivision(
     span_days = (end - start).total_seconds() / 86_400
     LOG.info(
         "Fetching %s -> %s (%.1f days, depth=%d)",
-        start.isoformat(), end.isoformat(), span_days, depth,
+        start.isoformat(),
+        end.isoformat(),
+        span_days,
+        depth,
     )
 
     try:
         rows, batches = fetch_window_with_retries(
-            st, start, end, fmt, batch_size, min_interval,
+            st,
+            start,
+            end,
+            fmt,
+            batch_size,
+            min_interval,
         )
         completed.add(key)
         save_progress(completed)
@@ -480,21 +491,40 @@ def fetch_window_with_subdivision(
         if too_small or too_deep:
             LOG.error(
                 "  Cannot split further (%s days, depth=%d); window %s is left "
-                "PENDING and will be retried on the next run.", span_days, depth, key,
+                "PENDING and will be retried on the next run.",
+                span_days,
+                depth,
+                key,
             )
             return 0
 
         left, right = split_window(start, end)
         LOG.info(
             "  Splitting into %s -> %s and %s -> %s",
-            left[0].isoformat(), left[1].isoformat(),
-            right[0].isoformat(), right[1].isoformat(),
+            left[0].isoformat(),
+            left[1].isoformat(),
+            right[0].isoformat(),
+            right[1].isoformat(),
         )
         rows_left = fetch_window_with_subdivision(
-            st, left[0], left[1], fmt, batch_size, completed, min_interval, depth + 1,
+            st,
+            left[0],
+            left[1],
+            fmt,
+            batch_size,
+            completed,
+            min_interval,
+            depth + 1,
         )
         rows_right = fetch_window_with_subdivision(
-            st, right[0], right[1], fmt, batch_size, completed, min_interval, depth + 1,
+            st,
+            right[0],
+            right[1],
+            fmt,
+            batch_size,
+            completed,
+            min_interval,
+            depth + 1,
         )
         return rows_left + rows_right
 
@@ -519,14 +549,18 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--end",
-        default=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        default=datetime.now(UTC).strftime("%Y-%m-%d"),
         help="End date (YYYY-MM-DD, UTC). Default: today.",
     )
     parser.add_argument(
         "--format",
         default="csv",
-        choices=["csv", "json"],
-        help="API format to request. 'csv' is the most compact.",
+        choices=["csv"],
+        help=(
+            "API format to request. Only 'csv' is supported: the parser and the "
+            "column mapping are built for it, and it is by far the most compact "
+            "for a multi-GB catalogue."
+        ),
     )
     parser.add_argument(
         "--batch-size",
@@ -563,16 +597,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     password = os.getenv("SPACE_TRACK_PASSWORD")
     if not identity or not password:
         LOG.error(
-            "Missing credentials. Set SPACE_TRACK_EMAIL and "
-            "SPACE_TRACK_PASSWORD in %s", ENV_FILE
+            "Missing credentials. Set SPACE_TRACK_EMAIL and SPACE_TRACK_PASSWORD in %s",
+            ENV_FILE,
         )
         return 1
 
     # --- Date range -----------------------------------------------------
-    start = datetime.fromisoformat(args.start).replace(tzinfo=timezone.utc)
-    end = datetime.fromisoformat(args.end).replace(tzinfo=timezone.utc)
-    if end.date() >= datetime.now(timezone.utc).date():
-        end = datetime.now(timezone.utc)
+    start = datetime.fromisoformat(args.start).replace(tzinfo=UTC)
+    end = datetime.fromisoformat(args.end).replace(tzinfo=UTC)
+    if end.date() >= datetime.now(UTC).date():
+        end = datetime.now(UTC)
     if start >= end:
         LOG.error("--start must be before --end.")
         return 1
@@ -588,15 +622,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             LOG.info("Logged in to Space-Track as %s", identity)
 
             windows = make_windows(start, end)
-            LOG.info("Planned %d time windows from %s to %s.",
-                     len(windows), start.date(), end.date())
+            LOG.info(
+                "Planned %d time windows from %s to %s.",
+                len(windows),
+                start.date(),
+                end.date(),
+            )
 
-            processed = 0
+            downloaded = 0
             for win_start, win_end in windows:
-                if args.limit is not None and processed >= args.limit:
+                if args.limit is not None and downloaded >= args.limit:
                     LOG.info("--limit reached; stopping.")
                     break
-                fetch_window_with_subdivision(
+                rows = fetch_window_with_subdivision(
                     st,
                     win_start,
                     win_end,
@@ -605,7 +643,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                     completed,
                     args.min_interval,
                 )
-                processed += 1
+                # Only count a window that actually fetched something, so
+                # --limit measures downloads rather than windows considered.
+                if rows:
+                    downloaded += 1
 
             LOG.info("Done.")
             return 0

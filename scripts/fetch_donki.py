@@ -45,8 +45,9 @@ import os
 import sys
 import time
 from collections.abc import Sequence
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 import requests
@@ -76,7 +77,7 @@ ENDPOINTS = {
     "HSS": "/DONKI/HSS",
 }
 
-DEFAULT_START = datetime(2010, 1, 1, tzinfo=timezone.utc)
+DEFAULT_START = datetime(2010, 1, 1, tzinfo=UTC)
 
 MAX_RETRIES = 3
 DEFAULT_MIN_INTERVAL = 5.0
@@ -121,7 +122,7 @@ def get_json(
     params: dict[str, str],
     min_interval: float,
     api_key: str | None = None,
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     for attempt in range(1, MAX_RETRIES + 1):
         time.sleep(min_interval)
         try:
@@ -142,21 +143,27 @@ def get_json(
             backoff = min_interval * (2**attempt)
             LOG.warning(
                 "  Attempt %d/%d failed: %s - retrying in %.1fs",
-                attempt, MAX_RETRIES, redact(str(exc), api_key), backoff,
+                attempt,
+                MAX_RETRIES,
+                redact(str(exc), api_key),
+                backoff,
             )
             time.sleep(backoff)
         except (requests.RequestException, RuntimeError) as exc:
             backoff = min_interval * (2**attempt)
             LOG.warning(
                 "  Attempt %d/%d failed: %s - retrying in %.1fs",
-                attempt, MAX_RETRIES, redact(str(exc), api_key), backoff,
+                attempt,
+                MAX_RETRIES,
+                redact(str(exc), api_key),
+                backoff,
             )
             time.sleep(backoff)
     raise RuntimeError(f"GET {url} failed after {MAX_RETRIES} retries")
 
 
-def flatten_record(rec: dict) -> dict:
-    out: dict = {}
+def flatten_record(rec: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
     for key, value in rec.items():
         if isinstance(value, list):
             out[f"{key}_count"] = len(value)
@@ -190,22 +197,24 @@ def fetch_endpoint_year(
     api_key: str,
     min_interval: float,
 ) -> int:
-    start = datetime(year, 1, 1, tzinfo=timezone.utc)
-    end = datetime(year, 12, 31, tzinfo=timezone.utc)
+    start = datetime(year, 1, 1, tzinfo=UTC)
+    end = datetime(year, 12, 31, tzinfo=UTC)
     params = {
         "startDate": start.strftime("%Y-%m-%d"),
         "endDate": end.strftime("%Y-%m-%d"),
         "api_key": api_key,
     }
     url = BASE_URL + ENDPOINTS[endpoint]
-    LOG.info("Fetching DONKI %s year %d (%s -> %s)", endpoint, year, start.year, end.year)
+    LOG.info(
+        "Fetching DONKI %s year %d (%s -> %s)", endpoint, year, start.year, end.year
+    )
     records = get_json(session, url, params, min_interval, api_key)
     if not records:
         LOG.info("  %s year %d empty", endpoint, year)
         return 0
     df = pd.DataFrame([flatten_record(r) for r in records])
     df["source_endpoint"] = endpoint
-    df["fetched_at"] = datetime.now(timezone.utc)
+    df["fetched_at"] = datetime.now(UTC)
     year_dir = OUT_DIR / f"{endpoint}/year={year}"
     year_dir.mkdir(parents=True, exist_ok=True)
     path = year_dir / "part-00000.parquet"
@@ -225,7 +234,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--endpoints",
         default=",".join(ENDPOINTS),
         help="Comma-separated subset of endpoints. Default: all "
-             f"({', '.join(ENDPOINTS)}).",
+        f"({', '.join(ENDPOINTS)}).",
     )
     parser.add_argument(
         "--start",
@@ -234,7 +243,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--end",
-        default=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        default=datetime.now(UTC).strftime("%Y-%m-%d"),
         help="End date (YYYY-MM-DD, UTC). Default: today.",
     )
     parser.add_argument(
@@ -270,7 +279,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not api_key:
         LOG.error(
             "Missing NASA API key. Set NASA_API_KEY in %s (get one free at "
-            "https://api.nasa.gov) or pass --api-key.", ENV_FILE,
+            "https://api.nasa.gov) or pass --api-key.",
+            ENV_FILE,
         )
         return 1
 
@@ -280,10 +290,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         LOG.error("Unknown endpoints: %s", ", ".join(unknown))
         return 1
 
-    start = datetime.fromisoformat(args.start).replace(tzinfo=timezone.utc)
-    end = datetime.fromisoformat(args.end).replace(tzinfo=timezone.utc)
-    if end.date() >= datetime.now(timezone.utc).date():
-        end = datetime.now(timezone.utc)
+    start = datetime.fromisoformat(args.start).replace(tzinfo=UTC)
+    end = datetime.fromisoformat(args.end).replace(tzinfo=UTC)
+    if end.date() >= datetime.now(UTC).date():
+        end = datetime.now(UTC)
     if start >= end:
         LOG.error("--start must be before --end.")
         return 1
@@ -291,8 +301,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     completed = set() if args.reset else load_progress()
     LOG.info("Output directory: %s", OUT_DIR)
     LOG.info("Endpoints: %s", ", ".join(endpoints))
-    LOG.info("Completed (endpoint, year) pairs so far: %d",
-             sum(1 for k in completed if k.startswith("donki:")))
+    LOG.info(
+        "Completed (endpoint, year) pairs so far: %d",
+        sum(1 for k in completed if k.startswith("donki:")),
+    )
 
     session = requests.Session()
     session.headers.update({"User-Agent": "cme-sentinel/0.1 (research download)"})
@@ -308,7 +320,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 LOG.info("Skipping %s (already done).", key)
                 continue
             try:
-                rows = fetch_endpoint_year(session, endpoint, year, api_key, args.min_interval)
+                rows = fetch_endpoint_year(
+                    session, endpoint, year, api_key, args.min_interval
+                )
                 completed.add(key)
                 save_progress(completed)
                 downloaded += 1

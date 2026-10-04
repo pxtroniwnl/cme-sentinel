@@ -70,7 +70,7 @@ import logging
 import sys
 import time
 from collections.abc import Sequence
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -91,7 +91,7 @@ PROGRESS_FILE = DATA_DIR / ".progress.json"
 HAPI_BASE = "https://cdaweb.gsfc.nasa.gov/hapi"
 DATASET_ID = "OMNI_HRO_5MIN"
 
-DEFAULT_START = datetime(1963, 1, 1, tzinfo=timezone.utc)
+DEFAULT_START = datetime(1963, 1, 1, tzinfo=UTC)
 
 MAX_RETRIES = 3
 DEFAULT_MIN_INTERVAL = 3.0
@@ -132,7 +132,10 @@ def save_progress(completed: set[str]) -> None:
 
 
 def hapi_get(
-    session: requests.Session, path: str, params: dict[str, str] | None, min_interval: float
+    session: requests.Session,
+    path: str,
+    params: dict[str, str] | None,
+    min_interval: float,
 ) -> requests.Response:
     for attempt in range(1, MAX_RETRIES + 1):
         time.sleep(min_interval)
@@ -144,17 +147,23 @@ def hapi_get(
             status = exc.response.status_code if exc.response is not None else 0
             if status < 500:
                 raise
-            backoff = min_interval * (2 ** attempt)
+            backoff = min_interval * (2**attempt)
             LOG.warning(
                 "  Attempt %d/%d failed: %s - retrying in %.1fs",
-                attempt, MAX_RETRIES, exc, backoff,
+                attempt,
+                MAX_RETRIES,
+                exc,
+                backoff,
             )
             time.sleep(backoff)
         except requests.RequestException as exc:
-            backoff = min_interval * (2 ** attempt)
+            backoff = min_interval * (2**attempt)
             LOG.warning(
                 "  Attempt %d/%d failed: %s - retrying in %.1fs",
-                attempt, MAX_RETRIES, exc, backoff,
+                attempt,
+                MAX_RETRIES,
+                exc,
+                backoff,
             )
             time.sleep(backoff)
     raise RuntimeError(f"GET {HAPI_BASE}{path} failed after {MAX_RETRIES} retries")
@@ -196,7 +205,11 @@ def normalize_dtypes(
     df: pd.DataFrame, fills: dict[str, float | None] | None = None
 ) -> pd.DataFrame:
     if "Time" in df.columns:
-        df["EPOCH"] = pd.to_datetime(df.pop("Time"), errors="coerce", utc=True)
+        # HAPI always emits ISO-8601; stating it avoids pandas inferring the
+        # format element by element, which warns and is slower.
+        df["EPOCH"] = pd.to_datetime(
+            df.pop("Time"), errors="coerce", utc=True, format="ISO8601"
+        )
     for col in df.columns:
         if col == "EPOCH":
             continue
@@ -234,8 +247,8 @@ def fetch_year(
     fills: dict[str, float | None] | None = None,
     allow_narrow: bool = False,
 ) -> int:
-    start = datetime(year, 1, 1, tzinfo=timezone.utc)
-    end = datetime(year, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
+    start = datetime(year, 1, 1, tzinfo=UTC)
+    end = datetime(year, 12, 31, 23, 59, 59, tzinfo=UTC)
     params: dict[str, str] = {
         "id": DATASET_ID,
         "time.min": start.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -296,7 +309,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--end",
-        default=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        default=datetime.now(UTC).strftime("%Y-%m-%d"),
         help="End date (YYYY-MM-DD, UTC). Default: today.",
     )
     parser.add_argument(
@@ -327,17 +340,19 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
 
-    start = datetime.fromisoformat(args.start).replace(tzinfo=timezone.utc)
-    end = datetime.fromisoformat(args.end).replace(tzinfo=timezone.utc)
-    if end.date() >= datetime.now(timezone.utc).date():
-        end = datetime.now(timezone.utc)
+    start = datetime.fromisoformat(args.start).replace(tzinfo=UTC)
+    end = datetime.fromisoformat(args.end).replace(tzinfo=UTC)
+    if end.date() >= datetime.now(UTC).date():
+        end = datetime.now(UTC)
     if start >= end:
         LOG.error("--start must be before --end.")
         return 1
 
     completed = set() if args.reset else load_progress()
     LOG.info("Output directory: %s", OUT_DIR)
-    LOG.info("Completed years so far: %d", sum(1 for k in completed if k.startswith("omni:")))
+    LOG.info(
+        "Completed years so far: %d", sum(1 for k in completed if k.startswith("omni:"))
+    )
 
     session = requests.Session()
     session.headers.update({"User-Agent": "cme-sentinel/0.1 (research download)"})

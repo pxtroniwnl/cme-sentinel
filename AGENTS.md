@@ -92,6 +92,10 @@ DONKI/OMNI ni lo uses en el análisis causal.
 ## Comandos
 
 - Setup: `python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`
+- Calidad: `pytest` (77 tests en `tests/`, sin red), `ruff check scripts/ tests/`,
+  `ruff format`, `mypy scripts/`. Configuración en `pyproject.toml`; extras de
+  dev vía `pip install -e ".[dev]"`. Los tests usan Parquets sintéticos en
+  `tests/fixtures/`, uno por gotcha, así que corren sin `data/` ni credenciales.
 - Descarga orbital: `python scripts/fetch_gp_history.py --start 2000-01-01` —
   **siempre acotar `--start`**: el archivo completo son ~12 GB y no entra en la
   partición raíz. Resume automático; `--limit 5` para pruebas; `--reset` solo
@@ -159,8 +163,9 @@ DONKI/OMNI ni lo uses en el análisis causal.
   Además **no sobrescribe** una partición completa con un fetch de menos
   columnas sin `--reset`: sin ese guard una prueba con `--parameters SYM_H`
   borra en silencio las otras 45 columnas del año.
-- Gotcha OMNI: las columnas con extremo horario llevan sufijo (`BZ_GSM_max`,
-  `AE_INDEX_max`, `PR-FLX_10_max`); `SYM_H`/`SYM_D` son `min` sin sufijo. El
+- Gotcha OMNI: las columnas con extremo horario llevan sufijo (`BZ_GSM_min`,
+  `AE_INDEX_max`, `PR-FLX_10_max`); `SYM_H`/`SYM_D` son `min` **sin** sufijo
+  (excepción deliberada, ver `AGG_MIN_SUFFIXED`). El
   mapeo es **posicional** según el orden de `/info`: un corrimiento de columnas
   no daría error visible, así que hay que revalidar contra valores conocidos
   (mínimos anuales de `SYM_H`) si se toca el dataset o el script.
@@ -184,14 +189,41 @@ DONKI/OMNI ni lo uses en el análisis causal.
   de `completed` a mano.
 - Gotcha DONKI: las fechas son **strings ISO-8601 en UTC**, no timestamps;
   convertir con `pd.to_datetime(..., utc=True, format="mixed")`.
-- Gotcha OMNI: **`BZ_GSM` se agrega con `AGG_MAX` en `scripts/fetch_omni.py:95`**
-  (y el comentario de `scripts/fetch_omni.py:44` lo justifica explícitamente),
-  pero para la eyección sur interesa el **mínimo**, no el máximo: la
-  reconexión ocurre con `BZ` más negativo. `BZ_GSM_max` representa el campo
-  *norte*, no el sur, así que no sirve para el sideways. Corregir el `agg`
-  a `min` y re-descargar antes de usar la dirección del campo IMF.
+- Gotcha OMNI (RESUELTO): **`BZ_GSM` se agregaba con `AGG_MAX`**, o sea que
+  los parquets guardaban el extremo *norte* y cualquier umbral de reconexión
+  sur usaba el campo equivocado. Ahora está en `AGG_MIN` y la columna es
+  `BZ_GSM_min` (ver `AGG_MIN_SUFFIXED` en `scripts/fetch_omni.py`). Congelado
+  por `tests/test_fetch_omni.py::test_bz_gsm_south_component_is_preserved`,
+  cuyo fixture es asimétrico a propósito para que un `max` no pase por
+  accidente. Todos los años se re-descargaron con `--reset`.
+- Gotcha collectors: `data/.progress.json` es un archivo **compartido por los
+  4 scripts**. Cada uno escribe solo sus claves, pero antes cada uno
+  reescribía el archivo entero y **borraba las claves de los otros** (la
+  `frontier` de Gunter ya se perdió una vez en disco). Ahora todas las
+  escrituras pasan por `save_progress_preserving` en `scripts/_progress.py`,
+  que fusiona en vez de pisar. Cubierto por
+  `tests/test_progress_contract.py`.
+- Gotcha collectors: un `--reset` de un solo script **no** debe borrar el
+  estado de los demás. `--reset` limpia el set en memoria de ese script, pero
+  las claves ajenas sobreviven en disco.
+- Gotcha collectors: **nunca marcar una ventana como completa si el stream se
+  cortó**. `fetch_gp_history.fetch_window` levanta `PartialWindowError` si
+  escribe filas y después falla: los datos en disco son válidos (no se borran),
+  pero la ventana queda pendiente y se subdivide. Reintentar la misma ventana
+  duplicaría las filas ya escritas, por eso ese caso no pasa por el retry normal.
+- Gotcha collectors: **escritura atómica**. Los 4 collectors escriben a `.tmp`
+  y hacen `os.replace` (`write_parquet_atomic`), así que un `kill -9` a mitad
+  no deja un parquet truncado que se lee como "válido".
+- Gotcha collectors: `--limit` cuenta **descargas**, no ventanas consideradas.
+  Si contaba las omitidas, `--limit 1` sobre datos ya completos no bajaba nada
+  y parecía un bug de red.
+- Gotcha Gunter's: `load_existing` **no** debe tragar una excepción y devolver
+  `[]`; eso hacía que `flush` reescribiera `tables.parquet` solo con las filas
+  nuevas, perdiendo el corpus entero. Ahora levanta `CorpusUnreadableError`.
 - Gotcha: en los parquet de `gp_history`, `DECAY_DATE` activo es `""` (no
-  `NaN`) → filtrar con `.astype(str).ne("")`.
+  `NaN`) → filtrar con `.astype(str).ne("")`. Por eso `DECAY_DATE` está
+  **deliberadamente fuera** de `DATETIME_COLUMNS`: parsearlo lo volvería
+  `NaT`, y `str(NaT) != ""` haría que todo objeto vivo pareciera decaído.
 - Gotcha Gunter's: el sitio sirve **alias duplicados** `/doc_sdat/doc_sdat/<pag>.htm`
   que redirigen al canónico. El crawler los normaliza y puede limpiarse con
   `--prune-aliases`; no volver a crawlear el sitio completo (lento y

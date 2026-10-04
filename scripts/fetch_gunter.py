@@ -41,19 +41,26 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import json
 import logging
 import sys
 import time
 from collections import deque
 from collections.abc import Sequence
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from urllib.parse import urljoin, urlparse, urldefrag, urlunsplit
+from typing import Any, cast
+from urllib.parse import urldefrag, urljoin, urlparse, urlunsplit
 
 import pandas as pd
 import requests
 from bs4 import BeautifulSoup
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _progress import (  # noqa: E402
+    read_progress_file,
+    save_progress_preserving,
+    write_parquet_atomic,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
@@ -75,8 +82,23 @@ DEFAULT_DELAY = 1.5
 DEFAULT_MAX_PAGES = 8000
 SATELLITE_PREFIXES = ("/doc_sdat/", "/doc_sat/", "/directories/sat")
 SKIP_SUFFIX = (
-    ".gif", ".jpg", ".jpeg", ".png", ".css", ".js", ".pdf", ".zip",
-    ".ico", ".svg", ".webp", ".mp4", ".mov", ".ppt", ".kml", ".csv", ".dat",
+    ".gif",
+    ".jpg",
+    ".jpeg",
+    ".png",
+    ".css",
+    ".js",
+    ".pdf",
+    ".zip",
+    ".ico",
+    ".svg",
+    ".webp",
+    ".mp4",
+    ".mov",
+    ".ppt",
+    ".kml",
+    ".csv",
+    ".dat",
 )
 
 logging.basicConfig(
@@ -87,56 +109,59 @@ logging.basicConfig(
 LOG = logging.getLogger("fetch_gunter")
 
 
+class CorpusUnreadableError(RuntimeError):
+    """An existing corpus artefact could not be read back from disk."""
+
+
 def load_progress() -> tuple[set[str], deque[str]]:
-    if not PROGRESS_FILE.exists():
-        return set(), deque()
-    try:
-        data = json.loads(PROGRESS_FILE.read_text(encoding="utf-8"))
-        completed = set(data.get("completed", []))
-        frontier = deque(data.get("frontier", []))
-        return completed, frontier
-    except (json.JSONDecodeError, OSError):
-        LOG.warning("Could not read %s, starting from scratch.", PROGRESS_FILE)
-        return set(), deque()
-
-
-def save_progress(completed: set[str], frontier: deque[str]) -> None:
-    PROGRESS_FILE.parent.mkdir(parents=True, exist_ok=True)
-    PROGRESS_FILE.write_text(
-        json.dumps(
-            {"completed": sorted(completed), "frontier": list(dict.fromkeys(frontier))},
-            indent=2,
-        ),
-        encoding="utf-8",
+    data = read_progress_file(PROGRESS_FILE)
+    if not data:
+        LOG.warning("No progress at %s, starting from scratch.", PROGRESS_FILE)
+    completed = data.get("completed")
+    frontier = data.get("frontier")
+    return (
+        set(completed) if isinstance(completed, list) else set(),
+        deque(frontier) if isinstance(frontier, list) else deque(),
     )
 
 
-def load_existing(path: Path) -> list[dict]:
+def save_progress(completed: set[str], frontier: deque[str]) -> None:
+    save_progress_preserving(
+        PROGRESS_FILE,
+        completed=completed,
+        frontier=list(dict.fromkeys(frontier)),
+    )
+
+
+def load_existing(path: Path) -> list[dict[str, Any]]:
     if not path.exists():
         return []
     try:
         df = pd.read_parquet(path)
-        return df.to_dict("records") if not df.empty else []
-    except Exception as exc:  # noqa: BLE001
-        LOG.warning("Could not load %s: %s", path, exc)
-        return []
+    except Exception as exc:
+        raise CorpusUnreadableError(
+            f"refusing to continue: {path} exists but cannot be read ({exc}). "
+            "Returning [] here would let flush() overwrite the existing corpus "
+            "with only the newly fetched rows. Move the file aside to rebuild it."
+        ) from exc
+    return cast("list[dict[str, Any]]", df.to_dict("records")) if not df.empty else []
 
 
-def flush(tables_rows: list[dict], incidents_rows: list[dict], pages_meta: list[dict]) -> None:
+def flush(
+    tables_rows: list[dict[str, Any]],
+    incidents_rows: list[dict[str, Any]],
+    pages_meta: list[dict[str, Any]],
+) -> None:
     if tables_rows:
-        TABLES_PATH.parent.mkdir(parents=True, exist_ok=True)
-        pd.DataFrame(tables_rows).drop_duplicates().to_parquet(
-            TABLES_PATH, engine="pyarrow", index=False
-        )
+        write_parquet_atomic(pd.DataFrame(tables_rows).drop_duplicates(), TABLES_PATH)
     if incidents_rows:
-        INCIDENTS_PATH.parent.mkdir(parents=True, exist_ok=True)
-        pd.DataFrame(incidents_rows).drop_duplicates().to_parquet(
-            INCIDENTS_PATH, engine="pyarrow", index=False
+        write_parquet_atomic(
+            pd.DataFrame(incidents_rows).drop_duplicates(), INCIDENTS_PATH
         )
     if pages_meta:
         META_DIR.mkdir(parents=True, exist_ok=True)
-        pd.DataFrame(pages_meta).drop_duplicates(subset=["url"]).to_parquet(
-            PAGES_META_PATH, engine="pyarrow", index=False
+        write_parquet_atomic(
+            pd.DataFrame(pages_meta).drop_duplicates(subset=["url"]), PAGES_META_PATH
         )
 
 
@@ -154,12 +179,14 @@ def normalize_url(url: str) -> str:
             continue
         collapsed.append(part)
         prev = part
-    return urlunsplit((parsed.scheme, parsed.netloc, "/".join(collapsed), parsed.query, ""))
+    return urlunsplit(
+        (parsed.scheme, parsed.netloc, "/".join(collapsed), parsed.query, "")
+    )
 
 
 def rebuild_frontier(completed: set[str], frontier: deque[str]) -> deque[str]:
     known = set(completed)
-    rebuilt = deque()
+    rebuilt: deque[str] = deque()
     for url in frontier:
         canonical = normalize_url(url)
         key = page_key(canonical)
@@ -168,7 +195,10 @@ def rebuild_frontier(completed: set[str], frontier: deque[str]) -> deque[str]:
         known.add(key)
         rebuilt.append(canonical)
     if len(rebuilt) != len(frontier):
-        LOG.info("Dropped %d alias/duplicate URLs from the frontier.", len(frontier) - len(rebuilt))
+        LOG.info(
+            "Dropped %d alias/duplicate URLs from the frontier.",
+            len(frontier) - len(rebuilt),
+        )
     return rebuilt
 
 
@@ -176,8 +206,12 @@ def prune_aliases() -> None:
     meta = load_existing(PAGES_META_PATH)
     if not meta:
         return
-    canonical_urls = {row["url"] for row in meta if normalize_url(row["url"]) == row["url"]}
-    alias_ids = {row["page_id"] for row in meta if normalize_url(row["url"]) != row["url"]}
+    canonical_urls = {
+        row["url"] for row in meta if normalize_url(row["url"]) == row["url"]
+    }
+    alias_ids = {
+        row["page_id"] for row in meta if normalize_url(row["url"]) != row["url"]
+    }
     dropped = len(alias_ids)
     if not dropped:
         LOG.info("No alias pages to prune.")
@@ -229,24 +263,32 @@ def fetch(session: requests.Session, url: str, delay: float) -> requests.Respons
             status = exc.response.status_code if exc.response is not None else 0
             if status < 500:
                 raise
-            backoff = delay * (2 ** attempt)
+            backoff = delay * (2**attempt)
             LOG.warning(
                 "  Attempt %d/%d for %s failed: %s - retrying in %.1fs",
-                attempt, MAX_RETRIES, url, exc, backoff,
+                attempt,
+                MAX_RETRIES,
+                url,
+                exc,
+                backoff,
             )
             time.sleep(backoff)
         except requests.RequestException as exc:
-            backoff = delay * (2 ** attempt)
+            backoff = delay * (2**attempt)
             LOG.warning(
                 "  Attempt %d/%d for %s failed: %s - retrying in %.1fs",
-                attempt, MAX_RETRIES, url, exc, backoff,
+                attempt,
+                MAX_RETRIES,
+                url,
+                exc,
+                backoff,
             )
             time.sleep(backoff)
     raise RuntimeError(f"GET {url} failed after {MAX_RETRIES} retries")
 
 
-def extract_index_tables(soup: BeautifulSoup, url: str) -> list[dict]:
-    rows: list[dict] = []
+def extract_index_tables(soup: BeautifulSoup, url: str) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
     for table in soup.find_all("table"):
         headers = [th.get_text(" ", strip=True) for th in table.find_all("th")]
         lowered = [h.lower() for h in headers]
@@ -257,14 +299,14 @@ def extract_index_tables(soup: BeautifulSoup, url: str) -> list[dict]:
         for tr in table.find_all("tr")[1:]:
             cells = [td.get_text(" ", strip=True) for td in tr.find_all(["td", "th"])]
             if len(cells) >= len(headers):
-                record = dict(zip(headers, cells))
+                record = dict(zip(headers, cells, strict=False))
                 record["source_url"] = url
                 rows.append(record)
     return rows
 
 
-def extract_incidents(soup: BeautifulSoup, url: str) -> list[dict]:
-    rows: list[dict] = []
+def extract_incidents(soup: BeautifulSoup, url: str) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
     path = urlparse(url).path
 
     if "comsat_failures" in url:
@@ -276,12 +318,14 @@ def extract_incidents(soup: BeautifulSoup, url: str) -> list[dict]:
                         name = cells[0].get_text(" ", strip=True)
                         text = cells[1].get_text(" ", strip=True)
                         if name and text:
-                            rows.append({
-                                "satellite": name,
-                                "text": text,
-                                "source_url": url,
-                                "kind": "comsat_failure",
-                            })
+                            rows.append(
+                                {
+                                    "satellite": name,
+                                    "text": text,
+                                    "source_url": url,
+                                    "kind": "comsat_failure",
+                                }
+                            )
         return rows
 
     if path.startswith("/doc_sdat/"):
@@ -291,12 +335,14 @@ def extract_incidents(soup: BeautifulSoup, url: str) -> list[dict]:
             name = title.get_text(" ", strip=True) if title else ""
             text = desc.get_text(" ", strip=True)
             if name and text:
-                rows.append({
-                    "satellite": name,
-                    "text": text,
-                    "source_url": url,
-                    "kind": "description",
-                })
+                rows.append(
+                    {
+                        "satellite": name,
+                        "text": text,
+                        "source_url": url,
+                        "kind": "description",
+                    }
+                )
 
     return rows
 
@@ -350,7 +396,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     session = requests.Session()
-    session.headers.update({"User-Agent": "cme-sentinel/0.1 research crawler (+politeness)"})
+    session.headers.update(
+        {"User-Agent": "cme-sentinel/0.1 research crawler (+politeness)"}
+    )
 
     disallow = load_disallow(session, args.delay)
     completed, old_frontier = (set(), deque()) if args.reset else load_progress()
@@ -420,15 +468,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         incidents_rows.extend(extract_incidents(soup, url))
         has_incident = len(incidents_rows) > before
 
-        pages_meta.append({
-            "url": url,
-            "page_id": page_id,
-            "title": soup.title.get_text(strip=True) if soup.title else "",
-            "has_index_table": has_index,
-            "has_incident": has_incident,
-            "size_bytes": len(resp.content),
-            "fetched_at": datetime.now(timezone.utc),
-        })
+        pages_meta.append(
+            {
+                "url": url,
+                "page_id": page_id,
+                "title": soup.title.get_text(strip=True) if soup.title else "",
+                "has_index_table": has_index,
+                "has_incident": has_incident,
+                "size_bytes": len(resp.content),
+                "fetched_at": datetime.now(UTC),
+            }
+        )
 
         completed.add(key)
         handled += 1
@@ -438,7 +488,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             LOG.info("  crawled %d pages...", handled)
 
         for a in soup.find_all("a", href=True):
-            link = normalize_url(urljoin(url, urldefrag(a["href"])[0]))
+            link = normalize_url(urljoin(url, urldefrag(str(a["href"]))[0]))
             parsed = urlparse(link)
             if parsed.scheme not in ("http", "https") or parsed.hostname != HOST:
                 continue
@@ -458,7 +508,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     LOG.info(
         "Done: %d pages crawled, %d failed, %d queued, "
         "%d index-table rows, %d incidents, %d pages on disk",
-        handled, failed, len(frontier), len(tables_rows), len(incidents_rows), len(pages_meta),
+        handled,
+        failed,
+        len(frontier),
+        len(tables_rows),
+        len(incidents_rows),
+        len(pages_meta),
     )
     return 0
 

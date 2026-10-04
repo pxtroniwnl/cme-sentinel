@@ -1,0 +1,23 @@
+[
+  {
+    "gstID": "2022-02-16T14:00:00Z-04",
+    "startTime": "2022-02-16T18:00:00Z",
+    "allKpIndex": [
+      { "kpIndex": 5, "observedTime": "2022-02-16T18:00:00Z" },
+      { "kpIndex": 7, "observedTime": "2022-02-17T00:00:00Z" },
+      { "kpIndex": 6, "observedTime": "2022-02-17T06:00:00Z" }
+    ],
+    "linkedEvents": [
+      {
+        "activityID": "2022-02-16T14:38:04Z",
+        "catalog": "CME",
+        "location": "SOHO",
+        "linkedActivity": { "activityID": "2022-02-16T14:38:04Z", "catalog": "CME" }
+      },
+      {
+        "activityID": "2022-02-16T16:20:00Z",
+        "catalog": "SEP"
+      }
+    ]
+  }
+]
