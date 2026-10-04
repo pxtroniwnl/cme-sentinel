@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cme-sentinel-schemas"
+version = "0.1.0"
+description = "Esquemas compartidos (Pydantic) API ↔ Web"
+requires-python = ">=3.10"
+dependencies = [
+  "pydantic>=2.9",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["cme_sentinel_schemas*"]

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cme-sentinel-data-access"
+version = "0.1.0"
+description = "Acceso a datos: lectores Parquet con gotchas, Redis cache"
+requires-python = ">=3.10"
+dependencies = [
+  "pandas>=2.0",
+  "pyarrow>=16.0",
+  "numpy>=1.26",
+  "redis>=5.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["cme_sentinel_data_access*"]
