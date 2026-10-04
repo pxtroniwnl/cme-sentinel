@@ -1,87 +1,85 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "cme-sentinel"
 version = "0.1.0"
-description = "Investigación causal CME → efecto satelital: replay histórico 2012–2026 + tiempo real"
+description = "CME Sentinel – Visualización 3D y análisis causal CME → efecto satelital (Time Machine, incertidumbre visible, probabilístico)"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.10"
 license = { text = "MIT" }
+authors = [{ name = "CME Sentinel Contributors" }]
+keywords = ["cme", "space-weather", "omni", "donki", "satellites", "tle", "sgp4", "cesium", "fastapi"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "License :: OSI Approved :: MIT License",
+  "Intended Audience :: Science/Research",
+]
 dependencies = [
-    "beautifulsoup4>=4.12",
-    "numpy>=1.26",
-    "pandas>=2.2",
-    "pyarrow>=15.0",
-    "python-dotenv>=1.0",
-    "requests>=2.31",
-    "sgp4>=2.23",
-    "spacetrack>=2.1",
+  "pandas>=2.0",
+  "pyarrow>=16.0",
+  "numpy>=1.26",
+  "requests>=2.32",
+  "python-dotenv>=1.0",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.5",
+  "httpx>=0.27",
+  "redis>=5.0",
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "apscheduler>=3.10",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "mypy>=1.11",
-    "pre-commit>=3.8",
-    "pytest>=8.0",
-    "pytest-cov>=5.0",
-    "ruff>=0.6",
-]
-viz = ["jupyter>=1.0", "matplotlib>=3.8"]
-
-[build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
-
-[tool.setuptools]
-py-modules = []
-
-[tool.ruff]
-line-length = 88
-target-version = "py312"
-extend-exclude = ["data", "notebooks", ".venv"]
-
-[tool.ruff.lint]
-select = [
-    "E",    # pycodestyle
-    "F",    # pyflakes
-    "I",    # isort
-    "UP",   # pyupgrade
-    "B",    # bugbear
-    "BLE",  # blind-except
-    "C4",   # comprehensions
-    "SIM",  # simplify
-    "RET",  # return
-    "PTH",  # pathlib
-]
-ignore = [
-    "E501",   # line length: the formatter owns it
-    "SIM105", # contextlib.suppress is less readable in these collectors
-    "RET504", # assign-then-return reads better in the retry flow
-    "B905",   # zip(strict=): rows and columns may legitimately differ in length
+  "pytest>=8.3",
+  "pytest-cov>=5.0",
+  "ruff>=0.6.9",
+  "mypy>=1.11.2",
+  "pre-commit>=3.8",
+  "markdownlint-cli2>=0.14",
+  "lychee>=0.15",
 ]
 
-[tool.ruff.lint.per-file-ignores]
-# The collectors use `except Exception` so that one failed window does not kill
-# the whole run; the error is logged and the window is retried or subdivided.
-"scripts/*.py" = ["BLE001"]
-
-[tool.mypy]
-python_version = "3.12"
-strict = true
-warn_unreachable = true
-exclude = ["^data/", "^notebooks/", "^\\.venv/"]
-
-[[tool.mypy.overrides]]
-module = ["bs4.*", "matplotlib.*", "spacetrack.*"]
-ignore_missing_imports = true
+[tool.setuptools.packages.find]
+include = ["cme_sentinel*", "packages*", "apps*"]
+exclude = ["tests*", "notebooks*", "data*"]
 
 [tool.pytest.ini_options]
-minversion = "8.0"
 testpaths = ["tests"]
-pythonpath = ["scripts", "."]
-addopts = "-q --strict-markers --strict-config"
-filterwarnings = ["error"]
+python_files = ["test_*.py"]
+addopts = "-q --strict-markers --cov=packages/core --cov-report=term-missing:skip-covered"
+markers = [
+  "slow: marks tests as slow",
+  "integration: marks tests as integration",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+exclude = ["notebooks", "build", "dist", ".venv", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "A", "C4", "DTZ", "T10", "PIE", "PT", "Q", "RET", "SLF", "SIM", "ARG"]
+ignore = ["E501", "B008", "PT011", "PT018"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["cme_sentinel", "packages", "apps"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = false
+warn_unused_configs = true
+disallow_untyped_defs = false
+ignore_missing_imports = true
+exclude = ["notebooks", "tests/fixtures"]
 
 [tool.coverage.run]
-source = ["scripts"]
+omit = ["tests/*", "notebooks/*", "*/__init__.py"]
 
 [tool.coverage.report]
-exclude_lines = ["pragma: no cover", "if __name__ == .__main__.:"]
+show_missing = true
+skip_covered = true
