@@ -1,0 +1,37 @@
+# CME Sentinel CODEOWNERS
+
+# Default owner
+* @pxtroniwnl
+
+# Física, datos y arquitectura (revisión prioritaria)
+docs/physics/                @pxtroniwnl
+docs/data/                   @pxtroniwnl
+docs/architecture/           @pxtroniwnl
+docs/architecture/decisions/ @pxtroniwnl
+packages/core/               @pxtroniwnl
+
+# Datos access, schemas, API
+packages/data-access/        @pxtroniwnl
+packages/schemas/            @pxtroniwnl
+apps/api/                    @pxtroniwnl
+
+# Frontend
+apps/web/                    @pxtroniwnl
+
+# Docs, guías y contribución
+docs/                        @pxtroniwnl
+CONTRIBUTING.md              @pxtroniwnl
+SECURITY.md                  @pxtroniwnl
+CODE_OF_CONDUCT.md           @pxtroniwnl
+README.md                    @pxtroniwnl
+README.es.md                 @pxtroniwnl
+
+# Scripts, ingesta y notebooks
+scripts/                     @pxtroniwnl
+notebooks/                   @pxtroniwnl
+
+# Tooling, CI/CD, infra
+.github/workflows/           @pxtroniwnl
+infra/                       @pxtroniwnl
+.pre-commit-config.yaml      @pxtroniwnl
+commitlint.config.cjs        @pxtroniwnl
