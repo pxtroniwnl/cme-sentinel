@@ -52,6 +52,13 @@ import pandas as pd
 import requests
 from dotenv import load_dotenv
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _progress import (  # noqa: E402
+    read_progress_file,
+    save_progress_preserving,
+    write_parquet_atomic,
+)
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 OUT_DIR = DATA_DIR / "donki"
@@ -83,24 +90,37 @@ LOG = logging.getLogger("fetch_donki")
 
 
 def load_progress() -> set[str]:
-    if not PROGRESS_FILE.exists():
-        return set()
-    try:
-        return set(json.loads(PROGRESS_FILE.read_text(encoding="utf-8")).get("completed", []))
-    except (json.JSONDecodeError, OSError):
-        LOG.warning("Could not read %s, starting from scratch.", PROGRESS_FILE)
-        return set()
+    data = read_progress_file(PROGRESS_FILE)
+    if not data:
+        LOG.warning("No progress at %s, starting from scratch.", PROGRESS_FILE)
+    completed = data.get("completed")
+    return set(completed) if isinstance(completed, list) else set()
 
 
 def save_progress(completed: set[str]) -> None:
-    PROGRESS_FILE.parent.mkdir(parents=True, exist_ok=True)
-    PROGRESS_FILE.write_text(
-        json.dumps({"completed": sorted(completed)}, indent=2), encoding="utf-8"
-    )
+    save_progress_preserving(PROGRESS_FILE, completed=completed)
+
+
+def redact(text: str, *secrets: str | None) -> str:
+    """Strip credentials from a string before it reaches a log or traceback.
+
+    `str(requests.RequestException)` embeds the full request URL, and DONKI takes
+    the API key as a query parameter, so an unredacted 4xx/5xx writes the key to
+    the log file. gitleaks cannot catch this because it only inspects commits,
+    never stdout.
+    """
+    for secret in secrets:
+        if secret:
+            text = text.replace(secret, "***")
+    return text
 
 
 def get_json(
-    session: requests.Session, url: str, params: dict[str, str], min_interval: float
+    session: requests.Session,
+    url: str,
+    params: dict[str, str],
+    min_interval: float,
+    api_key: str | None = None,
 ) -> list[dict]:
     for attempt in range(1, MAX_RETRIES + 1):
         time.sleep(min_interval)
@@ -110,13 +130,26 @@ def get_json(
             data = resp.json()
             if isinstance(data, list):
                 return data
-            logged = str(data)[:200]
-            raise RuntimeError(f"Unexpected DONKI payload: {logged}")
-        except (requests.RequestException, RuntimeError) as exc:
-            backoff = min_interval * (2 ** attempt)
+            raise RuntimeError(
+                f"Unexpected DONKI payload: {redact(str(data)[:200], api_key)}"
+            )
+        except requests.HTTPError as exc:
+            status = exc.response.status_code if exc.response is not None else 0
+            if 0 < status < 500:
+                raise RuntimeError(
+                    f"GET {url} failed: {redact(str(exc), api_key)}"
+                ) from None
+            backoff = min_interval * (2**attempt)
             LOG.warning(
                 "  Attempt %d/%d failed: %s - retrying in %.1fs",
-                attempt, MAX_RETRIES, exc, backoff,
+                attempt, MAX_RETRIES, redact(str(exc), api_key), backoff,
+            )
+            time.sleep(backoff)
+        except (requests.RequestException, RuntimeError) as exc:
+            backoff = min_interval * (2**attempt)
+            LOG.warning(
+                "  Attempt %d/%d failed: %s - retrying in %.1fs",
+                attempt, MAX_RETRIES, redact(str(exc), api_key), backoff,
             )
             time.sleep(backoff)
     raise RuntimeError(f"GET {url} failed after {MAX_RETRIES} retries")
@@ -166,7 +199,7 @@ def fetch_endpoint_year(
     }
     url = BASE_URL + ENDPOINTS[endpoint]
     LOG.info("Fetching DONKI %s year %d (%s -> %s)", endpoint, year, start.year, end.year)
-    records = get_json(session, url, params, min_interval)
+    records = get_json(session, url, params, min_interval, api_key)
     if not records:
         LOG.info("  %s year %d empty", endpoint, year)
         return 0
@@ -176,7 +209,7 @@ def fetch_endpoint_year(
     year_dir = OUT_DIR / f"{endpoint}/year={year}"
     year_dir.mkdir(parents=True, exist_ok=True)
     path = year_dir / "part-00000.parquet"
-    df.to_parquet(path, engine="pyarrow", index=False)
+    write_parquet_atomic(df, path)
     LOG.info("  OK: %d rows -> %s", len(df), path)
     return len(df)
 
@@ -264,25 +297,26 @@ def main(argv: Sequence[str] | None = None) -> int:
     session = requests.Session()
     session.headers.update({"User-Agent": "cme-sentinel/0.1 (research download)"})
 
-    processed = 0
+    downloaded = 0
     for endpoint in endpoints:
         for year in range(start.year, end.year + 1):
-            if args.limit is not None and processed >= args.limit:
+            if args.limit is not None and downloaded >= args.limit:
                 LOG.info("--limit reached; stopping.")
                 break
             key = f"donki:{endpoint}:{year}"
             if key in completed:
                 LOG.info("Skipping %s (already done).", key)
-                processed += 1
                 continue
             try:
                 rows = fetch_endpoint_year(session, endpoint, year, api_key, args.min_interval)
                 completed.add(key)
                 save_progress(completed)
-                processed += 1
+                downloaded += 1
                 _ = rows
             except Exception as exc:  # noqa: BLE001
-                LOG.error("%s year %d failed: %s", endpoint, year, exc)
+                LOG.error(
+                    "%s year %d failed: %s", endpoint, year, redact(str(exc), api_key)
+                )
                 return 1
 
     LOG.info("Done.")

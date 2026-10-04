@@ -1,0 +1,33 @@
+name: Task
+description: Tarea técnica (refactor, chore, docs)
+title: "[Task]: "
+labels: []
+body:
+  - type: input
+    id: summary
+    attributes:
+      label: Resumen
+      description: Tarea a realizar
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción
+      description: Detalles, contexto, dependencias
+    validations:
+      required: true
+  - type: textarea
+    id: checklist
+    attributes:
+      label: Checklist
+      description: Subtareas necesarias
+      placeholder: |
+        - [ ] Hacer X
+        - [ ] Actualizar docs
+        - [ ] Tests
+  - type: input
+    id: adr
+    attributes:
+      label: ADR relacionado
+      description: docs/architecture/decisions/ADR-XXXX.md (si aplica)
