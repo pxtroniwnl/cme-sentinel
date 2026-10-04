@@ -56,6 +56,13 @@ from dotenv import load_dotenv
 from spacetrack import SpaceTrackClient
 from spacetrack.operators import inclusive_range
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _progress import (  # noqa: E402
+    read_progress_file,
+    save_progress_preserving,
+    write_parquet_atomic,
+)
+
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
@@ -237,22 +244,16 @@ def window_key(start: datetime, end: datetime) -> str:
 
 def load_progress() -> set[str]:
     """Load the set of completed windows from disk."""
-    if not PROGRESS_FILE.exists():
-        return set()
-    try:
-        data = json.loads(PROGRESS_FILE.read_text(encoding="utf-8"))
-        return set(data.get("completed", []))
-    except (json.JSONDecodeError, OSError):
-        LOG.warning("Could not read %s, starting from scratch.", PROGRESS_FILE)
-        return set()
+    data = read_progress_file(PROGRESS_FILE)
+    if not data:
+        LOG.warning("No progress at %s, starting from scratch.", PROGRESS_FILE)
+    completed = data.get("completed")
+    return set(completed) if isinstance(completed, list) else set()
 
 
 def save_progress(completed: set[str]) -> None:
     """Persist the set of completed windows to disk."""
-    PROGRESS_FILE.parent.mkdir(parents=True, exist_ok=True)
-    PROGRESS_FILE.write_text(
-        json.dumps({"completed": sorted(completed)}, indent=2), encoding="utf-8"
-    )
+    save_progress_preserving(PROGRESS_FILE, completed=completed)
 
 
 # ---------------------------------------------------------------------------
@@ -302,6 +303,20 @@ def first_line_is_header(first_line: str) -> bool:
 # ---------------------------------------------------------------------------
 
 
+class PartialWindowError(Exception):
+    """Raised when a window's stream ends early after rows were already written.
+
+    The rows on disk are valid, so the window must not be retried as-is (that
+    would duplicate them) nor recorded as complete (that would lose the tail).
+    The caller subdivides the window instead.
+    """
+
+    def __init__(self, rows: int, batches: int):
+        super().__init__(f"window truncated after {rows} rows in {batches} batches")
+        self.rows = rows
+        self.batches = batches
+
+
 def fetch_window(
     st: SpaceTrackClient,
     start: datetime,
@@ -348,18 +363,21 @@ def fetch_window(
                 batch_index += 1
                 total_batches += 1
     except Exception as exc:
-        # If we already wrote some rows, the partial data is valid.
-        # Re-raise so the caller can decide whether to split.
-        if total_rows > 0:
+        # Rows already flushed are valid and must not be discarded, but the
+        # window is NOT complete: the caller must not record it as done, or the
+        # missing tail is never fetched again. It must also not retry the same
+        # window, or the flushed rows are written twice. Subdividing is the only
+        # safe continuation, hence the dedicated exception type.
+        if total_rows > 0 or batch:
             LOG.warning(
-                "  Partial download: %d rows written before error: %s",
-                total_rows, exc,
+                "  Truncated download: %d rows written before the stream failed; "
+                "window %s -> %s stays pending: %s",
+                total_rows, start.isoformat(), end.isoformat(), exc,
             )
-            # Write remaining batch if any.
             if batch:
                 total_rows += flush_batch(batch, year_dir, prefix, batch_index, year)
                 total_batches += 1
-            return total_rows, total_batches
+            raise PartialWindowError(total_rows, total_batches) from exc
         raise
 
     if batch:
@@ -402,11 +420,18 @@ def fetch_window_with_retries(
         try:
             rows, batches = fetch_window(st, start, end, fmt, batch_size)
             return rows, batches
+        except PartialWindowError:
+            # Rows are already on disk; retrying this same window would
+            # duplicate them. The caller must subdivide instead.
+            raise
         except Exception as exc:  # noqa: BLE001
             last_exc = exc
-            backoff = min_interval * (2 ** attempt)
+            status = getattr(getattr(exc, "response", None), "status_code", 0)
+            if 0 < status < 500:
+                raise
+            backoff = min_interval * (2**attempt)
             LOG.warning(
-                "  Attempt %d/%d failed: %s – retrying in %.1fs",
+                "  Attempt %d/%d failed: %s - retrying in %.1fs",
                 attempt, MAX_RETRIES, exc, backoff,
             )
             time.sleep(backoff)
@@ -454,12 +479,9 @@ def fetch_window_with_subdivision(
         too_deep = depth >= MAX_SPLIT_DEPTH
         if too_small or too_deep:
             LOG.error(
-                "  Cannot split further (%s days, depth=%d); skipping window.",
-                span_days, depth,
+                "  Cannot split further (%s days, depth=%d); window %s is left "
+                "PENDING and will be retried on the next run.", span_days, depth, key,
             )
-            # Mark as completed so we don't retry on next run.
-            completed.add(key)
-            save_progress(completed)
             return 0
 
         left, right = split_window(start, end)

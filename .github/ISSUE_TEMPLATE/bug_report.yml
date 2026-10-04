@@ -1,0 +1,59 @@
+name: Bug Report
+description: Reporta un bug en CME Sentinel
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por reportar el bug. Sé lo más descriptivo posible.
+  - type: input
+    id: summary
+    attributes:
+      label: Resumen
+      description: Descripción breve del bug
+      placeholder: "La app no carga órbitas al cambiar fecha..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      description: Pasos detallados para reproducir el comportamiento
+      placeholder: |
+        1. Ir a Time Machine...
+        2. Seleccionar fecha X...
+        3. Observar error...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamiento esperado
+      description: ¿Qué debería ocurrir?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Comportamiento actual
+      description: ¿Qué ocurre realmente? Incluye logs si aplica.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Entorno
+      description: SO, navegador, Python/Node versiones
+      placeholder: "Linux, Chrome 126, Python 3.11, Node 20"
+  - type: input
+    id: data-range
+    attributes:
+      label: Rango de fechas / datos
+      description: Fecha/hora UTC o rango usado (importante para replay)
+      placeholder: "2022-02-03T00:00:00Z"
+  - type: textarea
+    id: extra
+    attributes:
+      label: Información extra
+      description: Capturas, symlink NTFS, etc.

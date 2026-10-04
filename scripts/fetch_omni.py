@@ -39,12 +39,16 @@ How it works
 Hourly aggregation rule
 -----------------------
 5-minute samples are reduced to hourly with an explicit per-column rule,
-because the average hides the physically relevant extreme in three cases:
-mean for the continuous fields, `min` for the ring-current indices
-(SYM_H/SYM_D, the storm minimum) and `max` for BZ_GSM (the southward IMF
-excursion that drives coupling) and the proton fluxes (SEP peak). Columns
-carrying such an extreme get an explicit `_min`/`_max` suffix, so the
-aggregation is never ambiguous downstream.
+because the average hides the physically relevant extreme: mean for the
+continuous fields, `min` for the ring-current indices (SYM_H/SYM_D, the storm
+minimum) and for BZ_GSM (the southward IMF excursion that drives coupling), and
+`max` for the proton fluxes (SEP peak) and the AE/AL/AU electrojet indices.
+
+The `_min`/`_max` suffix marks the columns whose aggregation is an extreme
+rather than a mean. AE_INDEX, AL_INDEX, AU_INDEX, PC_N_INDEX and the PR-FLX
+channels take `_max`; BZ_GSM takes `_min`. SYM_H and SYM_D are the exception:
+they keep their bare name for backwards compatibility with the documented
+schema, so downstream readers must treat a bare index name as `min`.
 
 Resume support
 --------------
@@ -62,7 +66,6 @@ from __future__ import annotations
 
 import argparse
 import io
-import json
 import logging
 import sys
 import time
@@ -72,6 +75,13 @@ from pathlib import Path
 
 import pandas as pd
 import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _progress import (  # noqa: E402
+    read_progress_file,
+    save_progress_preserving,
+    write_parquet_atomic,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
@@ -88,11 +98,14 @@ DEFAULT_MIN_INTERVAL = 3.0
 FILL_THRESHOLD = 1e20
 
 # Columns whose hourly aggregate is the extreme, not the mean. The
-# ring-current index is quoted by its minimum (storm depth), the southward
-# IMF by its most negative excursion (coupling driver) and the SEP
-# channels by their peak (event severity).
-AGG_MIN = ("SYM_H", "SYM_D", "ASY_H", "ASY_D")
-AGG_MAX = ("BZ_GSM", "AE_INDEX", "AL_INDEX", "AU_INDEX", "PC_N_INDEX") + (
+# ring-current index is quoted by its minimum (storm depth), the IMF
+# southward component by its most negative excursion (coupling driver) and
+# the SEP channels by their peak (event severity). BZ_GSM takes the minimum
+# because reconnection happens when Bz turns southward: a max would keep the
+# northward extreme, which does not drive the storm.
+AGG_MIN = ("SYM_H", "SYM_D", "ASY_H", "ASY_D", "BZ_GSM")
+AGG_MIN_SUFFIXED = ("BZ_GSM",)
+AGG_MAX = ("AE_INDEX", "AL_INDEX", "AU_INDEX", "PC_N_INDEX") + (
     "PR-FLX_10",
     "PR-FLX_30",
     "PR-FLX_60",
@@ -107,20 +120,15 @@ LOG = logging.getLogger("fetch_omni")
 
 
 def load_progress() -> set[str]:
-    if not PROGRESS_FILE.exists():
-        return set()
-    try:
-        return set(json.loads(PROGRESS_FILE.read_text(encoding="utf-8")).get("completed", []))
-    except (json.JSONDecodeError, OSError):
-        LOG.warning("Could not read %s, starting from scratch.", PROGRESS_FILE)
-        return set()
+    data = read_progress_file(PROGRESS_FILE)
+    if not data:
+        LOG.warning("No progress at %s, starting from scratch.", PROGRESS_FILE)
+    completed = data.get("completed")
+    return set(completed) if isinstance(completed, list) else set()
 
 
 def save_progress(completed: set[str]) -> None:
-    PROGRESS_FILE.parent.mkdir(parents=True, exist_ok=True)
-    PROGRESS_FILE.write_text(
-        json.dumps({"completed": sorted(completed)}, indent=2), encoding="utf-8"
-    )
+    save_progress_preserving(PROGRESS_FILE, completed=completed)
 
 
 def hapi_get(
@@ -209,7 +217,12 @@ def resample_hourly(df: pd.DataFrame) -> pd.DataFrame:
         return pd.DataFrame()
     funcs = hourly_agg_funcs([c for c in df.columns if c != "EPOCH"])
     out = df.dropna(subset=["EPOCH"]).set_index("EPOCH").resample("1h").agg(funcs)
-    out = out.rename(columns={c: f"{c}_max" for c in AGG_MAX if c in out.columns})
+    out = out.rename(
+        columns={
+            **{c: f"{c}_max" for c in AGG_MAX if c in out.columns},
+            **{c: f"{c}_min" for c in AGG_MIN_SUFFIXED if c in out.columns},
+        }
+    )
     return out.dropna(how="all").reset_index()
 
 
@@ -261,7 +274,7 @@ def fetch_year(
                 f"refusing to overwrite {path} ({len(prev.columns)} columns) with a "
                 f"{len(df.columns)}-column fetch; re-run with --reset to replace it"
             )
-    df.to_parquet(path, engine="pyarrow", index=False)
+    write_parquet_atomic(df, path)
     LOG.info("  OK: %d hourly rows -> %s", len(df), path)
     return len(df)
 
@@ -363,15 +376,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     LOG.info("Dataset: %s", DATASET_ID)
     LOG.info("Parameters (%d): %s", len(parameters), shown)
 
-    processed = 0
+    downloaded = 0
     for year in range(start.year, end.year + 1):
-        if args.limit is not None and processed >= args.limit:
+        if args.limit is not None and downloaded >= args.limit:
             LOG.info("--limit reached; stopping.")
             break
         key = f"omni:{year}"
         if key in completed:
             LOG.info("Skipping year %d (already done).", year)
-            processed += 1
             continue
         try:
             rows = fetch_year(
@@ -379,7 +391,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             completed.add(key)
             save_progress(completed)
-            processed += 1
+            downloaded += 1
             _ = rows
         except Exception as exc:  # noqa: BLE001
             LOG.error("Year %d failed: %s", year, exc)

@@ -1,0 +1,37 @@
+name: Feature Request
+description: Solicitar nueva funcionalidad
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: summary
+    attributes:
+      label: Resumen
+      description: Breve descripción de la funcionalidad
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema a resolver
+      description: ¿Qué problema resuelve? ¿Por qué es necesario?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solución propuesta
+      description: Descripción de la solución
+    validations:
+      required: true
+  - type: textarea
+    id: physics
+    attributes:
+      label: Consideraciones científicas/físicas
+      description: ¿Afecta modelo de riesgo, incertidumbre, trazabilidad o gotchas?
+      placeholder: "Incertidumbre visible, probabilístico (no determinista), separación drag/SEP..."
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Criterios de aceptación
+      description: Definición de hecho (Definition of Done)
