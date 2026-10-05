@@ -1,8 +1,9 @@
 .env
-# `data/` is now a symlink to the Windows partition, and a trailing slash
-# would only match a real directory, so match the name itself.
-data
-data/
+# `data/` is a symlink to the Windows partition. Anchor to the repository root:
+# a bare `data` would also match `docs/data/`, which is tracked documentation.
+# The trailing slash keeps the rule honest about being a directory.
+/data/
+/data
 .venv/
 __pycache__/
 *.pyc
