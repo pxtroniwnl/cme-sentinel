@@ -2,17 +2,53 @@
 
 > Visualización 3D e investigación causal: **CME → efecto satelital** (replay histórico 2012–2026 + tiempo real). Distinción entre vía orbital (drag, retardada) y vía electrónica (SEP, inmediata), con **riesgo probabilístico** e **incertidumbre visible**.
 
-## Características
+## Estado de las funcionalidades
 
-- **Time Machine**: Scrubbing + playback con velocidades 1x–5x–10x–30x–60x. Soporta **replay histórico 2012–2026** y modo "Ahora".
-- **Visualización 3D**: Tierra, órbitas (SGP4) y conos CME 3D con ventana de incertidumbre (franja min–max + borde difuminado + opacidad decreciente hacia el borde).
-- **TLE histórico**: Selección del TLE más cercano al instante `t` dentro de **±7 días** por NORAD ID ([ADR-0004](docs/architecture/decisions/0004-tle-historical.md)). Exposición de `tleSource`, `tleEpoch`, `deltaDaysToTle` en modo Investigación.
-- **Capas de riesgo independientes**: **Riesgo orbital (drag)** (retardado) y **Alerta radiación (SEP)** (inmediato), con escalas cromáticas distintas. **Probabilístico, nunca determinista**.
-- **Modos**: `Divulgativo` / `Investigación`. Modo Investigación muestra valores crudos, parámetros del cono, scoring y trazabilidad completa.
-- **Filtro orbital**: **LEO < 2000 km por defecto** (prioriza vulnerables). Toggle para mostrar MEO/GEO/Todos.
-- **Honestidad de incertidumbre**: Ventana de llegada min–max siempre visible, cono con borde difuminado y opacidad decreciente ([ADR-0005](docs/architecture/decisions/0005-uncertainty.md)).
-- **Sin asumir `isEarthDirected`**: Se deriva por geometría del cono (DONKI). Causalidad **GST→CME** respetada.
-- **Manejo de nulos SEP**: ~44,6% de nulos. **No se interpolan**; se indica `dataQuality` y solo se alerta con dato válido.
+Leyenda: ✅ implementado y verificado · 🚧 parcial · ⏳ no implementado · ❌ fuera de alcance
+
+| Funcionalidad | Estado | Notas |
+|---|---|---|
+| **Time Machine** (scrub, play/pause, 5 velocidades) | ✅ | Reloj siempre en UTC explícito |
+| **Visualización 3D** (CesiumJS, globo) | ✅ | Imágenes de NASA GIBS, sin token |
+| **Conos CME 3D** | ✅ | Corte con slant angle; radio del anillo = `90° − halfAngle` |
+| **Incertidumbre visible** (borde difuminado) | ✅ | 5 anillos con opacidad decreciente ([ADR-0005](docs/architecture/decisions/0005-uncertainty.md)) |
+| **Capas de riesgo drag / SEP** independientes | ✅ | Probabilístico, nunca determinista ([ADR-0003](docs/architecture/decisions/0003-risk-model.md)) |
+| **Modos Divulgativo / Investigación** | ✅ | El cliente declara el modo vía `X-Research-Mode` |
+| **Earth-directed derivado** (no flag) | ✅ | Geometría del cono; `GST→CME` respetada |
+| **Nulos SEP** sin interpolar | ✅ | `proton_data_quality` distingue `valid` de `null` |
+| **API FastAPI** (7 endpoints) | ✅ | Ver [docs/api](docs/api/overview.md) |
+| **Trazabilidad TLE ±7 días** | 🚧 | Lógica en `packages/core` y expuesta; **falta el catálogo orbital en disco** para verla en la UI |
+| **Riesgo por satélite** | 🚧 | El endpoint funciona; devuelve vacío hasta que haya TLEs |
+| **Redis** | ✅ | Cache del endpoint de riesgo, degrada a no-op sin Redis |
+| **Docker Compose + guía de despliegue** | ✅ | [docs/ops/deployment.md](docs/ops/deployment.md) |
+| **Propagación SGP4** | ⏳ | Hoy el subpunto sale de `TLE_LINE2`. SGP4 requiere `sgp4` y validación contra ephemerides |
+| **Celestrak / modo "Ahora"** | ⏳ | Sin fuente de TLEs en tiempo real |
+| **Filtro orbital LEO/MEO/GEO** | ⏳ | No implementado |
+| **Modo "Ir a ahora" / "Ir a evento"** | ⏳ | No implementado |
+
+### Por qué está así
+
+Este README antes prometía SGP4, Celestrak, filtro LEO/MEO/GEO y Redis sin que
+existieran. Marcar el estado real es más útil que prometer: lo que está en 🚧
+depende de una descarga pendiente, y lo que está en ⏳ es trabajo que todavía
+no se hizo.
+
+## Características detailadas
+
+- **Time Machine**: Scrubbing + playback con velocidades 1x, 60x, 600x, 3600x y
+  21600x (1x a 6 h/s). Replay **histórico** de la ventana elegida.
+- **Conos CME 3D**: 5 anillos concéntricos con opacidad decreciente. El borde
+  externo nunca llega a opaco, para que la incertidumbre sea visible.
+- **TLE histórico**: Selección del TLE más cercano al instante `t` dentro de
+  **±7 días** por NORAD ID ([ADR-0004](docs/architecture/decisions/0004-tle-historical.md)),
+  con `tle_source`, `tle_epoch` y `delta_days_to_tle` expuestos.
+- **Capas de riesgo independientes**: **Riesgo orbital (drag)** (retardado) y
+  **Alerta radiación (SEP)** (inmediato), con escalas cromáticas distintas.
+- **Honestidad de incertidumbre**: Ventana de llegada min–max siempre visible
+  ([ADR-0005](docs/architecture/decisions/0005-uncertainty.md)).
+- **Sin asumir `isEarthDirected`**: Se deriva por geometría del cono (DONKI).
+- **Manejo de nulos SEP**: ~44,6% de nulos. **No se interpolan**; se indica
+  `proton_data_quality` y solo se alerta con dato válido.
 
 ## Cadena causal (resumen)
 
@@ -29,11 +65,12 @@ Ver [Cadena causal completa](docs/physics/causal-chain.md).
 
 | Componente | Tecnología | Notas |
 |---|---|---|
-| **Frontend** | [CesiumJS](https://cesium.com/platform/cesiumjs/) + [Vite](https://vitejs.dev/) + [TypeScript](https://www.typescriptlang.org/) + [Tailwind CSS](https://tailwindcss.com/) | Time Machine robusto, visualización 3D, timeline nativa |
-| **Backend** | [FastAPI](https://fastapi.tiangolo.com/) + [APScheduler](https://apscheduler.readthedocs.io/) + [Redis](https://redis.io/) + [Pydantic](https://docs.pydantic.dev/) | Coherente con ecosistema Python + ingesta |
+| **Frontend** | [CesiumJS](https://cesium.com/platform/cesiumjs/) + [Vite](https://vitejs.dev/) + [TypeScript](https://www.typescriptlang.org/) + [Tailwind CSS](https://tailwindcss.com/) | Time Machine, visualización 3D, temporizador propio |
+| **Imágenes del globo** | [NASA EOSDIS GIBS](https://earthdata.nasa.gov/gibs) | BlueMarble, imagery pública **sin token** (a diferencia de Cesium ion) |
+| **Backend** | [FastAPI](https://fastapi.tiangolo.com/) + [APScheduler](https://apscheduler.readthedocs.io/) + [Redis](https://redis.io/) + [Pydantic](https://docs.pydantic.dev/) | 7 endpoints, ingesta programada |
 | **Core físico** | `packages/core/` (Python) | Lógica pura, sin I/O. Testeable (cono, propagación, incertidumbre, riesgo) |
-| **Data Access** | `packages/data-access/` | Lectores Parquet (OMNI/DONKI/gp_history), normalización con gotchas |
-| **Datos** | Parquet particionado por año (`year=YYYY/`) | OMNI/DONKI/gp_history/gunter en `data/` (symlink NTFS) |
+| **Data Access** | `packages/data-access/` | Cache Redis determinista |
+| **Datos** | Parquet particionado por año (`year=YYYY/`) | OMNI/DONKI/gp_history/gunter en `data/` (symlink a partición Windows) |
 
 Ver [Arquitectura – Visión general](docs/architecture/overview.md) y [Data Flow](docs/architecture/data-flow.md).
 
@@ -41,10 +78,10 @@ Ver [Arquitectura – Visión general](docs/architecture/overview.md) y [Data Fl
 
 ### Prerrequisitos
 
-- Python 3.10+
-- Node.js 18+/20+
-- Redis (local o Docker)
-- `data/` accesible (symlink a NTFS montado)
+- Python 3.11+ (el código usa `datetime.UTC`)
+- Node.js 20+
+- Redis (opcional)
+- `data/` accesible (symlink a la partición de Windows)
 
 ### Setup
 
@@ -53,23 +90,41 @@ Ver [Arquitectura – Visión general](docs/architecture/overview.md) y [Data Fl
 cd cme-sentinel
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
 
-# 2. Variables entorno
+# 2. Instalar el proyecto y sus packages
+pip install -e ".[dev]" -e packages/core -e packages/data-access -e packages/schemas
+
+# 3. Variables entorno
 cp .env.example .env
-# Completar NASA_API_KEY (requerido para ingesta DONKI)
-# SPACE_TRACK_EMAIL/PASSWORD opcionales según uso
+# NASA_API_KEY para DONKI; SPACE_TRACK_* para el catálogo orbital
 
-# 3. Verificar datos
-ls -la data/ | head  # debe listar subcarpetas (omni/donki/gp_history/gunter)
+# 4. Instalar la web
+cd apps/web && npm install && cd ../..
 
-# 4. Levantar Redis (opcional con Docker)
+# 5. Redis (opcional; sin Redis el cache degrada a no-op)
 docker run -d --name redis-cme -p 6379:6379 redis:alpine
 
-# 5. Ejecutar API + Web (tras scaffolding Fase 2–5)
-# API: cd apps/api && uvicorn app.main:app --reload --port 8000
-# Web: cd apps/web && npm run dev
+# 6. Levantar la API
+.venv/bin/uvicorn apps.api.main:app --reload --port 8000
+
+# 7. Levantar la web (otra terminal)
+cd apps/web && npm run dev
 ```
+
+| Servicio | URL |
+|---|---|
+| Web | http://127.0.0.1:5173/ |
+| API + docs | http://127.0.0.1:8000/docs |
+| Estado de las fuentes | http://127.0.0.1:8000/api/meta/sources |
+
+### Tests
+
+```bash
+.venv/bin/python -m pytest              # 168 tests, sin red
+cd apps/web && npx vitest run           # 41 tests de lógica pura
+```
+
+Unos pocos tests hacen `skip` si el catálogo orbital no está descargado.
 
 Más detalles: [Guía del Desarrollador](docs/guides/developer-guide.md).
 
@@ -79,8 +134,7 @@ Más detalles: [Guía del Desarrollador](docs/guides/developer-guide.md).
 |---|---|---|
 | **[DONKI (NASA CCMC)](https://ccmc.gsfc.nasa.gov/tools/DONKI/)** | CMEs, CMEAnalysis, GST, SEP | Geometría de cono. **Sin `isEarthDirected`** (derivado). **Causalidad GST→CME**. |
 | **[OMNI HAPI (NASA GSFC SPDF)](https://cdaweb.gsfc.nasa.gov/hapi/)** | SYM-H, BZ_GSM, AE, protones 10/30/60 MeV | Horario/5-min. Usa **SYM-H** (no Dst). Interesa **BZ_GSM_min**. Protones ~44,6% nulos. |
-| **[Celestrak](https://celestrak.org/)** | TLEs tiempo real | Modo "Ahora". |
-| **[Space-Track gp_history](https://www.space-track.org/)** | TLEs históricos | Replay histórico. Selección **TLE más cercano ±7 días** ([ADR-0004](docs/architecture/decisions/0004-tle-historical.md)). |
+| **[Space-Track gp_history](https://www.space-track.org/)** | TLEs históricos | Replay histórico. Selección **TLE más cercano ±7 días** ([ADR-0004](docs/architecture/decisions/0004-tle-historical.md)). Se descarga **filtrado por designator** para Starlink: el catálogo completo son ~12 GB. |
 | **[Gunter's Space Page](https://space.skyrocket.de/)** | Contexto narrativo (opcional) | Atribución obligatoria (ver abajo). |
 
 Ver [Datos – Visión general](docs/data/overview.md), [Gotchas canónicos](docs/data/gotchas.md).
@@ -88,10 +142,11 @@ Ver [Datos – Visión general](docs/data/overview.md), [Gotchas canónicos](doc
 ## Documentación
 
 - **[Mapa completo](docs/README.md)** – Índice navegable con orden de lectura sugerido
+- **[Operaciones](docs/ops/deployment.md)** – Despliegue: Docker Compose, Render, Railway, Fly.io, troubleshooting
 - **[Física](docs/physics/)** – Cadena causal, geomagnetismo, propagación CME, SEP, decaimiento orbital
-- **[Datos](docs/data/)** – OMNI/DONKI/gp_history/Gunter + gotchas
+- **[Datos](docs/data/)** – OMNI/DONKI/gp_history/Gunter + [gotchas canónicos](docs/data/gotchas.md)
 - **[Arquitectura](docs/architecture/)** – Visión general, data-flow, ADRs (0001–0005)
-- **[API](docs/api/overview.md)** – Diseño, trazabilidad, rangos chunked
+- **[API](docs/api/overview.md)** – Endpoints, trazabilidad, rangos chunked
 - **[Guías](docs/guides/)** – Desarrollador / Usuario
 - **[Glosario](docs/glossary.md)** – Terminología unificada (español)
 - **[Roadmap](docs/ROADMAP.md)** – Milestones + Issues vivos (GitHub)
@@ -114,12 +169,14 @@ Ver [Datos – Visión general](docs/data/overview.md), [Gotchas canónicos](doc
 - **Gunter's Space Page**: © Gunter Dirk Krebs 1996–2026, [space.skyrocket.de](https://space.skyrocket.de). Derivados deben mantener atribución. **No usar para entrenar IA**.
 - **ESA Anomaly Dataset**: Eje temporal **anonimizado** → **nunca alinear** causalmente con DONKI/OMNI (ver [AGENTS.md](AGENTS.md)).
 
-## Estado
+## Estado del proyecto
 
-- **Docs-first completo**: Estructura, ADRs, física, datos, guías, roadmap
-- **Fases pendientes**: Ver [Roadmap – Milestones + Issues](docs/ROADMAP.md)
-- **Notebooks**: `01_validate_and_explore.ipynb` **roto** (catálogo orbital completo ya no en disco). `02_gunter_tabular.ipynb` y `03_omni_donki_explore.ipynb` **ejecutados**. Ver [notebooks/README.md](notebooks/README.md).
+- **Fases 0–6 completas**: root docs, CI/CD, scaffolding, core físico, data access, API, frontend
+- **Fase 7 parcial**: verificación de gotchas end-to-end hecha; faltan las regresiones de eventos, que requieren el catálogo orbital
+- **Fase 8 parcial**: stack de despliegue y guía listos; falta probarlos con Docker (no instalado en la máquina de desarrollo)
+- **Bloqueo principal**: falta descargar `gp_history`. Es lo que habilita el riesgo por satélite, que es el resultado central del proyecto
+- **Notebooks**: `01_validate_and_explore.ipynb` **roto** (requiere el catálogo orbital). `02_gunter_tabular.ipynb` y `03_omni_donki_explore.ipynb` **ejecutados**
 
 ## Licencia
 
-Ver `LICENSE` (si aplica).
+MIT. Ver `LICENSE`.
