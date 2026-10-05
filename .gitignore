@@ -7,3 +7,20 @@ data/
 __pycache__/
 *.pyc
 *.parquet
+
+# Node / frontend
+node_modules/
+apps/web/dist/
+*.tsbuildinfo
+package-lock.json
+
+# Python packaging
+*.egg-info/
+build/
+dist/
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/

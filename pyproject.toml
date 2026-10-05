@@ -49,16 +49,17 @@ include = ["cme_sentinel*", "packages*", "apps*"]
 exclude = ["tests*", "notebooks*", "data*"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "apps/api/tests"]
+pythonpath = [".", "scripts"]
 python_files = ["test_*.py"]
-addopts = "-q --strict-markers --cov=packages/core --cov-report=term-missing:skip-covered"
+addopts = "-q --strict-markers --cov=packages/core/cme_sentinel_core --cov=apps/api --cov-report=term-missing:skip-covered"
 markers = [
   "slow: marks tests as slow",
   "integration: marks tests as integration",
 ]
 
 [tool.ruff]
-line-length = 120
+line-length = 100
 target-version = "py310"
 exclude = ["notebooks", "build", "dist", ".venv", "data"]
 
@@ -78,7 +79,7 @@ ignore_missing_imports = true
 exclude = ["notebooks", "tests/fixtures"]
 
 [tool.coverage.run]
-omit = ["tests/*", "notebooks/*", "*/__init__.py"]
+omit = ["tests/*", "notebooks/*", "*/__init__.py", "apps/*/tests/*"]
 
 [tool.coverage.report]
 show_missing = true
