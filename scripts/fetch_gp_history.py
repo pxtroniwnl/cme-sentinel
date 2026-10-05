@@ -46,6 +46,7 @@ import os
 import sys
 import time
 from collections.abc import Iterator, Sequence
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -69,7 +70,6 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 # Data output directory (git-ignored).
 DATA_DIR = PROJECT_ROOT / "data"
-OUT_DIR = DATA_DIR / "gp_history"
 PROGRESS_FILE = DATA_DIR / ".progress.json"
 
 # Environment file holding the credentials.
@@ -77,6 +77,47 @@ ENV_FILE = PROJECT_ROOT / ".env"
 
 # Default range: from the dawn of the catalog era to today.
 DEFAULT_START = datetime(1960, 1, 1, tzinfo=UTC)
+
+# Catalog scopes. Each scope gets its own directory so a filtered download can
+# never be mistaken for a complete one: readers glob `year=*/part-*.parquet`
+# and would silently mix (or, worse, truncate to) the unfiltered catalogue.
+DEFAULT_SCOPE = "full"
+
+# Space-Track rejects very long query strings, so a large predicate list is
+# split across several requests per window.
+DESIGNATOR_CHUNK = 40
+NORAD_CHUNK = 300
+
+# Unfiltered destination. Kept as a module constant because the tests patch it.
+OUT_DIR = DATA_DIR / "gp_history"
+
+
+def out_dir_for(scope: str) -> Path:
+    if scope == DEFAULT_SCOPE:
+        return OUT_DIR
+    return DATA_DIR / f"gp_history_{scope}"
+
+
+@dataclass(frozen=True)
+class DownloadFilter:
+    """Which objects to fetch, and where they land.
+
+    `scope` decides the output directory. Two scopes never share a directory,
+    so a filtered download can never be read as a complete catalogue.
+    """
+
+    scope: str = DEFAULT_SCOPE
+    designators: tuple[str, ...] = ()
+    norad_ids: tuple[str, ...] = ()
+
+    @property
+    def out_dir(self) -> Path:
+        return out_dir_for(self.scope)
+
+    @property
+    def is_unfiltered(self) -> bool:
+        return not self.designators and not self.norad_ids
+
 
 # Columns returned by gp_history, in API order (from the Space-Track
 # model definition page). These are assigned to the CSV data we download.
@@ -227,9 +268,15 @@ def split_window(
     return left, right
 
 
-def window_key(start: datetime, end: datetime) -> str:
-    """Stable identifier for a window, used for the progress tracker."""
-    return f"{start.isoformat()}|{end.isoformat()}"
+def window_key(start: datetime, end: datetime, scope: str = DEFAULT_SCOPE) -> str:
+    """Stable identifier for a window, used for the progress tracker.
+
+    The scope is part of the key on purpose. Without it, a filtered download
+    (say `starlink`) would mark `2022-02-01|2022-03-15` as complete, and a
+    later unfiltered download would skip that window and leave the catalogue
+    missing every non-Starlink object -- with no error anywhere.
+    """
+    return f"{start.isoformat()}|{end.isoformat()}|{scope}"
 
 
 # ---------------------------------------------------------------------------
@@ -314,32 +361,114 @@ class PartialWindowError(Exception):
         self.batches = batches
 
 
+def load_predicate_file(path: Path) -> list[str]:
+    """Read one predicate per line; `#` comments and blank lines are ignored."""
+    values: list[str] = []
+    with path.open("r", encoding="utf-8") as handle:
+        for raw in handle:
+            line = raw.split("#", 1)[0].strip()
+            if line:
+                values.append(line)
+    if not values:
+        raise ValueError(f"{path} no tiene entradas.")
+    return values
+
+
+def _scope_from_path(path: Path) -> str:
+    """Derive a scope name from the manifest filename.
+
+    `config/starlink_designators.txt` -> `starlink`, so the output lands in
+    `data/gp_history_starlink/` without the operator having to think about it.
+    """
+    stem = path.stem.lower()
+    for suffix in ("_designators", "_designator", "_norad_ids", "_norad_id"):
+        if stem.endswith(suffix):
+            stem = stem[: -len(suffix)]
+    cleaned = "".join(ch if ch.isalnum() else "_" for ch in stem).strip("_")
+    return cleaned or "filtered"
+
+
+def _predicate_chunks(
+    predicate_name: str,
+    values: list[str],
+    size: int,
+) -> list[dict[str, str]]:
+    return [{predicate_name: ",".join(values[i : i + size])} for i in range(0, len(values), size)]
+
+
+def _stream_window(
+    st: SpaceTrackClient,
+    epoch_range,
+    fmt: str,
+    predicates: Sequence[dict[str, str]],
+) -> Iterator[str]:
+    """Yield the CSV lines of every predicate chunk, one request at a time.
+
+    Lazy on purpose: building a list of iterators up front would hold every
+    response open at once, and an exception raised inside a chunk would only
+    surface once the caller started consuming it.
+
+    Each chunk's header row is dropped here rather than in the caller. The
+    caller buffers rows across chunks, so "nothing buffered yet" is false by
+    the time chunk 2 starts, and a header test at that level lets chunk 2's
+    and 3's headers through as data rows.
+    """
+    for index, predicate in enumerate(predicates):
+        if len(predicates) > 1:
+            LOG.info("    chunk %d/%d", index + 1, len(predicates))
+        first = True
+        for line in st.gp_history(
+            epoch=epoch_range,
+            format=fmt,
+            orderby="EPOCH",
+            iter_lines=True,
+            **predicate,
+        ):
+            if first:
+                first = False
+                if first_line_is_header(line):
+                    continue
+            yield line
+
+
 def fetch_window(
     st: SpaceTrackClient,
     start: datetime,
     end: datetime,
     fmt: str = "csv",
     batch_size: int = 200_000,
+    download_filter: DownloadFilter | None = None,
 ) -> tuple[int, int]:
     """Fetch one window and write it to Parquet parts.
 
     Returns (rows_written, batches_written). Raises on API failure so the
     caller can decide whether to split the window.
     """
+    scope_filter = download_filter or DownloadFilter()
     year = start.year
-    year_dir = OUT_DIR / f"year={year}"
+    year_dir = scope_filter.out_dir / f"year={year}"
     year_dir.mkdir(parents=True, exist_ok=True)
     prefix = f"part-{start:%Y%m%d}"
 
     # Filter value understood by the API: [start;end].
     epoch_range = inclusive_range(start, end)
 
-    lines: Iterator[str] = st.gp_history(
-        epoch=epoch_range,
-        format=fmt,
-        orderby="EPOCH",
-        iter_lines=True,
-    )
+    predicates: list[dict[str, str]] = [{}]
+    if scope_filter.designators:
+        predicates = _predicate_chunks(
+            "designator", list(scope_filter.designators), DESIGNATOR_CHUNK
+        )
+    elif scope_filter.norad_ids:
+        predicates = _predicate_chunks("norad_cat_id", list(scope_filter.norad_ids), NORAD_CHUNK)
+
+    if len(predicates) > 1:
+        LOG.info(
+            "  %d designators -> %d requests per window",
+            len(scope_filter.designators or scope_filter.norad_ids),
+            len(predicates),
+        )
+
+    lines: Iterator[str] = _stream_window(st, epoch_range, fmt, predicates)
 
     batch: list[str] = []
     batch_index = 0
@@ -351,8 +480,10 @@ def fetch_window(
             line = line.strip()
             if not line:
                 continue
-            # Skip the header row on the very first line, if present.
-            if total_rows == 0 and len(batch) == 0 and first_line_is_header(line):
+            # `_stream_window` already drops each chunk's header. This stays as
+            # a cheap guard for a chunk whose header arrives after some blank
+            # lines have already been skipped.
+            if not batch and first_line_is_header(line):
                 continue
             batch.append(line)
             if len(batch) >= batch_size:
@@ -389,9 +520,7 @@ def fetch_window(
     return total_rows, total_batches
 
 
-def flush_batch(
-    batch: list[str], year_dir: Path, prefix: str, batch_index: int, year: int
-) -> int:
+def flush_batch(batch: list[str], year_dir: Path, prefix: str, batch_index: int, year: int) -> int:
     """Write one batch of CSV lines to a Parquet part file."""
     df = parse_batch(batch)
     df["year"] = year
@@ -408,6 +537,7 @@ def fetch_window_with_retries(
     fmt: str,
     batch_size: int,
     min_interval: float,
+    download_filter: DownloadFilter | None = None,
 ) -> tuple[int, int]:
     """Fetch one window with exponential-backoff retries.
 
@@ -418,7 +548,7 @@ def fetch_window_with_retries(
         # Always sleep at least min_interval between requests.
         time.sleep(min_interval)
         try:
-            rows, batches = fetch_window(st, start, end, fmt, batch_size)
+            rows, batches = fetch_window(st, start, end, fmt, batch_size, download_filter)
             return rows, batches
         except PartialWindowError:
             # Rows are already on disk; retrying this same window would
@@ -449,24 +579,27 @@ def fetch_window_with_subdivision(
     batch_size: int,
     completed: set[str],
     min_interval: float,
+    download_filter: DownloadFilter | None = None,
     depth: int = 0,
 ) -> int:
     """Fetch a window, splitting it recursively when it is too large.
 
     Returns the number of rows downloaded for this top-level window.
     """
+    scope_filter = download_filter or DownloadFilter()
     # Already done during a previous run?
-    key = window_key(start, end)
+    key = window_key(start, end, scope_filter.scope)
     if key in completed:
         return 0
 
     span_days = (end - start).total_seconds() / 86_400
     LOG.info(
-        "Fetching %s -> %s (%.1f days, depth=%d)",
+        "Fetching %s -> %s (%.1f days, depth=%d, scope=%s)",
         start.isoformat(),
         end.isoformat(),
         span_days,
         depth,
+        scope_filter.scope,
     )
 
     try:
@@ -477,6 +610,7 @@ def fetch_window_with_subdivision(
             fmt,
             batch_size,
             min_interval,
+            scope_filter,
         )
         completed.add(key)
         save_progress(completed)
@@ -514,6 +648,7 @@ def fetch_window_with_subdivision(
             batch_size,
             completed,
             min_interval,
+            scope_filter,
             depth + 1,
         )
         rows_right = fetch_window_with_subdivision(
@@ -524,6 +659,7 @@ def fetch_window_with_subdivision(
             batch_size,
             completed,
             min_interval,
+            scope_filter,
             depth + 1,
         )
         return rows_left + rows_right
@@ -551,6 +687,31 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--end",
         default=datetime.now(UTC).strftime("%Y-%m-%d"),
         help="End date (YYYY-MM-DD, UTC). Default: today.",
+    )
+    parser.add_argument(
+        "--designators-file",
+        type=Path,
+        default=None,
+        help=(
+            "File with one COSPAR designator per line (e.g. 2019-074). Only "
+            "objects from those launches are fetched. Use this instead of the "
+            "full catalogue: 424 Starlink designators are ~2 GB instead of ~12 GB."
+        ),
+    )
+    parser.add_argument(
+        "--norad-ids-file",
+        type=Path,
+        default=None,
+        help="File with one NORAD_CAT_ID per line. Alternative to --designators-file.",
+    )
+    parser.add_argument(
+        "--scope",
+        default=None,
+        help=(
+            "Sub-directory under data/ for this download (default 'full'). "
+            "A filtered download MUST use its own scope, otherwise its Parquet "
+            "parts are indistinguishable from the complete catalogue's."
+        ),
     )
     parser.add_argument(
         "--format",
@@ -611,9 +772,48 @@ def main(argv: Sequence[str] | None = None) -> int:
         LOG.error("--start must be before --end.")
         return 1
 
+    # --- Filter ---------------------------------------------------------
+    if args.designators_file and args.norad_ids_file:
+        LOG.error("Use --designators-file or --norad-ids-file, not both.")
+        return 1
+
+    designators: tuple[str, ...] = ()
+    norad_ids: tuple[str, ...] = ()
+    if args.designators_file:
+        try:
+            designators = tuple(load_predicate_file(args.designators_file))
+        except (OSError, ValueError) as exc:
+            LOG.error("Cannot read %s: %s", args.designators_file, exc)
+            return 1
+    elif args.norad_ids_file:
+        try:
+            norad_ids = tuple(load_predicate_file(args.norad_ids_file))
+        except (OSError, ValueError) as exc:
+            LOG.error("Cannot read %s: %s", args.norad_ids_file, exc)
+            return 1
+
+    if designators or norad_ids:
+        # A filtered download gets its own directory unless one is named
+        # explicitly, because a reader cannot tell a filtered Parquet part
+        # from a complete one just by looking at it.
+        scope = args.scope or _scope_from_path(args.designators_file or args.norad_ids_file)
+        LOG.info("Filter: %d predicates", len(designators or norad_ids))
+    else:
+        if args.scope and args.scope != DEFAULT_SCOPE:
+            LOG.error("--scope %s requires --designators-file or --norad-ids-file.", args.scope)
+            return 1
+        scope = DEFAULT_SCOPE
+        LOG.info("No filter: downloading every tracked object.")
+
+    download_filter = DownloadFilter(
+        scope=scope,
+        designators=designators,
+        norad_ids=norad_ids,
+    )
+
     # --- Progress -------------------------------------------------------
     completed = set() if args.reset else load_progress()
-    LOG.info("Output directory: %s", OUT_DIR)
+    LOG.info("Output directory: %s", download_filter.out_dir)
     LOG.info("Completed windows so far: %d", len(completed))
 
     # --- Login in a context-managed session -----------------------------
@@ -642,6 +842,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     args.batch_size,
                     completed,
                     args.min_interval,
+                    download_filter,
                 )
                 # Only count a window that actually fetched something, so
                 # --limit measures downloads rather than windows considered.

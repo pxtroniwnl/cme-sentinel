@@ -70,8 +70,14 @@ ignore = ["E501", "B008", "PT011", "PT018"]
 [tool.ruff.lint.isort]
 known-first-party = ["cme_sentinel", "packages", "apps"]
 
+[tool.ruff.lint.per-file-ignores]
+# Tests legitimately reach for module-private helpers and pass fixtures that
+# the signature requires but the body does not use.
+"tests/*" = ["ARG001", "ARG002", "ARG005", "SLF001"]
+"apps/api/tests/*" = ["ARG001", "ARG002", "ARG005", "SLF001"]
+
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 warn_return_any = false
 warn_unused_configs = true
 disallow_untyped_defs = false
