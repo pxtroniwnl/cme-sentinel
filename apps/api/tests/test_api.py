@@ -45,7 +45,9 @@ def test_cmes_endpoint_exposes_cone_and_derives_earth_directed(client, settings)
             factories.cme("B", "2022-01-02T00:00Z", [factories.analysis(-70.0, 120.0, 5.0, 300.0)]),
         ],
     )
-    response = client.get("/api/cmes", params={"start": "2022-01-01T00:00Z", "end": "2022-01-03T00:00Z"})
+    response = client.get(
+        "/api/cmes", params={"start": "2022-01-01T00:00Z", "end": "2022-01-03T00:00Z"}
+    )
     assert response.status_code == 200
     body = response.json()
     assert body["count"] == 2
@@ -63,7 +65,9 @@ def test_omni_range_marks_storm_by_sym_h_and_ae(client, settings) -> None:
             {"epoch": "2022-01-01T02:00:00Z", "sym_h": -10.0, "ae": 300.0, "bz": -3.0},
         ],
     )
-    response = client.get("/api/omni/range", params={"start": "2022-01-01T00:00Z", "end": "2022-01-01T03:00Z"})
+    response = client.get(
+        "/api/omni/range", params={"start": "2022-01-01T00:00Z", "end": "2022-01-01T03:00Z"}
+    )
     assert response.status_code == 200
     items = response.json()["items"]
     assert [p["is_storm"] for p in items] == [False, True, False]
@@ -71,8 +75,65 @@ def test_omni_range_marks_storm_by_sym_h_and_ae(client, settings) -> None:
     assert items[0]["proton_data_quality"] == "null"
 
 
+DONKI_ID = "2022-01-01T00:00Z-CME-001"
+
+
+def _spy_years(monkeypatch) -> list[int]:
+    from apps.api.services.cme_service import CmeService
+
+    scanned: list[int] = []
+    original = CmeService.list_cmes
+
+    def spy(self, start, end, **kwargs):
+        scanned.append(start.year)
+        return original(self, start, end, **kwargs)
+
+    monkeypatch.setattr(CmeService, "list_cmes", spy)
+    return scanned
+
+
+def test_get_cme_scans_only_the_neighbouring_years(settings, monkeypatch) -> None:
+    """`get_cme` acota por año a partir del id; sin eso lee 111 años de Parquet."""
+    factories.write_cme_parquet(
+        settings.donki_dir / "CME" / "year=2022" / "part-00000.parquet",
+        [factories.cme(DONKI_ID, "2022-01-01T00:00Z", [factories.analysis()])],
+    )
+    scanned = _spy_years(monkeypatch)
+
+    from apps.api.services.cme_service import CmeService
+
+    assert CmeService(settings).get_cme(DONKI_ID) is not None
+    # 2021 no coincide, 2022 coincide: se detiene sin leer 2023.
+    assert scanned == [2021, 2022]
+
+
+def test_get_cme_falls_back_to_full_scan_for_unparseable_ids(settings, monkeypatch) -> None:
+    factories.write_cme_parquet(
+        settings.donki_dir / "CME" / "year=2022" / "part-00000.parquet",
+        [factories.cme("A", "2022-01-01T00:00Z", [factories.analysis()])],
+    )
+    scanned = _spy_years(monkeypatch)
+
+    from apps.api.services.cme_service import CmeService
+
+    assert CmeService(settings).get_cme("A") is not None
+    assert scanned == [1990]
+
+
+def test_get_cme_returns_none_for_unknown_id(settings) -> None:
+    factories.write_cme_parquet(
+        settings.donki_dir / "CME" / "year=2022" / "part-00000.parquet",
+        [factories.cme(DONKI_ID, "2022-01-01T00:00Z", [factories.analysis()])],
+    )
+    from apps.api.services.cme_service import CmeService
+
+    assert CmeService(settings).get_cme("2019-05-05T00:00Z-CME-999") is None
+
+
 def test_omni_range_rejects_inverted_range(client) -> None:
-    response = client.get("/api/omni/range", params={"start": "2022-01-02T00:00Z", "end": "2022-01-01T00:00Z"})
+    response = client.get(
+        "/api/omni/range", params={"start": "2022-01-02T00:00Z", "end": "2022-01-01T00:00Z"}
+    )
     assert response.status_code == 422
 
 
@@ -113,7 +174,12 @@ def test_risk_endpoint_returns_independent_layers(client, settings) -> None:
     factories.write_omni_parquet(
         settings.omni_dir / "year=2022" / "part-00000.parquet",
         [
-            {"epoch": f"2022-02-0{d} {h}:00:00Z".replace(" ", "T"), "sym_h": -150.0, "ae": 1800.0, "bz": -25.0}
+            {
+                "epoch": f"2022-02-0{d} {h}:00:00Z".replace(" ", "T"),
+                "sym_h": -150.0,
+                "ae": 1800.0,
+                "bz": -25.0,
+            }
             for d in range(2, 6)
             for h in range(0, 24, 2)
         ],
@@ -154,11 +220,15 @@ def test_research_mode_header_is_echoed(client) -> None:
 
 
 def test_data_source_header_on_api_routes(client) -> None:
-    response = client.get("/api/cmes", params={"start": "2022-01-01T00:00Z", "end": "2022-01-02T00:00Z"})
+    response = client.get(
+        "/api/cmes", params={"start": "2022-01-01T00:00Z", "end": "2022-01-02T00:00Z"}
+    )
     assert "DONKI" in response.headers["X-Data-Source"]
 
 
 def test_empty_sources_do_not_crash(client) -> None:
-    response = client.get("/api/cmes", params={"start": "2022-01-01T00:00Z", "end": "2022-01-02T00:00Z"})
+    response = client.get(
+        "/api/cmes", params={"start": "2022-01-01T00:00Z", "end": "2022-01-02T00:00Z"}
+    )
     assert response.status_code == 200
     assert response.json()["count"] == 0

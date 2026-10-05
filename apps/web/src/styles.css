@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --cme-risk-none: #4b5563;
+  --cme-risk-low: #3b82f6;
+  --cme-risk-medium: #f59e0b;
+  --cme-risk-high: #ef4444;
+  --cme-panel: #0b1020;
+  --cme-border: #1e293b;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  background: #020617;
+  color: #e2e8f0;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+.cme-panel {
+  background: color-mix(in srgb, var(--cme-panel) 92%, transparent);
+  border: 1px solid var(--cme-border);
+  border-radius: 0.5rem;
+  backdrop-filter: blur(8px);
+}
+
+.risk-none {
+  color: var(--cme-risk-none);
+}
+.risk-low {
+  color: var(--cme-risk-low);
+}
+.risk-medium {
+  color: var(--cme-risk-medium);
+}
+.risk-high {
+  color: var(--cme-risk-high);
+}
+
+.data-quality-null {
+  color: #64748b;
+  font-style: italic;
+}

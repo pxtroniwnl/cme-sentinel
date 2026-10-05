@@ -175,7 +175,11 @@ class CmeService:
                     start_time=start_time.to_pydatetime(),
                     submission_time=to_utc(row.get("submissionTime")),
                     source_location=row.get("sourceLocation"),
-                    active_region_num=(None if row.get("activeRegionNum") is None else str(row.get("activeRegionNum"))),
+                    active_region_num=(
+                        None
+                        if row.get("activeRegionNum") is None
+                        else str(row.get("activeRegionNum"))
+                    ),
                     note=row.get("note"),
                     link=row.get("link"),
                     analyses=_parse_analyses(row.get("cmeAnalyses")),
@@ -189,10 +193,33 @@ class CmeService:
         return events[:limit]
 
     def get_cme(self, activity_id: str) -> CmeEvent | None:
-        for event in self.list_cmes(_far_past(), _far_future(), limit=10**6):
-            if event.activity_id == activity_id:
-                return event
+        """Busca un CME por id acotando por año.
+
+        Los ids de DONKI embeben la fecha (`2022-02-11T01:36:00-CME-001`).
+        Sin acotar, `list_cmes` recorrería de 1990 a 2100 y leería todas las
+        particiones: ~15 años de Parquet para devolver un solo evento.
+        """
+        year = _year_from_activity_id(activity_id)
+        if year is None:
+            for event in self.list_cmes(_far_past(), _far_future(), limit=10**6):
+                if event.activity_id == activity_id:
+                    return event
+            return None
+
+        for candidate_year in (year - 1, year, year + 1):
+            start = datetime(candidate_year, 1, 1, tzinfo=timezone.utc)
+            end = datetime(candidate_year, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
+            for event in self.list_cmes(start, end, limit=10**6):
+                if event.activity_id == activity_id:
+                    return event
         return None
+
+
+def _year_from_activity_id(activity_id: str) -> int | None:
+    head = activity_id.split("-", 1)[0]
+    if len(head) < 4 or not head[:4].isdigit():
+        return None
+    return int(head[:4])
 
 
 def earth_directed(event: CmeEvent, margin_deg: float = 0.0) -> bool:
