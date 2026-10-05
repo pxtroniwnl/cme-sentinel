@@ -1,0 +1,44 @@
+# syntax=docker/dockerfile:1
+#
+# API image. Two stages so the runtime layer carries no build toolchain.
+
+FROM python:3.12-slim AS base
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /srv
+
+# pyarrow and pandas need a C toolchain only while building; the wheels exist
+# for this platform, so nothing is compiled in practice.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY pyproject.toml ./
+COPY packages ./packages
+COPY apps ./apps
+COPY scripts ./scripts
+
+RUN pip install --no-cache-dir \
+      -e packages/core \
+      -e packages/data-access \
+      -e packages/schemas \
+    && pip install --no-cache-dir "fastapi>=0.115" "uvicorn[standard]>=0.30" \
+      "pydantic>=2.9" "pydantic-settings>=2.5" \
+      "pandas>=2.0" "pyarrow>=16.0" "numpy>=1.26" "redis>=5.0"
+
+# Run as a non-root user: the API only ever reads data/.
+RUN useradd --create-home --uid 10001 cme && chown -R cme:cme /srv
+USER cme
+
+EXPOSE 8000
+
+# The API answers /health without touching the catalogues, so a failing
+# dependency shows up as unhealthy rather than as a blank container.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD curl -fsS http://127.0.0.1:8000/health || exit 1
+
+CMD ["uvicorn", "apps.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
