@@ -1,0 +1,73 @@
+# Production-like stack: API + Redis + web (nginx).
+#
+#   docker compose -f docker-compose.prod.yml up --build
+#   web  -> http://localhost:8080
+#   api  -> http://localhost:8000/docs
+#
+# The API reads the Parquet catalogues from `data/`, which is bind-mounted
+# read-only. On this machine `data/` is a symlink to the Windows partition, so
+# the bind mount points at the real path, not at the symlink.
+#
+# Redis is optional: without it the cache degrades to a no-op and the API
+# reads Parquet on every request. It is included because the risk endpoint is
+# the expensive one.
+
+name: cme-sentinel
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    restart: unless-stopped
+    environment:
+      CME_HOST: 0.0.0.0
+      CME_PORT: "8000"
+      CME_REDIS_URL: redis://redis:6379/0
+      CME_CACHE_TTL_SECONDS: "3600"
+      CME_CORS_ORIGINS: '["http://localhost:8080","http://127.0.0.1:8080"]'
+      # Overridden from the host .env when it exists.
+      CME_DATA_DIR: ${CME_DATA_DIR:-/srv/data}
+    volumes:
+      - ${CME_DATA_DIR:-../data}:/srv/data:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # Cache only: bounded memory, evict the least recently used keys. A risk
+    # assessment never has to survive a restart.
+    command: >
+      redis-server
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+      --save ""
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 4s
+      retries: 3
