@@ -116,7 +116,9 @@ def record_to_dict(record: TleRecord, at: datetime | None = None) -> dict:
         "tle_source": SOURCE,
     }
     if at is not None:
-        out["delta_days_to_epoch"] = round(abs((record.epoch - _as_utc(at)).total_seconds()) / 86400.0, 3)
+        out["delta_days_to_epoch"] = round(
+            abs((record.epoch - _as_utc(at)).total_seconds()) / 86400.0, 3
+        )
     return out
 
 

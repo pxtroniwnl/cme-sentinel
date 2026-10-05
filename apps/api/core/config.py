@@ -24,7 +24,9 @@ class Settings(BaseSettings):
     host: str = "0.0.0.0"
     port: int = 8000
 
-    cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"])
+    cors_origins: list[str] = Field(
+        default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
+    )
 
     data_dir: Path = REPO_ROOT / "data"
     omni_dir: Path = REPO_ROOT / "data" / "omni"
@@ -43,7 +45,9 @@ class Settings(BaseSettings):
     omni_default_stride_hours: int = 1
     max_range_days: int = 366
 
-    attribution_gunter: str = "© Gunter Dirk Krebs 1996–2026, Gunter's Space Page (https://space.skyrocket.de)"
+    attribution_gunter: str = (
+        "© Gunter Dirk Krebs 1996–2026, Gunter's Space Page (https://space.skyrocket.de)"
+    )
 
     @property
     def data_available(self) -> bool:

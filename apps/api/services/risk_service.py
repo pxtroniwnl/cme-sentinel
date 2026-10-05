@@ -6,7 +6,11 @@ from datetime import datetime, timedelta
 
 import pandas as pd
 from cme_sentinel_core.cone.earth_directed import angular_separation_deg
-from cme_sentinel_core.risk.models import GeomagContext, ProtonFlux
+from cme_sentinel_core.cone.models import ConeGeometry
+from cme_sentinel_core.propagation.arrival import arrival_window_utc, compute_arrival_from_cone
+from cme_sentinel_core.risk.drag import assess_drag_risk
+from cme_sentinel_core.risk.models import DragRiskInputs, GeomagContext, ProtonFlux
+from cme_sentinel_core.risk.sep import SepRiskInputs, assess_sep_risk
 
 from apps.api.core.config import Settings
 from apps.api.services.cme_service import CmeEvent, CmeService, earth_directed
@@ -38,12 +42,6 @@ class RiskService:
         self._tles = TleService(settings)
 
     def assess_cme(self, activity_id: str, norad_ids: list[int] | None = None) -> dict | None:
-        from cme_sentinel_core.cone.models import ConeGeometry
-        from cme_sentinel_core.propagation.arrival import arrival_window_utc, compute_arrival_from_cone
-        from cme_sentinel_core.risk.drag import assess_drag_risk
-        from cme_sentinel_core.risk.models import DragRiskInputs
-        from cme_sentinel_core.risk.sep import SepRiskInputs, assess_sep_risk
-
         event = self._cmes.get_cme(activity_id)
         if event is None:
             return None
@@ -61,7 +59,9 @@ class RiskService:
         uncertainty = compute_arrival_from_cone(t0=event.start_time, cone=cone, distance_au=1.0)
         arrival_min, arrival_max = arrival_window_utc(event.start_time, uncertainty)
 
-        points = self._omni.read_range(arrival_min, arrival_max + timedelta(hours=6), max_points=2000, stride_hours=1)
+        points = self._omni.read_range(
+            arrival_min, arrival_max + timedelta(hours=6), max_points=2000, stride_hours=1
+        )
         storm_points = [p for p in points if p.is_storm]
         reference = storm_points or points
         geomag = _geomag_from(reference)
@@ -90,12 +90,16 @@ class RiskService:
                     "drag": _risk_dict(drag),
                     "sep": _risk_dict(sep),
                     "level": max(int(drag.level), int(sep.level)),
-                    "angular_separation_deg": round(separation, 2) if separation is not None else None,
+                    "angular_separation_deg": round(separation, 2)
+                    if separation is not None
+                    else None,
                     "altitude_km": altitude,
                     "tle_trace": {
                         "tle_source": "gp_history",
                         "tle_epoch": iso_utc(pd.Timestamp(record.epoch)),
-                        "delta_days_to_tle": round(abs((record.epoch - arrival_min).total_seconds()) / 86400.0, 3),
+                        "delta_days_to_tle": round(
+                            abs((record.epoch - arrival_min).total_seconds()) / 86400.0, 3
+                        ),
                     },
                 }
             )

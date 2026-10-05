@@ -104,7 +104,9 @@ class OmniService:
         end: datetime,
         min_hours: int = 2,
     ) -> list[dict]:
-        points = self.read_range(start, end, max_points=self._settings.omni_max_points, stride_hours=1)
+        points = self.read_range(
+            start, end, max_points=self._settings.omni_max_points, stride_hours=1
+        )
         windows: list[dict] = []
         current: list[OmniPoint] = []
         for point in points:
