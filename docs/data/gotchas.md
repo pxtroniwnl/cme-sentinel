@@ -55,5 +55,15 @@
 
 ## 8. Tests y reproducibilidad
 
-- **Tests sin red/credenciales**: Suite con **77 tests** en `tests/`, usan Parquets sintéticos en `tests/fixtures/` (uno por gotcha). Corren sin `data/` ni credenciales. Ver `pyproject.toml` (extras dev: `pip install -e ".[dev]"`).
-- **Calidad**: `pytest`, `ruff check scripts/ tests/`, `ruff format`, `mypy scripts/`.
+- **Tests sin red/credenciales**: Suite en `tests/`, usan Parquets sintéticos en `tests/fixtures/` (uno por gotcha) y `tmp_path`. Corren sin `data/` ni credenciales. Ver `pyproject.toml` (extras dev: `pip install -e ".[dev]"`).
+- **Verificación end-to-end contra datos reales**: `tests/test_gotchas_e2e.py` comprueba los gotchas de este documento **leyendo los Parquet de `data/`**. Un gotcha que solo está escrito es documentación; este módulo lo convierte en un test que falla si se regresiona.
+  - `EPOCH` es el eje temporal de OMNI y **`Time` no existe** (la columna equivocada devolvería todo vacío en silencio)
+  - `BZ_GSM_min` es el **mínimo**: el mínimo anual cae por debajo de −20 nT, imposible para el extremo norte
+  - `cmeAnalyses` llega como **JSON string**, no `ndarray` ni lista
+  - **`DECAY_DATE` activo es `""`**, no `NaN` ni `NaT`
+  - La cadena causal corre **`GST → CME`**, y solo una fracción de los CMEs tiene tormenta atribuida
+  - Los protones pueden estar **100% nulos** en una partición (sin evento ≠ flujo cero)
+  - El **ESA Anomaly Dataset** no aparece en `data/` ni se referencia en `apps/`
+  - La **atribución de Gunter's** está en el README y en el manifiesto de Starlink
+  - Los **3 skips** son los checks de `gp_history` (no descargado) y el rango de protones de la partición sin evento SEP
+- **Calidad**: `pytest`, `ruff check scripts/ tests/ apps/ packages/`, `ruff format`, `mypy scripts/ apps/`.
