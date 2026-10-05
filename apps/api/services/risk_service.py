@@ -1,8 +1,7 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pandas as pd
 from cme_sentinel_core.cone.earth_directed import angular_separation_deg
@@ -11,6 +10,7 @@ from cme_sentinel_core.propagation.arrival import arrival_window_utc, compute_ar
 from cme_sentinel_core.risk.drag import assess_drag_risk
 from cme_sentinel_core.risk.models import DragRiskInputs, GeomagContext, ProtonFlux
 from cme_sentinel_core.risk.sep import SepRiskInputs, assess_sep_risk
+from cme_sentinel_data_access.cache import RedisCache
 
 from apps.api.core.config import Settings
 from apps.api.services.cme_service import CmeEvent, CmeService, earth_directed
@@ -21,27 +21,42 @@ from apps.api.services.tle_service import TleService
 EARTH_RADIUS_KM = 6371.0
 
 
-@dataclass
-class SatelliteRisk:
-    norad_id: int
-    risk_level: int
-    in_earth_directed_cone: bool
-    angular_separation_deg: float | None
-    tle_source: str | None
-    tle_epoch: datetime | None
-    delta_days_to_tle: float | None
-    arrival_min: datetime | None
-    arrival_max: datetime | None
-
-
 class RiskService:
-    def __init__(self, settings: Settings):
+    CACHE_NAMESPACE = "risk"
+
+    def __init__(self, settings: Settings, cache: RedisCache | None = None):
         self._settings = settings
         self._cmes = CmeService(settings)
         self._omni = OmniService(settings)
         self._tles = TleService(settings)
+        self._cache = (
+            cache
+            if cache is not None
+            else RedisCache(settings.redis_url, settings.cache_ttl_seconds)
+        )
+
+    @property
+    def cache_available(self) -> bool:
+        return self._cache.available
 
     def assess_cme(self, activity_id: str, norad_ids: list[int] | None = None) -> dict | None:
+        # The risk endpoint is the expensive one: it touches the CME, OMNI and
+        # TLE catalogues. The key has to include the satellite subset, or a
+        # request for one NORAD would serve another request's full result.
+        payload = {
+            "activity_id": activity_id,
+            "norad_ids": sorted(norad_ids) if norad_ids else None,
+        }
+        cached = self._cache.get(self.CACHE_NAMESPACE, payload)
+        if cached is not None:
+            return cached
+
+        result = self._compute_risk(activity_id, norad_ids)
+        if result is not None:
+            self._cache.set(self.CACHE_NAMESPACE, payload, result)
+        return result
+
+    def _compute_risk(self, activity_id: str, norad_ids: list[int] | None = None) -> dict | None:
         event = self._cmes.get_cme(activity_id)
         if event is None:
             return None

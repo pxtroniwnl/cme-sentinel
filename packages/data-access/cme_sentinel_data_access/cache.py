@@ -2,78 +2,97 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
 try:
-    import redis  # type: ignore
-except Exception:  # pragma: no cover
-    redis = None
+    import redis  # type: ignore[import-untyped]
+except ImportError:  # pragma: no cover - redis is an optional dependency
+    redis = None  # type: ignore[assignment]
+
+__all__ = ["RedisCache", "stable_key"]
 
 
-def _stable_key(namespace: str, payload: dict[str, Any]) -> str:
-    s = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-    h = hashlib.sha256(s.encode("utf-8")).hexdigest()[:16]
-    return f"cme:{namespace}:{h}"
+def stable_key(namespace: str, payload: dict[str, Any]) -> str:
+    """Deterministic cache key.
+
+    `sort_keys` matters: without it, the same query built with the arguments in
+    a different order would produce a different key and the cache would never
+    hit.
+    """
+    payload_json = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
+    digest = hashlib.sha256(payload_json.encode("utf-8")).hexdigest()[:16]
+    return f"cme:{namespace}:{digest}"
 
 
-def _parse_redis_url(url: str) -> dict[str, Any]:
-    p = urlparse(url)
-    db = int(p.path.lstrip("/")) if p.path and p.path != "/" else 0
+def _json_default(value: Any) -> str:
+    if isinstance(value, datetime):
+        stamp = value if value.tzinfo else value.replace(tzinfo=UTC)
+        return stamp.astimezone(UTC).isoformat().replace("+00:00", "Z")
+    if isinstance(value, Path):
+        return str(value)
+    return str(value)
+
+
+def parse_redis_url(url: str) -> dict[str, Any]:
+    parsed = urlparse(url)
+    database = int(parsed.path.lstrip("/")) if parsed.path.strip("/") else 0
     return {
-        "host": p.hostname or "localhost",
-        "port": p.port or 6379,
-        "db": db,
-        "password": p.password,
+        "host": parsed.hostname or "localhost",
+        "port": parsed.port or 6379,
+        "db": database,
+        "password": parsed.password,
         "decode_responses": True,
     }
 
 
 class RedisCache:
-    def __init__(self, url: str | None = None, ttl_seconds: int = 3600):
+    """Best-effort JSON cache.
+
+    Every method is a no-op when Redis is unreachable: the API must keep
+    serving Parquet data instead of failing, so cache problems are reported
+    through `available`, never raised.
+    """
+
+    def __init__(self, url: str | None = None, ttl_seconds: int = 3600) -> None:
         self.url = url
         self.ttl_seconds = ttl_seconds
-        self._client = None
-        if redis is not None and url:
-            try:
-                self._client = redis.Redis(**_parse_redis_url(url))
-                self._client.ping()
-            except Exception:
-                self._client = None
+        self._client: Any = None
+        if redis is None or not url:
+            return
+        try:
+            self._client = redis.Redis(**parse_redis_url(url))
+            self._client.ping()
+        except Exception:  # noqa: BLE001 - any connection problem means "no cache"
+            self._client = None
 
     @property
     def available(self) -> bool:
         return self._client is not None
 
-    def get(self, namespace: str, payload: dict[str, Any]) -> Any | None:
+    def get(self, namespace: str, payload: dict[str, Any]) -> dict[str, Any] | None:
         if not self.available:
             return None
         try:
-            k = _stable_key(namespace, payload)
-            data = self._client.get(k)  # type: ignore
-            if data is None:
+            raw = self._client.get(stable_key(namespace, payload))
+            if raw is None:
                 return None
-            return json.loads(data)
-        except Exception:
+            decoded = json.loads(raw)
+            return decoded if isinstance(decoded, dict) else None
+        except Exception:  # noqa: BLE001
             return None
 
-    def set(self, namespace: str, payload: dict[str, Any], value: Any) -> None:
+    def set(self, namespace: str, payload: dict[str, Any], value: dict[str, Any]) -> bool:
         if not self.available:
-            return None
+            return False
         try:
-            k = _stable_key(namespace, payload)
-            self._client.set(k, json.dumps(value, default=_json_default), ex=self.ttl_seconds)  # type: ignore
-        except Exception:
-            return None
-
-
-def _json_default(obj: Any) -> str:
-    if isinstance(obj, datetime):
-        if obj.tzinfo is None:
-            return obj.replace(tzinfo=__import__("datetime").timezone.utc).isoformat().replace("+00:00", "Z")
-        return obj.astimezone(__import__("datetime").timezone.utc).isoformat().replace("+00:00", "Z")
-    return str(obj)
-
-
-__all__ = ["RedisCache", "_stable_key"]
+            self._client.set(
+                stable_key(namespace, payload),
+                json.dumps(value, default=_json_default),
+                ex=self.ttl_seconds,
+            )
+            return True
+        except Exception:  # noqa: BLE001
+            return False

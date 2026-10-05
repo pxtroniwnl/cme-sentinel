@@ -18,6 +18,19 @@ import fetch_gp_history as fgh
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def _isolate_data_dir(tmp_path, monkeypatch) -> None:
+    """Keep catalogue writes inside tmp_path.
+
+    `fetch_window` creates `year=YYYY/` before the first batch is written, so
+    without this the tests litter the real `data/` with empty partitions that
+    later make the API report a scope as available.
+    """
+    monkeypatch.setattr(fgh, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(fgh, "OUT_DIR", tmp_path / "gp_history")
+    monkeypatch.setattr(fgh, "PROGRESS_FILE", tmp_path / ".progress.json")
+
+
 def test_window_key_includes_the_scope() -> None:
     start = datetime(2022, 2, 1, tzinfo=UTC)
     end = datetime(2022, 3, 15, tzinfo=UTC)

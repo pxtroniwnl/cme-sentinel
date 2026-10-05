@@ -27,20 +27,38 @@ class TleRecord:
 
 
 class TleService:
+    """Reads historical TLEs from one or more catalogue scopes.
+
+    Scopes exist because a filtered download must not share a directory with
+    the complete catalogue (see `scripts/fetch_gp_history.py --scope`). A
+    filtered scope such as `gp_history_starlink/` therefore has to be declared
+    explicitly, or the API would never see the data it just downloaded.
+
+    When the same NORAD appears in more than one scope, the epoch closest to
+    `at` wins -- not whichever scope happens to be listed first.
+    """
+
     def __init__(self, settings: Settings):
         self._settings = settings
-        self._base = settings.gp_history_dir
+        self._bases = list(settings.gp_history_dirs)
 
     @property
     def available(self) -> bool:
-        return self._base.exists()
+        """True only when a scope actually holds Parquet parts.
+
+        A directory existing is not enough: the collector creates `year=YYYY/`
+        before the first batch is written, and an aborted download leaves an
+        empty tree behind. Reporting that as available would tell the client
+        the catalogue is ready when there is nothing to read.
+        """
+        return bool(self._partitions())
 
     def snapshot(self, at: datetime, norad_ids: list[int] | None = None) -> list[TleRecord]:
         if not self.available:
             return []
         at_ts = _as_utc(at)
         best: dict[int, TleRecord] = {}
-        for path in sorted(self._base.glob("year=*/part-*.parquet")):
+        for path in self._partitions():
             try:
                 df = pd.read_parquet(path)
             except Exception:
@@ -63,6 +81,15 @@ class TleService:
                 ):
                     best[record.norad_id] = record
         return sorted(best.values(), key=lambda r: r.norad_id)
+
+    def _partitions(self) -> list[Path]:
+        """Every `year=*/part-*.parquet` across every configured scope."""
+        paths: list[Path] = []
+        for base in self._bases:
+            if not base.exists():
+                continue
+            paths.extend(sorted(base.glob("year=*/part-*.parquet")))
+        return paths
 
     def nearest(self, norad_id: int, at: datetime, window_days: float = 7.0) -> TleRecord | None:
         """ADR-0004: TLE más cercano dentro de ±7 días del pico de la tormenta."""

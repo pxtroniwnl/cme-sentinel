@@ -23,18 +23,15 @@ def assess_drag_risk(inputs: DragRiskInputs) -> RiskAssessment:
     level = RiskLevel.LOW
     altitude = inputs.altitude_km
     if altitude is not None:
-        if altitude < 400:
-            level = RiskLevel.HIGH
-        elif altitude < 600:
+        if altitude < 400 or altitude < 600:
             level = RiskLevel.HIGH
         elif altitude < 800:
             level = RiskLevel.MEDIUM
         elif altitude < 1200:
             level = RiskLevel.LOW
     ang = inputs.angular_separation_deg
-    if ang is not None and ang > 30:
-        if level > RiskLevel.LOW:
-            level = RiskLevel.MEDIUM
+    if ang is not None and ang > 30 and level > RiskLevel.LOW:
+        level = RiskLevel.MEDIUM
     unc = inputs.arrival_uncertainty_factor
     factors = {
         "triggered": triggered,

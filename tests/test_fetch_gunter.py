@@ -11,9 +11,7 @@ import pytest
 
 class TestUrlNormalisation:
     def test_duplicate_path_segments_are_collapsed(self):
-        got = fetch_gunter.normalize_url(
-            "https://space.skyrocket.de/doc_sdat/doc_sdat/star.htm"
-        )
+        got = fetch_gunter.normalize_url("https://space.skyrocket.de/doc_sdat/doc_sdat/star.htm")
         assert got == "https://space.skyrocket.de/doc_sdat/star.htm"
 
     def test_fragment_is_dropped(self):
@@ -28,9 +26,7 @@ class TestUrlNormalisation:
         assert key.startswith("gunter:page:")
 
     def test_different_urls_get_different_keys(self):
-        assert fetch_gunter.page_key("https://a/x.htm") != fetch_gunter.page_key(
-            "https://a/y.htm"
-        )
+        assert fetch_gunter.page_key("https://a/x.htm") != fetch_gunter.page_key("https://a/y.htm")
 
 
 class TestFrontier:

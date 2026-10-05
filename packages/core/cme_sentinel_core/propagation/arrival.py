@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 from packages.core.cme_sentinel_core.cone.models import ConeGeometry
 from packages.core.cme_sentinel_core.uncertainty.models import ArrivalUncertainty, UncertaintyConfig

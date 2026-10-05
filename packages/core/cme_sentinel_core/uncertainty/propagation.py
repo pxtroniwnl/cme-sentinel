@@ -39,7 +39,6 @@ def arrival_window_utc(
 ) -> tuple[datetime, datetime]:
     if t0.tzinfo is None:
         t0 = t0.replace(tzinfo=timezone.utc)
-    from datetime import timedelta
 
     t_min, t_max = uncertainty.arrival_window_timedelta
     return t0 + t_min, t0 + t_max

@@ -29,9 +29,7 @@ def _read(csv_text: str) -> pd.DataFrame:
 
 
 def _hourly(csv_text: str, fills: dict) -> pd.DataFrame:
-    return fetch_omni.resample_hourly(
-        fetch_omni.normalize_dtypes(_read(csv_text), fills)
-    )
+    return fetch_omni.resample_hourly(fetch_omni.normalize_dtypes(_read(csv_text), fills))
 
 
 class TestAggregationRule:
@@ -49,9 +47,7 @@ class TestAggregationRule:
         assert "SYM_H_max" not in out.columns
 
     def test_continuous_fields_use_the_mean(self, omni_csv, omni_fills):
-        assert _hourly(omni_csv, omni_fills).iloc[0]["flow_speed"] == pytest.approx(
-            3.45
-        )
+        assert _hourly(omni_csv, omni_fills).iloc[0]["flow_speed"] == pytest.approx(3.45)
 
     def test_sep_channels_keep_the_max_suffix(self):
         assert "PR-FLX_10" in fetch_omni.AGG_MAX
@@ -120,9 +116,9 @@ class TestPartitionGuard:
     def test_narrow_fetch_cannot_shrink_a_partition(self, tmp_path):
         path = tmp_path / "year=2022" / "part-00000.parquet"
         path.parent.mkdir(parents=True)
-        pd.DataFrame(
-            {c: [1.0] for c in ["SYM_H", "BZ_GSM", "AE_INDEX", "Pressure"]}
-        ).to_parquet(path)
+        pd.DataFrame({c: [1.0] for c in ["SYM_H", "BZ_GSM", "AE_INDEX", "Pressure"]}).to_parquet(
+            path
+        )
         narrower = pd.DataFrame({"SYM_H": [1.0], "BZ_GSM": [1.0]})
 
         with pytest.raises(RuntimeError, match="refusing to overwrite"):
@@ -131,9 +127,7 @@ class TestPartitionGuard:
     def test_reset_allows_the_narrow_write(self, tmp_path):
         path = tmp_path / "year=2022" / "part-00000.parquet"
         path.parent.mkdir(parents=True)
-        pd.DataFrame({c: [1.0] for c in ["SYM_H", "BZ_GSM", "AE_INDEX"]}).to_parquet(
-            path
-        )
+        pd.DataFrame({c: [1.0] for c in ["SYM_H", "BZ_GSM", "AE_INDEX"]}).to_parquet(path)
         narrower = pd.DataFrame({"SYM_H": [1.0], "BZ_GSM": [1.0]})
 
         _write_partition(path, narrower, allow_narrow=True)
@@ -181,7 +175,7 @@ class TestParameterOrder:
             [fake_response_cls(status=503), fake_response_cls(json_data={"ok": True})]
         )
 
-        assert fetch_omni.hapi_get(
-            session, "/data", {"id": "x"}, min_interval=0
-        ).json() == {"ok": True}
+        assert fetch_omni.hapi_get(session, "/data", {"id": "x"}, min_interval=0).json() == {
+            "ok": True
+        }
         assert len(session.calls) == 2
