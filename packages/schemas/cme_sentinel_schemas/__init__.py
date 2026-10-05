@@ -1,5 +1,6 @@
 """Esquemas compartidos (Pydantic) API ↔ Web."""
-from .common import TleTrace, UncertaintyMeta, DataQuality
+
+from .common import DataQuality, TleTrace, UncertaintyMeta
 from .risk import RiskResponse
 from .time import TimeRange
 

@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from apps.api.core.config import Settings, get_settings
 from apps.api.routers import events_router, orbit_router
+from apps.api.services.tle_service import TleService
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -96,6 +97,7 @@ def health() -> dict:
 
 @app.get("/api/meta/sources", tags=["meta"], summary="Estado de las fuentes de datos")
 def sources(config: Settings = Depends(get_settings)) -> dict:
+    tle_service = TleService(config)
     return {
         "data_dir": str(config.data_dir),
         "data_available": config.data_available,
@@ -103,8 +105,8 @@ def sources(config: Settings = Depends(get_settings)) -> dict:
             "omni": {"path": str(config.omni_dir), "available": config.omni_dir.exists()},
             "donki": {"path": str(config.donki_dir), "available": config.donki_dir.exists()},
             "gp_history": {
-                "path": str(config.gp_history_dir),
-                "available": config.gp_history_dir.exists(),
+                "paths": [str(p) for p in config.gp_history_dirs],
+                "available": tle_service.available,
             },
             "psatcat": {
                 "path": str(config.satellite_catalog),

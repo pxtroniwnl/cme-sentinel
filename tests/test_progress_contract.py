@@ -90,9 +90,7 @@ class TestForeignKeyPreservation:
         assert saved["frontier"] == ["https://space.skyrocket.de/doc_sdat/x.htm"]
 
     @pytest.mark.parametrize("module_name", COLLECTORS)
-    def test_reset_only_clears_own_namespace(
-        self, progress_file, fixtures_dir, module_name
-    ):
+    def test_reset_only_clears_own_namespace(self, progress_file, fixtures_dir, module_name):
         _seed(progress_file, fixtures_dir)
         module = importlib.import_module(module_name)
         module.save_progress({"own:key"})

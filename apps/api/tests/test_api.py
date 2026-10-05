@@ -16,7 +16,7 @@ def settings(tmp_path) -> Settings:
         data_dir=tmp_path,
         omni_dir=tmp_path / "omni",
         donki_dir=tmp_path / "donki",
-        gp_history_dir=tmp_path / "gp_history",
+        gp_history_dirs=[tmp_path / "gp_history"],
         satellite_catalog=tmp_path / "psatcat.tsv",
         research_mode=False,
         enable_scheduler=False,
@@ -139,7 +139,7 @@ def test_omni_range_rejects_inverted_range(client) -> None:
 
 def test_tle_snapshot_exposes_delta_days(client, settings) -> None:
     factories.write_gp_history_parquet(
-        settings.gp_history_dir / "year=2022" / "part-00000.parquet",
+        settings.gp_history_dirs[0] / "year=2022" / "part-00000.parquet",
         [
             {
                 "norad_id": 25544,
@@ -185,7 +185,7 @@ def test_risk_endpoint_returns_independent_layers(client, settings) -> None:
         ],
     )
     factories.write_gp_history_parquet(
-        settings.gp_history_dir / "year=2022" / "part-00000.parquet",
+        settings.gp_history_dirs[0] / "year=2022" / "part-00000.parquet",
         [
             {
                 "norad_id": 25544,

@@ -31,9 +31,19 @@ class Settings(BaseSettings):
     data_dir: Path = REPO_ROOT / "data"
     omni_dir: Path = REPO_ROOT / "data" / "omni"
     donki_dir: Path = REPO_ROOT / "data" / "donki"
-    gp_history_dir: Path = REPO_ROOT / "data" / "gp_history"
     gunter_dir: Path = REPO_ROOT / "data" / "gunter"
     satellite_catalog: Path = REPO_ROOT / "data" / "psatcat.tsv"
+
+    # Catalogue scopes, searched in order. A filtered download writes to its own
+    # directory (`--scope starlink` -> data/gp_history_starlink/) so it can
+    # never be mistaken for the complete catalogue, which means the API has to
+    # be told about every scope it should read.
+    gp_history_dirs: list[Path] = Field(
+        default_factory=lambda: [
+            REPO_ROOT / "data" / "gp_history",
+            REPO_ROOT / "data" / "gp_history_starlink",
+        ]
+    )
 
     redis_url: str | None = None
     cache_ttl_seconds: int = 3600

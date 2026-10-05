@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from datetime import timedelta
-from pydantic import BaseModel, Field, PositiveFloat
+
+from pydantic import BaseModel, Field
 
 
 class UncertaintyConfig(BaseModel):
@@ -28,4 +29,6 @@ class ArrivalUncertainty(BaseModel):
 
     @property
     def arrival_window_timedelta(self) -> tuple[timedelta, timedelta]:
-        return timedelta(seconds=self.arrival_min_seconds), timedelta(seconds=self.arrival_max_seconds)
+        return timedelta(seconds=self.arrival_min_seconds), timedelta(
+            seconds=self.arrival_max_seconds
+        )

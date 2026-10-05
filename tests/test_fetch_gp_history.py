@@ -176,9 +176,7 @@ class TestTruncatedStream:
         end = start + timedelta(days=gp.MIN_WINDOW_DAYS - 1)
 
         with caplog.at_level("ERROR"):
-            gp.fetch_window_with_subdivision(
-                None, start, end, "csv", 100, completed, 0.0
-            )
+            gp.fetch_window_with_subdivision(None, start, end, "csv", 100, completed, 0.0)
 
         assert completed == set(), "a failed window must not be marked complete"
 
