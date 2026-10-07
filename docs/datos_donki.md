@@ -87,14 +87,14 @@ DONKI no enlaza CME→tormenta. Enlaza **tormenta→CME**: cada `GST` lista en s
 ahí dentro.
 
 ```python
-cme_ids  = set(DONKI["CME"]["activityID"])
-gst2cme  = {}
+cme_ids = set(DONKI["CME"]["activityID"])
+gst2cme = {}
 for gid, links in zip(DONKI["GST"]["gstID"], DONKI["GST"]["linked_activity_ids"]):
     if links is None or not hasattr(links, "__iter__"):
         continue
     for ref in links:
         if ref in cme_ids:
-            gst2cme[ref] = gid        # CME -> gstID
+            gst2cme[ref] = gid  # CME -> gstID
 ```
 
 De 9.951 CME, solo **138** están enlazados a una tormenta, y cubren 94 de las
@@ -223,8 +223,11 @@ Para el cruce causal, filtrar por existencia real:
 
 ```python
 cme_ids = set(DONKI["CME"]["activityID"])
-refs = [r for r in DONKI["CME"]["linked_activity_ids"].dropna().explode()
-        if "-CME-" in r and r in cme_ids]
+refs = [
+    r
+    for r in DONKI["CME"]["linked_activity_ids"].dropna().explode()
+    if "-CME-" in r and r in cme_ids
+]
 ```
 
 ---
@@ -409,18 +412,20 @@ from pathlib import Path
 
 DATA = Path("data/donki")
 
+
 def leer(endpoint: str) -> pd.DataFrame:
     """Un endpoint completo, 2012-2026."""
     archivos = sorted(DATA.glob(f"{endpoint}/year=*/part-00000.parquet"))
     df = pd.concat([pd.read_parquet(f) for f in archivos], ignore_index=True)
     return df
 
+
 # La CME más rápida y precisa de todo el periodo
 ca = leer("CMEAnalysis")
 rapida = (
     ca.query("isMostAccurate and speed > 1000")
-      .assign(t=lambda d: pd.to_datetime(d.time21_5, utc=True, format="mixed"))
-      .sort_values("speed", ascending=False)
+    .assign(t=lambda d: pd.to_datetime(d.time21_5, utc=True, format="mixed"))
+    .sort_values("speed", ascending=False)
 )
 print(f"{len(rapida):,} CMEs > 1000 km/s")
 

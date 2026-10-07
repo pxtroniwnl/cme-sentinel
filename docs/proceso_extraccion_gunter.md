@@ -196,6 +196,7 @@ Leer resultados:
 
 ```python
 import pandas as pd
+
 d = pd.read_parquet("data/gunter/gunter_tabular.parquet")
 ```
 
