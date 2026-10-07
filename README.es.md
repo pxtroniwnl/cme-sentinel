@@ -16,32 +16,40 @@ Leyenda: ✅ implementado y verificado · 🚧 parcial · ⏳ no implementado ·
 | **Modos Divulgativo / Investigación** | ✅ | El cliente declara el modo vía `X-Research-Mode` |
 | **Earth-directed derivado** (no flag) | ✅ | Geometría del cono; `GST→CME` respetada |
 | **Nulos SEP** sin interpolar | ✅ | `proton_data_quality` distingue `valid` de `null` |
-| **API FastAPI** (7 endpoints) | ✅ | Ver [docs/api](docs/api/overview.md) |
-| **Trazabilidad TLE ±7 días** | 🚧 | Lógica en `packages/core` y expuesta; **falta el catálogo orbital en disco** para verla en la UI |
-| **Riesgo por satélite** | 🚧 | El endpoint funciona; devuelve vacío hasta que haya TLEs |
+| **API FastAPI** (9 endpoints) | ✅ | Ver [docs/api](docs/api/overview.md) |
+| **Trazabilidad TLE ±7 días** | ✅ | Expuesta en modo investigación; solo el scope Starlink (`gp_history_starlink`) está en disco, no el catálogo completo |
+| **Riesgo por satélite** | ✅ | Devuelve capas por satélite para los objetos de `gp_history_starlink` |
 | **Redis** | ✅ | Cache del endpoint de riesgo, degrada a no-op sin Redis |
 | **Docker Compose + guía de despliegue** | ✅ | [docs/ops/deployment.md](docs/ops/deployment.md) |
-| **Propagación SGP4** | ⏳ | Hoy el subpunto sale de `TLE_LINE2`. SGP4 requiere `sgp4` y validación contra ephemerides |
+| **Propagación SGP4** | ✅ | Subpunto TLE → marco inercial → WGS-84 al instante `t` (rotación GMST); verificado contra posición publicada externa (~0,0003°) |
 | **Celestrak / modo "Ahora"** | ⏳ | Sin fuente de TLEs en tiempo real |
 | **Filtro orbital LEO/MEO/GEO** | ⏳ | No implementado |
 | **Modo "Ir a ahora" / "Ir a evento"** | ⏳ | No implementado |
 
 ### Por qué está así
 
-Este README antes prometía SGP4, Celestrak, filtro LEO/MEO/GEO y Redis sin que
+Este README antes prometía SGP4, Celestrak y filtro orbital antes de que
 existieran. Marcar el estado real es más útil que prometer: lo que está en 🚧
-depende de una descarga pendiente, y lo que está en ⏳ es trabajo que todavía
-no se hizo.
+depende de una descarga pendiente (el catálogo completo de Space-Track), y lo
+que está en ⏳ es trabajo que todavía no se hizo.
 
 ## Características detailadas
 
 - **Time Machine**: Scrubbing + playback con velocidades 1x, 60x, 600x, 3600x y
-  21600x (1x a 6 h/s). Replay **histórico** de la ventana elegida.
+  21600x (1x a 6 h/s). Replay **histórico** de la ventana elegida. Las
+  posiciones de satélites se vuelven a pedir mientras se arrastra el scrub
+  (debounce de 300 ms) y durante la reproducción (una petición cada ≥1,5 s),
+  nunca dos en vuelo a la vez.
 - **Conos CME 3D**: 5 anillos concéntricos con opacidad decreciente. El borde
   externo nunca llega a opaco, para que la incertidumbre sea visible.
 - **TLE histórico**: Selección del TLE más cercano al instante `t` dentro de
   **±7 días** por NORAD ID ([ADR-0004](docs/architecture/decisions/0004-tle-historical.md)),
   con `tle_source`, `tle_epoch` y `delta_days_to_tle` expuestos.
+- **Propagación SGP4**: `GET /api/satellites/positions?at=…` aplica SGP4 a ese
+  TLE, rota las coordenadas inerciales a fijo-Tierra con el GMST y convierte a
+  WGS-84. Los objetos que SGP4 rechaza (ya decaídos) responden
+  `propagated=false` con un `error`, y el globo los saltea en vez de romper el
+  render.
 - **Capas de riesgo independientes**: **Riesgo orbital (drag)** (retardado) y
   **Alerta radiación (SEP)** (inmediato), con escalas cromáticas distintas.
 - **Honestidad de incertidumbre**: Ventana de llegada min–max siempre visible
@@ -67,7 +75,7 @@ Ver [Cadena causal completa](docs/physics/causal-chain.md).
 |---|---|---|
 | **Frontend** | [CesiumJS](https://cesium.com/platform/cesiumjs/) + [Vite](https://vitejs.dev/) + [TypeScript](https://www.typescriptlang.org/) + [Tailwind CSS](https://tailwindcss.com/) | Time Machine, visualización 3D, temporizador propio |
 | **Imágenes del globo** | [NASA EOSDIS GIBS](https://earthdata.nasa.gov/gibs) | BlueMarble, imagery pública **sin token** (a diferencia de Cesium ion) |
-| **Backend** | [FastAPI](https://fastapi.tiangolo.com/) + [APScheduler](https://apscheduler.readthedocs.io/) + [Redis](https://redis.io/) + [Pydantic](https://docs.pydantic.dev/) | 7 endpoints, ingesta programada |
+| **Backend** | [FastAPI](https://fastapi.tiangolo.com/) + [APScheduler](https://apscheduler.readthedocs.io/) + [Redis](https://redis.io/) + [Pydantic](https://docs.pydantic.dev/) | 9 endpoints, ingesta programada |
 | **Core físico** | `packages/core/` (Python) | Lógica pura, sin I/O. Testeable (cono, propagación, incertidumbre, riesgo) |
 | **Data Access** | `packages/data-access/` | Cache Redis determinista |
 | **Datos** | Parquet particionado por año (`year=YYYY/`) | OMNI/DONKI/gp_history/gunter en `data/` (symlink a partición Windows) |

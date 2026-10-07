@@ -89,13 +89,33 @@ def test_every_markdown_link_resolves() -> None:
     assert not broken, f"enlaces rotos: {broken}"
 
 
-def test_readme_does_not_promise_sgp4_as_implemented(readme_en: str, readme_es: str) -> None:
-    for text in (readme_en, readme_es):
-        assert "SGP4" in text, "SGP4 deberia aparecer, marcado como no implementado"
-        # It must never be claimed as done.
-        assert "✅" not in _row_containing(text, "SGP4"), (
-            "SGP4 figura como implementado, pero el subpunto sale de TLE_LINE2"
+def test_sgp4_checkmark_is_backed_by_code(readme_en: str, readme_es: str) -> None:
+    """A ✅ for SGP4 is only allowed while the propagation code exists.
+
+    The old version of this test forbade the ✅ outright, because the README
+    claimed SGP4 while the subpoint came from `TLE_LINE2`. Now that the code
+    exists the guard is the code itself: delete the module and the READMEs
+    have to go back to ⏳.
+    """
+    module = PROJECT_ROOT / "packages/core/cme_sentinel_core/propagation/sgp4.py"
+    router = PROJECT_ROOT / "apps/api/routers/orbit.py"
+
+    rows = [_row_containing(readme_en, "SGP4"), _row_containing(readme_es, "SGP4")]
+    for row in rows:
+        assert "SGP4" in row, "SGP4 deberia aparecer en la tabla de estado"
+        if "✅" not in row:
+            assert "⏳" in row or "🚧" in row, (
+                f"fila SGP4 sin marcador de estado reconocible: {row}"
+            )
+            continue
+        assert module.exists(), (
+            "el README marca SGP4 como ✅ pero no existe el modulo de propagacion"
         )
+        assert "propagate_tle" in module.read_text(encoding="utf-8")
+        assert router.exists()
+        router_text = router.read_text(encoding="utf-8")
+        assert "satellites/positions" in router_text
+        assert "OrbitService" in router_text
 
 
 def test_readme_does_not_promise_celestrak_as_implemented(readme_en: str, readme_es: str) -> None:

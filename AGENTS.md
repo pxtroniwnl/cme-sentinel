@@ -229,6 +229,27 @@ DONKI/OMNI ni lo uses en el análisis causal.
   `--prune-aliases`; no volver a crawlear el sitio completo (lento y
   churnoso). El export tabular es **sin clasificar**; la pérdida
   de Starlink feb-2022 no está narrada por Gunter.
+- Gotcha SGP4: la librería devuelve coordenadas **TEME (inerciales)**. Sin rotar
+  por el GMST (`sgp4.propagation.gstime(jd + fr)`) la longitud sale
+  desplazada cientos de grados: el satélite "se mueve" pero sobre el meridiano
+  equivocado. La latitud no se afecta (la rotación es sobre Z) y la altitud
+  necesita el elipsoide WGS-84 (esfera → ~7 km de error). Cadena completa
+  validada contra posición publicada de la ISS: Δ ~0,0003° / 12 m.
+  Congelado en `tests/test_sgp4_propagation.py` (el desplazamiento del track
+  terrestre ~23,7° al oeste por órbita solo sale con GMST bien).
+- Gotcha API: `TleService.snapshot` tardaba ~20 s con `df.iterrows()` +
+  `to_utc()` por fila sobre 271k filas (el parquet se lee en 0,24 s). Ahora
+  está vectorizado: `to_datetime` una vez por columna y `groupby().idxmin()`
+  para ganadores (~1 s); `_to_record` solo se llama por ganador.
+- Gotcha web: `Cartesian3.fromDegrees(null, …)` lanza `DeveloperError`. Un
+  solo satélite con `propagated=false` (objeto reentrando, `SGP4 error 1/6`)
+  abortaba el render de los 1.462 siguientes y el `catch` lo ocultaba.
+  `Globe.renderSatellites` saltea coordenadas no finitas; el tipo
+  `SatellitePosition` refleja `latitude_deg/longitude_deg: number | null`.
+- Gotcha entorno: **nunca `pkill -f <palabra>` en un comando que contiene esa
+  palabra** — el cmdline del propio shell coincide y se mata a sí mismo (dejó
+  Vite "reiniciado" sin reiniciar y mató la API). Matar por PID sacado de
+  `ss -tlnp | grep ':puerto'`.
 
 ## Política de datos
 
