@@ -169,9 +169,7 @@ def hapi_get(
     raise RuntimeError(f"GET {HAPI_BASE}{path} failed after {MAX_RETRIES} retries")
 
 
-def enumerate_parameters(
-    session: requests.Session, min_interval: float
-) -> dict[str, float | None]:
+def enumerate_parameters(session: requests.Session, min_interval: float) -> dict[str, float | None]:
     resp = hapi_get(session, "/info", {"id": DATASET_ID}, min_interval)
     parameters = resp.json().get("parameters", [])
     spec: dict[str, float | None] = {}
@@ -207,9 +205,7 @@ def normalize_dtypes(
     if "Time" in df.columns:
         # HAPI always emits ISO-8601; stating it avoids pandas inferring the
         # format element by element, which warns and is slower.
-        df["EPOCH"] = pd.to_datetime(
-            df.pop("Time"), errors="coerce", utc=True, format="ISO8601"
-        )
+        df["EPOCH"] = pd.to_datetime(df.pop("Time"), errors="coerce", utc=True, format="ISO8601")
     for col in df.columns:
         if col == "EPOCH":
             continue
@@ -350,9 +346,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     completed = set() if args.reset else load_progress()
     LOG.info("Output directory: %s", OUT_DIR)
-    LOG.info(
-        "Completed years so far: %d", sum(1 for k in completed if k.startswith("omni:"))
-    )
+    LOG.info("Completed years so far: %d", sum(1 for k in completed if k.startswith("omni:")))
 
     session = requests.Session()
     session.headers.update({"User-Agent": "cme-sentinel/0.1 (research download)"})
@@ -401,9 +395,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             LOG.info("Skipping year %d (already done).", year)
             continue
         try:
-            rows = fetch_year(
-                session, year, parameters, args.min_interval, fills, args.reset
-            )
+            rows = fetch_year(session, year, parameters, args.min_interval, fills, args.reset)
             completed.add(key)
             save_progress(completed)
             downloaded += 1
