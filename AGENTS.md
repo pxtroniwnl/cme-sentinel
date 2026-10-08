@@ -250,6 +250,37 @@ DONKI/OMNI ni lo uses en el análisis causal.
   palabra** — el cmdline del propio shell coincide y se mata a sí mismo (dejó
   Vite "reiniciado" sin reiniciar y mató la API). Matar por PID sacado de
   `ss -tlnp | grep ':puerto'`.
+- Gotcha web (geometría CME, `geometry.ts`): el frame del cono es el
+  **heliocéntrico de DONKI** (`lat/lon` del `CMEAnalysis`, lon 0/lat 0 = Tierra).
+  El mundo Cesium no usa unidades físicas para el viaje Sol→Tierra: distancia
+  comprimida `VISUAL_AU_M` (1 AU real → 20 000 km), Sol en `−K·eje`, Tierra en
+  el origen, frente en `−K·eje + K·d(t)·eje`. El chip `1 AU ≈ 20.000 km` se
+  renderiza siempre que hay conos (ADR-0005). Los 5 anillos del frente respetan
+  el emparejamiento de la superficie solar: índice 0 = más ancho y más opaco
+  (0.85) → estrecho difuminado (0.08).
+- Gotcha web (paridad SGP4): la propagación en cliente usa **satellite.js@5**
+  (JS puro) con `propagate(satrec, Date)`, no `sgp4` manual ni @7 (WASM rompe
+  el prebundle de Vite). v5 devuelve `{position}` con nulos **o** `[false,
+  false]`/boolean en error SGP4: el guard es
+  `typeof state.position !== "object" || state.position === null`. La paridad
+  contra la cadena Python (`packages/core`) está congelada en fixtures:
+  `apps/web/scripts/gen_fixtures.py` (4 casos, 8 ok + 3 error) y
+  `propagate.test.ts` (Δ < 0.01°/0.1 km). Un TLE decaído (p. ej. 48560) falla
+  igual en JS y Python (error 1/6).
+- Gotcha web (worker + snapshot): `api.tleSnapshot` limita a **2000** objetos y
+  el cliente propaga en un Web Worker; `updateSatellitePositions` por frame
+  solo asigna coordenadas. El fallback a `/positions` (servidor) solo entra si
+  el snapshot falla; play/scrub no piden posiciones por frame (log esperado:
+  `positions_requests_during_play=0`). La población del snapshot (orden
+  `norad_id`, límite 2000) es la misma que la de `positioner`/`positions`: al
+  cruzar de año un objeto puede quedar fuera si su TLE activo está en el año
+  nuevo (filtro `epochs.dt.year`).
+- Gotcha web (rediseño): fuentes Geist/Geist Mono y Phosphor self-hosted
+  (sin CDN): los `.woff2` de Geist viven en `src/assets/fonts/`; los iconos se
+  importan con `import "@phosphor-icons/web/regular"` (familia única, clases
+  `ph ph-<nombre>`). `package-lock.json` **no se commitea**. AA: el texto
+  pequeño usa `slate-400` o tokens (`--cme-text-faint: #6f809c`); `slate-500/600`
+  fallan contraste a 12px sobre `#070b14`.
 
 ## Política de datos
 

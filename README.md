@@ -13,10 +13,10 @@ Legend: ✅ implemented and verified · 🚧 partial · ⏳ not implemented · �
 
 | Feature | Status | Notes |
 |---|---|---|
-| **Time Machine** (scrub, play/pause, 5 speeds) | ✅ | Clock is always explicit UTC |
+| **Time Machine** (scrub, play/pause, 5 speeds) | ✅ | Clock is always explicit UTC; satellites propagate **in the browser** (Web Worker) |
 | **3D globe** (CesiumJS) | ✅ | NASA GIBS imagery, no token needed |
-| **3D CME cones** | ✅ | Slant-angle cut; ring radius = `90° − halfAngle` |
-| **Visible uncertainty** (soft cone edge) | ✅ | 5 rings with decreasing opacity ([ADR-0005](docs/architecture/decisions/0005-uncertainty.md)) |
+| **3D CME cones** | ✅ | Traveling cone Sun→Earth with **compressed distance scale** (chip `1 AU ≈ 20,000 km`) |
+| **Visible uncertainty** (soft cone + arrival band) | ✅ | 5 rings decreasing opacity + min/max arrival band + impact ring ([ADR-0005](docs/architecture/decisions/0005-uncertainty.md)) |
 | **Independent drag / SEP risk layers** | ✅ | Probabilistic, never deterministic ([ADR-0003](docs/architecture/decisions/0003-risk-model.md)) |
 | **Divulgative / Investigation modes** | ✅ | The client declares its mode via `X-Research-Mode` |
 | **Earth-directed derived** (no flag) | ✅ | Cone geometry; `GST→CME` causality respected |
@@ -41,11 +41,19 @@ is ⏳ is work that has not been done yet.
 ## Feature details
 
 - **Time Machine**: scrubbing and playback at 1x, 60x, 600x, 3600x and 21600x
-  (1x to 6 h/s). Historical replay of the selected window. Satellite positions
-  are re-requested while scrubbing (300 ms debounce) and during playback (one
-  request every ≥1.5 s), never two in flight at once.
-- **3D CME cones**: 5 concentric rings with decreasing opacity. The outer edge
-  never reaches full opacity, so the uncertainty stays visible.
+  (1x to 6 h/s) over the selected window. Satellite positions are **propagated
+  locally** (SGP4 via satellite.js in a Web Worker) from a TLE snapshot
+  (≤ 2000 objects; refreshed only when the clock drifts > 12 h), so playback
+  and scrubbing never hit the network per frame. If the snapshot fails, the
+  client falls back to server-side `/positions`.
+- **3D CME cones**: the front travels Sun→Earth along the cone axis. Distance
+  is **compressed**: `1 AU` is drawn as `20,000 km` (`VISUAL_AU_M`), with the
+  Sun at `−K·axis` and Earth at the origin, and the chip `1 AU ≈ 20.000 km`
+  stays visible whenever cones are shown
+  ([ADR-0005](docs/architecture/decisions/0005-uncertainty.md)). Each CME is
+  5 rings at the front with decreasing opacity (the edge stays soft), a
+  translucent **band** between the fast and slow fronts (arrival uncertainty
+  ±40 %), and a pulsing **impact ring** when the front crosses 1 AU.
 - **Historical TLE**: nearest TLE to instant `t` within **±7 days** per NORAD id
   ([ADR-0004](docs/architecture/decisions/0004-tle-historical.md)), exposing
   `tle_source`, `tle_epoch` and `delta_days_to_tle`.
@@ -55,7 +63,8 @@ is ⏳ is work that has not been done yet.
   `error`, and the globe skips them instead of breaking the render.
 - **Independent risk layers**: **orbital risk (drag)** (delayed) and **radiation
   alert (SEP)** (immediate), with separate colour scales.
-- **Uncertainty honesty**: arrival window min–max always shown
+- **Uncertainty honesty**: arrival window min–max always shown, and the
+  compressed-distance scale is declared on screen whenever the cone renders
   ([ADR-0005](docs/architecture/decisions/0005-uncertainty.md)).
 - **No `isEarthDirected` assumption**: derived from cone geometry (DONKI).
 - **SEP nulls**: ~44.6% null. **Not interpolated**; `proton_data_quality` is
@@ -78,7 +87,7 @@ See the [full causal chain](docs/physics/causal-chain.md).
 
 | Component | Technology | Notes |
 |---|---|---|
-| **Frontend** | [CesiumJS](https://cesium.com/platform/cesiumjs/) + [Vite](https://vitejs.dev/) + [TypeScript](https://www.typescriptlang.org/) + [Tailwind CSS](https://tailwindcss.com/) | Time Machine, 3D globe, custom timer |
+| **Frontend** | [CesiumJS](https://cesium.com/platform/cesiumjs/) + [Vite](https://vitejs.dev/) + [TypeScript](https://www.typescriptlang.org/) + [Tailwind CSS](https://tailwindcss.com/) | Time Machine, 3D globe, custom timer; dark mission-control UI (Geist / Geist Mono, Phosphor icons, self-hosted) |
 | **Globe imagery** | [NASA EOSDIS GIBS](https://earthdata.nasa.gov/gibs) | BlueMarble, public imagery with **no token** (unlike Cesium ion) |
 | **Backend** | [FastAPI](https://fastapi.tiangolo.com/) + [APScheduler](https://apscheduler.readthedocs.io/) + [Redis](https://redis.io/) + [Pydantic](https://docs.pydantic.dev/) | 9 endpoints, scheduled ingest |
 | **Physics core** | `packages/core/` (Python) | Pure logic, no I/O. Testable (cone, propagation, uncertainty, risk) |
@@ -122,7 +131,7 @@ cd apps/web && npm run dev
 
 ```bash
 .venv/bin/python -m pytest              # 168 tests, no network
-cd apps/web && npx vitest run           # 41 pure-logic tests
+cd apps/web && npx vitest run           # 96 pure-logic tests
 ```
 
 A few tests `skip` when the orbital catalogue is not downloaded.
