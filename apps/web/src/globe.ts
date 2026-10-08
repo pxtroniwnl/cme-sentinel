@@ -3,6 +3,8 @@ import {
   Cartesian3,
   Color,
   ColorMaterialProperty,
+  ConstantPositionProperty,
+  DistanceDisplayCondition,
   Entity,
   UrlTemplateImageryProvider,
   Viewer,
@@ -10,15 +12,18 @@ import {
 
 import type { CmeEvent, RiskLevel, SatellitePosition } from "./api";
 import { coneFrontDistanceAu, coneRing, isEarthDirected, uncertaintyOpacityRamp } from "./geometry";
+import type { PositionEntry, TleItem } from "./orbit/propagator";
 import { RISK_COLORS } from "./risk";
 
 const RING_COUNT = 5;
 const SATELLITE_ALTITUDE_M = 550_000;
+const LABEL_DISTANCE_M = 5_000_000;
 
 export class Globe {
   private readonly viewer: Viewer;
   private coneEntities: Entity[] = [];
   private satelliteEntities: Entity[] = [];
+  private satelliteByNorad = new Map<number, Entity>();
   private riskByNorad = new Map<number, RiskLevel>();
 
   constructor(container: HTMLElement) {
@@ -116,9 +121,68 @@ export class Globe {
           pixelOffset: new Cartesian2(8, 0),
           scale: 0.8,
           disableDepthTestDistance: Number.POSITIVE_INFINITY,
+          distanceDisplayCondition: new DistanceDisplayCondition(0, LABEL_DISTANCE_M),
         },
       });
       this.satelliteEntities.push(entity);
+      this.satelliteByNorad.set(position.norad_id, entity);
+    }
+  }
+
+  /**
+   * Crea solo las entidades faltantes y borra las que salieron del set:
+   * el estado local de propagacion no puede depender de recrear 2000
+   * entidades Cesium (coste de render y perdida de estado).
+   */
+  syncSatellites(items: TleItem[]): void {
+    const desired = new Set(items.map((item) => item.norad));
+    for (const entity of [...this.satelliteEntities]) {
+      const norad = Number(entity.id?.replace("sat-", ""));
+      if (desired.has(norad)) continue;
+      this.viewer.entities.remove(entity);
+      this.satelliteByNorad.delete(norad);
+      this.satelliteEntities = this.satelliteEntities.filter((e) => e !== entity);
+    }
+    for (const item of items) {
+      if (this.satelliteByNorad.has(item.norad)) continue;
+      const level = this.riskByNorad.get(item.norad) ?? 0;
+      const entity = this.viewer.entities.add({
+        id: `sat-${item.norad}`,
+        point: {
+          pixelSize: 7,
+          color: Color.fromCssColorString(RISK_COLORS[level]),
+          outlineColor: Color.WHITE,
+          outlineWidth: 1,
+          disableDepthTestDistance: Number.POSITIVE_INFINITY,
+        },
+        label: {
+          text: `NORAD ${item.norad}`,
+          font: "11px sans-serif",
+          fillColor: Color.WHITE,
+          showBackground: true,
+          backgroundColor: Color.fromCssColorString("#0b1020").withAlpha(0.7),
+          pixelOffset: new Cartesian2(8, 0),
+          scale: 0.8,
+          disableDepthTestDistance: Number.POSITIVE_INFINITY,
+          distanceDisplayCondition: new DistanceDisplayCondition(0, LABEL_DISTANCE_M),
+        },
+      });
+      this.satelliteEntities.push(entity);
+      this.satelliteByNorad.set(item.norad, entity);
+    }
+  }
+
+  updateSatellitePositions(entries: PositionEntry[]): void {
+    for (const entry of entries) {
+      const entity = this.satelliteByNorad.get(entry.norad);
+      if (!entity) continue;
+      const cartesian = Cartesian3.fromDegrees(entry.lon, entry.lat, entry.altKm * 1000);
+      const property = entity.position;
+      if (property instanceof ConstantPositionProperty) {
+        property.setValue(cartesian);
+      } else {
+        entity.position = new ConstantPositionProperty(cartesian);
+      }
     }
   }
 
@@ -155,5 +219,6 @@ export class Globe {
   private clearSatellites(): void {
     for (const entity of this.satelliteEntities) this.viewer.entities.remove(entity);
     this.satelliteEntities = [];
+    this.satelliteByNorad.clear();
   }
 }

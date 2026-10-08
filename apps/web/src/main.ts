@@ -4,6 +4,12 @@ import "./styles.css";
 import "./cesiumWindow";
 import { api, ApiError, type CmeEvent, type Mode, type OmniPoint, type RiskLevel } from "./api";
 import { Globe } from "./globe";
+import {
+  ClientPropagator,
+  buildTleItems,
+  shouldRefetchSnapshot,
+  type PositionEntry,
+} from "./orbit/propagator";
 import { renderCmeList, renderOmniSummary, renderRiskPanel } from "./panels";
 import { createRefreshQueue } from "./refreshQueue";
 import { SPEEDS, SPEED_LABELS, formatUtc, fromIsoInput, progressFraction, toIsoInput } from "./timeMachine";
@@ -125,6 +131,13 @@ function renderAll(): void {
 const SATELLITE_REFRESH_MS = 1500;
 const SATELLITE_DEBOUNCE_MS = 300;
 
+const propagator = new ClientPropagator({
+  onPositions: (entries: PositionEntry[]) => globe.updateSatellitePositions(entries),
+});
+
+let satelliteSource: "local" | "server" = "local";
+let snapshotAtMs = Number.NaN;
+
 const satelliteQueue = createRefreshQueue({
   load: () => loadSatellites(),
   minIntervalMs: SATELLITE_REFRESH_MS,
@@ -157,11 +170,25 @@ async function loadData(): Promise<void> {
 }
 
 async function loadSatellites(): Promise<void> {
+  const atMs = state.now;
+  const atIso = new Date(atMs).toISOString();
   try {
-    const response = await api.positions(new Date(state.now).toISOString(), null, state.mode);
-    globe.renderSatellites(response.items);
+    const snapshot = await api.tleSnapshot(atIso, state.mode);
+    const items = buildTleItems(snapshot);
+    snapshotAtMs = atMs;
+    satelliteSource = "local";
+    propagator.setTles(items);
+    globe.syncSatellites(items);
+    propagator.tick(state.now);
   } catch (error) {
-    console.error("No se pudieron cargar los satelites:", error);
+    console.error("Snapshot TLE no disponible; se usan posiciones del servidor:", error);
+    satelliteSource = "server";
+    try {
+      const response = await api.positions(atIso, null, state.mode);
+      globe.renderSatellites(response.items);
+    } catch (positionsError) {
+      console.error("No se pudieron cargar los satelites:", positionsError);
+    }
   }
 }
 
@@ -212,6 +239,7 @@ scrub.addEventListener("input", () => {
   state.now = state.window.start + fraction * (state.window.end - state.window.start);
   renderClock();
   globe.renderCmes(state.cmes, state.now);
+  if (satelliteSource === "local") propagator.tick(state.now);
   satelliteQueue.request();
 });
 
@@ -236,7 +264,14 @@ function loop(): void {
     }
     renderClock();
     globe.renderCmes(state.cmes, state.now);
-    satelliteQueue.requestIfDue();
+    if (satelliteSource === "local") {
+      propagator.tick(state.now);
+      if (shouldRefetchSnapshot({ nowMs: state.now, snapshotAtMs, playing: true })) {
+        satelliteQueue.requestIfDue();
+      }
+    } else {
+      satelliteQueue.requestIfDue();
+    }
   }
   requestAnimationFrame(loop);
 }
@@ -244,7 +279,10 @@ function loop(): void {
 playButton.addEventListener("click", () => {
   state.playing = !state.playing;
   playButton.textContent = state.playing ? "Pausa" : "Reproducir";
-  if (!state.playing) satelliteQueue.request();
+  if (!state.playing) {
+    if (satelliteSource === "local") propagator.tick(state.now);
+    satelliteQueue.request();
+  }
 });
 
 window.addEventListener("keydown", (event) => {
@@ -259,5 +297,5 @@ void loadData();
 requestAnimationFrame(loop);
 
 if (import.meta.env.DEV) {
-  Object.assign(window, { __cme: { globe, state, satelliteQueue } });
+  Object.assign(window, { __cme: { globe, state, satelliteQueue, propagator } });
 }

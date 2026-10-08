@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "cesium": "^1.123.1",
-    "satellite.js": "^7.1.0"
+    "satellite.js": "^5.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.7.4",

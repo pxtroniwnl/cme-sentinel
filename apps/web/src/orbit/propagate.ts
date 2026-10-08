@@ -23,7 +23,7 @@ export function propagateTle(line1: string, line2: string, atMs: number): Client
 
   const date = new Date(atMs);
   const state = propagate(rec, date);
-  if (!state?.position) return null;
+  if (typeof state.position !== "object" || state.position === null) return null;
   const { x, y, z } = state.position;
   if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return null;
 
