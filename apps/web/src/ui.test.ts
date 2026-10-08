@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { RISK_COLORS, RISK_EXPLANATIONS, RISK_LABELS, describeDataQuality, riskClass } from "./risk";
 import { renderCmeList } from "./panels";
+import { renderRiskPanel } from "./panels";
 import { cmeArrivalWindow } from "./geometry";
-import type { CmeAnalysis, CmeEvent } from "./api";
+import type { CmeAnalysis, CmeEvent, RiskResponse } from "./api";
 import {
   atEnd,
   clampTime,
@@ -160,5 +161,52 @@ describe("renderCmeList - cono viajero", () => {
     const ev = cmeEvent({ speed_kms: null });
     const html = renderCmeList([ev], ev.activity_id);
     expect(html).not.toContain("Llegada estimada");
+  });
+});
+
+function riskResponse(overrides: Partial<RiskResponse> = {}): RiskResponse {
+  return {
+    cme: {
+      activity_id: "2022-02-09T23:00:00-CME-001",
+      start_time: "2022-02-09T23:00:00Z",
+      earth_directed: true,
+      cone: { latitude: 0, longitude: 0, half_angle: 30, speed_kms: 800 },
+    },
+    arrival_window: {
+      min: "2022-02-11T05:00:00Z",
+      max: "2022-02-12T01:00:00Z",
+      velocity_min_kms: 1000,
+      velocity_max_kms: 1600,
+      angle_uncertainty_deg: 10,
+    },
+    geomagnetic_context: { min_sym_h: -100, max_ae_index: 1200, min_bz_gsm: -15, storm_hours: 8, sampled_hours: 24 },
+    satellites: [],
+    sep_layer: { level: 0, probabilistic: false, reason: null, factors: {}, data_quality: {} },
+    disclaimer: "Riesgo probabilistico, no es un pronostico.",
+    sources: ["Space-Track"],
+    ...overrides,
+  };
+}
+
+describe("renderRiskPanel - estados", () => {
+  it("carga con skeleton accesible, no texto plano", () => {
+    const html = renderRiskPanel(null, true, null);
+    expect(html).toContain("skeleton");
+    expect(html).toContain('role="status"');
+    expect(html).toContain("aria-label");
+    expect(html).not.toContain("ph-warning");
+  });
+
+  it("error con icono de advertencia y mensaje", () => {
+    const html = renderRiskPanel(null, false, "API 500: el servicio no responde");
+    expect(html).toContain("ph-warning");
+    expect(html).toContain("API 500: el servicio no responde");
+  });
+
+  it("sin satelites conserva el aviso honesto sin icono de error", () => {
+    const html = renderRiskPanel(riskResponse(), false, null);
+    expect(html).toContain("Sin satelites");
+    expect(html).toContain(riskResponse().disclaimer);
+    expect(html).not.toContain("ph-warning");
   });
 });

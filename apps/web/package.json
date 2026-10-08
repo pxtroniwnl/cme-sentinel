@@ -12,7 +12,9 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@phosphor-icons/web": "^2.1.2",
     "cesium": "^1.123.1",
+    "geist": "^1.7.2",
     "satellite.js": "^5.0.0"
   },
   "devDependencies": {
