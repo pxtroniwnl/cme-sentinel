@@ -11,6 +11,7 @@ import {
   coneRing,
   isCmeImpacted,
   isEarthDirected,
+  cmeImpactRing,
   latLonToVector,
   uncertaintyOpacityRamp,
   VISUAL_AU_M,
@@ -293,6 +294,29 @@ describe("cmeConeRings", () => {
 
   it("sin geometria devuelve vacio", () => {
     expect(cmeConeRings(analysis({ half_angle: null }), 0.5, 5).rings).toEqual([]);
+  });
+});
+
+describe("cmeImpactRing", () => {
+  it("es un circulo cerrado perpendicular al eje en la Tierra (origen)", () => {
+    const axis = latLonToVector(0, 0); // +x
+    const ring = cmeImpactRing(axis, 7_000_000, 16);
+    expect(ring).toHaveLength(17); // cerrado: ultimo punto = primero
+    for (const p of ring) expect(p.x).toBeCloseTo(0, 6);
+    const r = Math.hypot(ring[0].y, ring[0].z);
+    expect(r).toBeCloseTo(7_000_000, 0);
+    for (const p of ring) expect(Math.hypot(p.y, p.z)).toBeCloseTo(r, 0);
+  });
+
+  it("funciona con ejes arbitrarios (plano del anillo ortogonal al eje)", () => {
+    const axis = latLonToVector(-70, 120);
+    const ring = cmeImpactRing(axis, 7_000_000, 32);
+    const a = axis;
+    for (const p of ring) {
+      const proj = (p.x * a.x + p.y * a.y + p.z * a.z) / Math.hypot(a.x, a.y, a.z);
+      expect(Math.abs(proj)).toBeLessThan(1e-3);
+      expect(Math.hypot(p.x, p.y, p.z)).toBeCloseTo(7_000_000, 0);
+    }
   });
 });
 

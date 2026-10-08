@@ -1,9 +1,35 @@
 import type { CmeEvent, OmniPoint, RiskResponse, SatelliteRisk } from "./api";
 import { RISK_LABELS, RISK_EXPLANATIONS, describeDataQuality, riskClass } from "./risk";
 import { formatUtc } from "./timeMachine";
+import { cmeArrivalWindow, VISUAL_AU_M } from "./geometry";
 
 function esc(value: string): string {
   return value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
+/** Agrupa miles en es-ES (20.000) sin depender de ICU del runtime. */
+function thousands(n: number): string {
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+/** ADR-0005: la escala comprimida se declara siempre que hay conos. */
+function scaleChip(): string {
+  return `
+    <div class="scale-chip text-[10px] text-slate-500 border border-slate-700 rounded px-2 py-1 inline-block leading-tight">
+      Escala de distancia comprimida: 1 AU ≈ ${thousands(Math.round(VISUAL_AU_M / 1000))} km
+    </div>`;
+}
+
+function arrivalWindowHtml(event: CmeEvent): string {
+  const speed = event.analysis?.speed_kms;
+  if (!speed) return "";
+  const w = cmeArrivalWindow(speed);
+  if (!w) return "";
+  const startMs = Date.parse(event.start_time);
+  return `
+    <div class="text-xs text-slate-300 mt-1">
+      Llegada estimada: ${formatUtc(startMs + w.minS * 1000)} – ${formatUtc(startMs + w.maxS * 1000)}
+    </div>`;
 }
 
 export function renderCmeList(events: CmeEvent[], selectedId: string | null): string {
@@ -21,6 +47,7 @@ export function renderCmeList(events: CmeEvent[], selectedId: string | null): st
       const flag = event.earth_directed
         ? '<span class="text-orange-400">Earth-directed</span>'
         : '<span class="text-slate-500">no dirigido</span>';
+      const arrival = active ? arrivalWindowHtml(event) : "";
       return `
         <button data-cme="${esc(event.activity_id)}"
           class="w-full text-left px-3 py-2 rounded hover:bg-slate-800/60 ${active ? "bg-slate-800" : ""}">
@@ -29,10 +56,11 @@ export function renderCmeList(events: CmeEvent[], selectedId: string | null): st
             ${flag}
           </div>
           <div class="text-xs text-slate-400">${esc(where)} · ${esc(speed)}</div>
+          ${arrival}
         </button>`;
     })
     .join("");
-  return `<div class="space-y-1">${rows}</div>`;
+  return `<div class="space-y-2">${scaleChip()}<div class="space-y-1">${rows}</div></div>`;
 }
 
 export function renderOmniSummary(points: OmniPoint[]): string {

@@ -196,6 +196,20 @@ export interface SpeedBand {
   maxKms: number;
 }
 
+/**
+ * Anillo de impacto: circulo en el plano perpendicular al eje que pasa por la
+ * Tierra (origen del mundo Cesium), para marcar la llegada del frente.
+ */
+export function cmeImpactRing(axis: Vec3, radiusM: number, segments = 48): Vec3[] {
+  const { u, v } = perpendicularBasis(axis);
+  const points: Vec3[] = [];
+  for (let i = 0; i <= segments; i += 1) {
+    const theta = (i / segments) * Math.PI * 2;
+    points.push(scale(add(scale(u, Math.cos(theta)), scale(v, Math.sin(theta))), radiusM));
+  }
+  return points;
+}
+
 /** Banda de velocidad del frente con incertidumbre (+-20 a 40 %). */
 export function cmeSpeedBand(
   speedKms: number,

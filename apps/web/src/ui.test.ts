@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { RISK_COLORS, RISK_EXPLANATIONS, RISK_LABELS, describeDataQuality, riskClass } from "./risk";
+import { renderCmeList } from "./panels";
+import { cmeArrivalWindow } from "./geometry";
+import type { CmeAnalysis, CmeEvent } from "./api";
 import {
   atEnd,
   clampTime,
@@ -104,5 +107,58 @@ describe("UTC formatting", () => {
 
   it("treats a naive datetime string as UTC, not local time", () => {
     expect(fromIsoInput("2022-02-10T00:00")).toBe(WINDOW.start);
+  });
+});
+
+function cmeEvent(overrides: Partial<CmeAnalysis> = {}): CmeEvent {
+  return {
+    activity_id: "2022-02-09T23:00:00-CME-001",
+    start_time: "2022-02-09T23:00:00Z",
+    source_location: "S20E10",
+    earth_directed: true,
+    gst_ids: ["2022-02-10T00:00:00-GST-001"],
+    analysis: {
+      latitude: 0,
+      longitude: 0,
+      half_angle: 30,
+      speed_kms: 800,
+      type: "S",
+      feature_code: "LE",
+      measurement_technique: "SWPC_CAT",
+      note: null,
+      link: null,
+      ...overrides,
+    },
+    analyses_count: 1,
+    source: "DONKI",
+  };
+}
+
+describe("renderCmeList - cono viajero", () => {
+  it("muestra el chip de escala comprimida cuando hay CMEs activas", () => {
+    const html = renderCmeList([cmeEvent()], null);
+    expect(html).toContain("Escala de distancia comprimida");
+    expect(html).toContain("1 AU");
+  });
+
+  it("no muestra el chip sin CMEs", () => {
+    expect(renderCmeList([], null)).not.toContain("Escala de distancia comprimida");
+  });
+
+  it("la CME seleccionada muestra su ventana de llegada min/max", () => {
+    const ev = cmeEvent({ speed_kms: 500 });
+    const html = renderCmeList([ev], ev.activity_id);
+    expect(html).toContain("Llegada estimada");
+    const w = cmeArrivalWindow(500)!;
+    const min = formatUtc(Date.parse(ev.start_time) + w.minS * 1000);
+    const max = formatUtc(Date.parse(ev.start_time) + w.maxS * 1000);
+    expect(html).toContain(min);
+    expect(html).toContain(max);
+  });
+
+  it("sin velocidad no inventa ventana de llegada", () => {
+    const ev = cmeEvent({ speed_kms: null });
+    const html = renderCmeList([ev], ev.activity_id);
+    expect(html).not.toContain("Llegada estimada");
   });
 });

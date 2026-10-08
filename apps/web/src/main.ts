@@ -125,7 +125,8 @@ function renderAll(): void {
   cmeList.innerHTML = renderCmeList(state.cmes, state.selectedCme);
   omniBox.innerHTML = renderOmniSummary(state.omni);
   renderClock();
-  globe.renderCmes(state.cmes, state.now);
+  globe.setCmes(state.cmes, state.selectedCme);
+  globe.updateCmes(state.now);
 }
 
 const SATELLITE_REFRESH_MS = 1500;
@@ -198,6 +199,8 @@ async function selectCme(activityId: string): Promise<void> {
   state.riskError = null;
   riskBox.innerHTML = renderRiskPanel(null, true, null);
   cmeList.innerHTML = renderCmeList(state.cmes, state.selectedCme);
+  globe.setCmes(state.cmes, state.selectedCme);
+  globe.updateCmes(state.now);
 
   try {
     const risk = await api.risk(activityId, state.mode);
@@ -238,7 +241,7 @@ scrub.addEventListener("input", () => {
   const fraction = Number(scrub.value) / 1000;
   state.now = state.window.start + fraction * (state.window.end - state.window.start);
   renderClock();
-  globe.renderCmes(state.cmes, state.now);
+  globe.updateCmes(state.now);
   if (satelliteSource === "local") propagator.tick(state.now);
   satelliteQueue.request();
 });
@@ -263,7 +266,7 @@ function loop(): void {
       satelliteQueue.request();
     }
     renderClock();
-    globe.renderCmes(state.cmes, state.now);
+    globe.updateCmes(state.now);
     if (satelliteSource === "local") {
       propagator.tick(state.now);
       if (shouldRefetchSnapshot({ nowMs: state.now, snapshotAtMs, playing: true })) {
