@@ -26,10 +26,12 @@ Incertidumbre intrínseca: propagación CME (velocidad), geometría cono (halfAn
 ## Consecuencias
 
 ### Positivas
+
 - Reduce sobreafirmación
 - Diferencia visual clara entre "más probable" vs "borde incierto"
 
 ### Negativas
+
 - Rendering un poco más costoso (transparencias, halos) – mitigable con LOD
 
 ## Implementación

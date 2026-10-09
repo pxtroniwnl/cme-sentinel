@@ -15,10 +15,12 @@
 ## Campo magnético interplanetario (BZ_GSM)
 
 IMF transportado viento solar, coordenadas GSM.
+
 - `BZ_GSM < 0` (sur): favorece **reconexión dayside** → inyección energía magnetosfera
 - Umbral práctica: Bz muy negativo (p.ej. -10 nT sostenido) aumenta probabilidad tormenta
 
 **Agregación (gotcha crítico):**
+
 - Interesa **mínimo** (más negativo) → **`BZ_GSM_min`**
 - **NO usar `BZ_GSM_max`** para componente sur (representa valores más positivos/norte)
 
@@ -27,12 +29,14 @@ Ver [gotchas OMNI](../data/gotchas.md#2-omni--agregación-y-componente-bz).
 ## AE_INDEX (Auroral Electrojet)
 
 Mide intensidad corrientes aurorales. Útil para subtormentas/actividad auroral intensa.
+
 - Valores altos → actividad electrojet fuerte
 - Umbral proyecto: **`AE_INDEX_max ≥ 1000 nT`** (usado en OR con SYM-H)
 
 ## Umbrales riesgo orbital (drag)
 
 Coherentes AGENTS.md:
+
 ```text
 Riesgo geomagnético significativo si (SYM_H ≤ -50 nT OR AE_INDEX_max ≥ 1000 nT)
 ```

@@ -11,6 +11,7 @@ Para replay histórico correcto, usar TLE con epoch próximo al instante `t`. Po
 ## Decisión
 
 Para cada NORAD ID y tiempo `t` (UTC):
+
 1. Buscar TLEs en `gp_history` con `EPOCH` en `[t-7d, t+7d]`
 2. Seleccionar aquel con **mínima |t - EPOCH|** (más cercano)
 3. Si no existe ninguno → **no propagar** ese satélite para `t` (o excluir del subset visible). Marcar con `tleAvailable=false` + advertencia modo Investigación.
@@ -27,14 +28,17 @@ Modo "Ahora": usar `celestrak` (`tleSource='celestrak'`).
 ## Consecuencias
 
 ### Positivas
+
 - Precisión histórica adecuada para análisis causal/validación
 - Trazabilidad científica completa
 
 ### Negativas
+
 - Búsqueda por ventana por NORAD (optimizar con índices por año + epoch)
 - gp_history grande (leer por rangos + subset visible)
 
 ### Mitigaciones
+
 - Índice por `year` + `NORAD_CAT_ID` + `EPOCH`. Buscar solo NORADs en viewport/filtro.
 - Cache snapshot TLE por `(timeBucket, setNoradIds)` (hash estable).
 - Advertencia visual si `|deltaDaysToTle| > 7.0` (fuera política) en modo Investigación.

@@ -28,6 +28,7 @@ Obligatorio **Conventional Commits** (inglés técnico):
 ```
 
 Ejemplos:
+
 - `docs(repo): add complete documentation structure + ADRs`
 - `fix(omni): correct BZ_GSM aggregation to min`
 - `feat(replay): add Time Machine with TLE historical ±7d`

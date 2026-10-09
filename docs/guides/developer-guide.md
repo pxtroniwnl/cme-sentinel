@@ -68,6 +68,7 @@ ENV=dev
 ## 9. Data symlink NTFS (crítico)
 
 `data/` apunta a `/mnt/windows/cme-sentinel-data` (NTFS).
+
 - Si Windows offline: symlink **roto** (esperado, no escribir). No crear archivos.
 - **No usar `noacl`** (ntfs3). Montaje vía systemd: `systemctl daemon-reload && systemctl start mnt-windows.mount`
 - Verificar: `ls -la data/ | head`
@@ -75,6 +76,7 @@ ENV=dev
 ## 10. Ejecutar dev (futuro)
 
 Tras scaffolding:
+
 ```bash
 # Terminal 1: API
 cd apps/api && uvicorn app.main:app --reload --port 8000
@@ -97,6 +99,7 @@ cd apps/web && npm test
 ## 12. Calidad (pre-commit/commitlint)
 
 Ver `.pre-commit-config.yaml`, `commitlint.config.cjs`. Instalar hooks:
+
 ```bash
 pre-commit install
 pre-commit install --hook-type commit-msg  # si commitlint

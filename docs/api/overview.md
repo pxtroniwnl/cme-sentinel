@@ -24,6 +24,7 @@ REST + FastAPI. Enfoque: **rangos temporales** (replay), **subseting** (visibles
 ## Respuestas: trazabilidad obligatoria
 
 Modo Investigación (o siempre en metadata):
+
 ```json
 {
   "tleSource": "gp_history|celestrak",

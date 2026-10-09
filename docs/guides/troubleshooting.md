@@ -10,7 +10,7 @@ que no están donde la app los busca.
 - [El layout está roto](#el-layout-está-roto)
 - [La API devuelve vacío](#la-api-devuelve-vacío)
 - [No aparecen satélites](#no-aparecen-satélites)
-- [Los valores no coinciden con lo esperado](#los-valores-no-coinciden)
+- [Los valores no coinciden con lo esperado](#los-valores-no-coinciden-con-lo-esperado)
 - [Los tests fallan](#los-tests-fallan)
 
 ---
@@ -37,7 +37,7 @@ estado aparece arriba a la derecha.
 
 El error en consola es:
 
-```
+```text
 InvalidStateError: The source image could not be decoded.
 ```
 

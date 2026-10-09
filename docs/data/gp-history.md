@@ -15,6 +15,7 @@ TLEs históricos para **replay** (no usar TLE actuales en fechas pasadas).
 **TLE más cercano dentro de ±7 días** por NORAD ID (ADR-0004).
 
 Algoritmo:
+
 1. Dado `t` UTC, ventana `[t-7d, t+7d]`
 2. Filtrar NORAD_CAT_ID activo en ese momento (`DECAY_DATE == ""`)
 3. Seleccionar TLE con `|t - EPOCH|` mínima

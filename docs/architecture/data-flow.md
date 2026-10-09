@@ -21,6 +21,7 @@ Flujo unificado para **tiempo real** y **replay histórico**. Diferencia clave: 
 ## 1. Ingesta (tiempo real / fondo)
 
 Cron cada X min (configurable):
+
 - **DONKI**: fetch eventos últimos 72–120h + delta. Normalizar (listas ndarray, fechas UTC, **no asumir isEarthDirected**, respetar GST→CME).
 - **OMNI HAPI**: últimos rangos (evitar reescribir particiones completas). Corregir lógica **BZ_GSM_min** (usar agg min). Manejo fills.
 - **Celestrak**: TLEs catálogo activo (cada 30–60 min). Guardar snapshot cache con timestamp.
@@ -30,6 +31,7 @@ Cron cada X min (configurable):
 `GET /api/satellites/positions?time=2022-02-03T...&altFilter=leo|all&...`
 
 Pasos:
+
 1. Parse `time` (UTC)
 2. **Seleccionar TLE histórico**: por NORAD, epoch más cercano ±7d en gp_history (ADR-0004). Crear `tleSnapshot` (hash estable)
 3. **Cargar contexto temporal**: OMNI `[t-72h, t+72h]` (chunked), DONKI `[t-30d, t+30d]` para CMEs relevantes
@@ -41,6 +43,7 @@ Pasos:
 ## 3. Modo "Ahora" (tiempo real)
 
 Similar pero:
+
 - `tleSource='celestrak'` (snapshot reciente)
 - OMNI/DONKI últimos rangos desde cache + Parquet si necesario
 - Actualización vía polling/SSE (60–120s) para eventos DONKI (event-based)
@@ -48,12 +51,14 @@ Similar pero:
 ## 4. Cálculo de riesgo – detalle
 
 ### A) Riesgo orbital (drag) – retardado
+
 Entradas: cono intersecta región orbital + ventana llegada (min–max) + geomagnetismo
 Condiciones: `SYM_H ≤ -50 nT` **o** `AE_INDEX_max ≥ 1000 nT`
 Ponderación: altitud (< 700–800 km ↑), ángulo relativo a cono central, incertidumbre llegada
 Salida: nivel 0–3 (probabilístico)
 
 ### B) Alerta radiación (SEP) – inmediato
+
 Entradas: flujo protones OMNI válido por energía (10/30/60 MeV) O evento `SEP` DONKI activo
 Regla: **solo alertar con dato válido**. Si nulo → **no alertar**, marcar `dataQuality`
 Ponderación conservadora (sin cuantificar daño). Escala cromática distinta.
@@ -71,6 +76,7 @@ Ponderación conservadora (sin cuantificar daño). Escala cromática distinta.
 ## 6. Trazabilidad (crítica)
 
 Cada posición/riesgo en modo Investigación incluye:
+
 ```json
 {
   "tleSource": "gp_history|celestrak",

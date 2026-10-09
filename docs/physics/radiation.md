@@ -16,6 +16,7 @@
 ## OMNI – protones
 
 Canales disponibles: `PR-FLX_10`, `PR-FLX_30`, `PR-FLX_60` (MeV) – según HAPI.
+
 - **Alto % nulos**: ~**44,6%** (sin dato de evento, no flujo cero)
 - **Centinelas fills**: respetar fills por parámetro (ver gotchas)
 - **Agregar horaria**: puede tener `_max` (p.ej. `PR-FLX_10_max`)

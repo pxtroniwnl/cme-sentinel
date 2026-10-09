@@ -7,6 +7,7 @@
 ## Contexto
 
 Necesitamos mostrar "qué satélites probablemente afectados" sin engañar. Dos vías distintas:
+
 1. **Orbital (drag)**: retardada (horas–días), observable indirecto vía órbitas, depende SYM-H/AE/Bz
 2. **Electrónica (SEP)**: inmediata (minutos–horas), **no visible en TLEs**, telemetría pública limitada (protones OMNI, eventos SEP DONKI)
 
@@ -30,11 +31,13 @@ Principio: **probabilístico, nunca determinista**. Incertidumbre siempre visibl
 ## Consecuencias
 
 ### Positivas
+
 - UX clara (distingue retardado vs inmediato)
 - Reduce riesgo de interpretación errónea
 - Cumple principio incertidumbre visible
 
 ### Negativas
+
 - Más complejo UI (2 capas) pero necesario
 
 ## Notas

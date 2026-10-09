@@ -15,6 +15,7 @@ También puedes contactar al mantenedor a través del propio repositorio de GitH
 ## Scope
 
 Este proyecto incluye:
+
 - Backend FastAPI (`apps/api/`)
 - Frontend web 3D (`apps/web/`)
 - Scripts de ingesta (`scripts/`)
