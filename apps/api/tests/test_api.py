@@ -226,6 +226,81 @@ def test_data_source_header_on_api_routes(client) -> None:
     assert "DONKI" in response.headers["X-Data-Source"]
 
 
+def test_research_mode_snapshot_exposes_traceability_metadata(client, settings) -> None:
+    """Modo investigación: headers y payload cargan la trazabilidad TLE."""
+    factories.write_gp_history_parquet(
+        settings.gp_history_dirs[0] / "year=2022" / "part-00000.parquet",
+        [
+            {
+                "norad_id": 25544,
+                "epoch": "2022-02-01T00:00:00Z",
+                "line1": factories.TLE_LINE,
+                "line2": factories.TLE_LINE2,
+                "decay_date": "",
+            }
+        ],
+    )
+    response = client.get(
+        "/api/tles/snapshot",
+        params={"at": "2022-02-02T00:00Z"},
+        headers={"X-Research-Mode": "true"},
+    )
+    assert response.status_code == 200
+    assert response.headers["X-Research-Mode"] == "true"
+    assert response.headers["X-Data-Source"] == "DONKI|OMNI_HRO_5MIN|Space-Track gp_history"
+    assert response.headers["X-Data-Available"] in {"true", "false"}
+
+    item = next(i for i in response.json()["items"] if i["norad_id"] == 25544)
+    assert item["tle_source"] == "gp_history"
+    assert item["epoch"] == "2022-02-01T00:00:00Z"
+    assert item["delta_days_to_epoch"] == 1.0
+    assert item["line1"] == factories.TLE_LINE
+    assert item["line2"] == factories.TLE_LINE2
+
+
+def test_research_mode_risk_exposes_tle_trace_metadata(client, settings) -> None:
+    """Modo investigación: el riesgo por satélite traza el TLE usado."""
+    factories.write_cme_parquet(
+        settings.donki_dir / "CME" / "year=2022" / "part-00000.parquet",
+        [factories.cme("A", "2022-02-01T00:00Z", [factories.analysis(0.0, 0.0, 45.0, 900.0)])],
+    )
+    factories.write_omni_parquet(
+        settings.omni_dir / "year=2022" / "part-00000.parquet",
+        [
+            {
+                "epoch": f"2022-02-0{d} {h}:00:00Z".replace(" ", "T"),
+                "sym_h": -150.0,
+                "ae": 1800.0,
+                "bz": -25.0,
+            }
+            for d in range(2, 6)
+            for h in range(0, 24, 2)
+        ],
+    )
+    factories.write_gp_history_parquet(
+        settings.gp_history_dirs[0] / "year=2022" / "part-00000.parquet",
+        [
+            {
+                "norad_id": 25544,
+                "epoch": "2022-02-03T00:00:00Z",
+                "line1": factories.TLE_LINE,
+                "line2": factories.TLE_LINE2,
+                "periapsis_alt": 400.0,
+                "apogee_alt": 420.0,
+            }
+        ],
+    )
+    response = client.get("/api/risk/cme/A", headers={"X-Research-Mode": "true"})
+    assert response.status_code == 200
+    assert response.headers["X-Research-Mode"] == "true"
+
+    trace = response.json()["satellites"][0]["tle_trace"]
+    assert trace["tle_source"] == "gp_history"
+    assert trace["tle_epoch"] == "2022-02-03T00:00:00Z"
+    assert isinstance(trace["delta_days_to_tle"], float)
+    assert trace["delta_days_to_tle"] >= 0
+
+
 def test_empty_sources_do_not_crash(client) -> None:
     response = client.get(
         "/api/cmes", params={"start": "2022-01-01T00:00Z", "end": "2022-01-02T00:00Z"}
