@@ -11,6 +11,7 @@ The two behaviours pinned here are the ones that would fail *silently*:
 
 from __future__ import annotations
 
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -102,8 +103,107 @@ def test_each_chunk_gets_its_own_request_with_the_predicate(tmp_path, monkeypatc
         ),
     )
     assert len(client.calls) == 3
-    assert "designator" in client.calls[0]
-    assert len(str(client.calls[0]["designator"]).split(",")) == 40
+    # Space-Track exposes the COSPAR designator as OBJECT_ID (`2019-029K`),
+    # never as `designator`. Requesting an invented name raises *before* the
+    # request goes out, so every chunk fails for a reason that has nothing to
+    # do with the API's load and the window is left pending forever.
+    assert "object_id" in client.calls[0]
+    values = str(client.calls[0]["object_id"]).split(",")
+    assert len(values) == 40
+    assert all(value.startswith("^") for value in values), (
+        f"OBJECT_ID needs a prefix match, got {values[:3]}"
+    )
+
+
+# Verbatim from `SpaceTrackClient.get_predicates("gp_history")` (40 names).
+# Hardcoded so the suite stays offline, and hardcoded on purpose: this is the
+# check that stops a name someone inferred from the API docs -- `designator`,
+# say -- from reaching the retries, where it looks like a server-side failure.
+GP_HISTORY_PREDICATES = frozenset(
+    {
+        "ccsds_omm_vers",
+        "comment",
+        "creation_date",
+        "originator",
+        "object_name",
+        "object_id",
+        "center_name",
+        "ref_frame",
+        "time_system",
+        "mean_element_theory",
+        "epoch",
+        "mean_motion",
+        "eccentricity",
+        "inclination",
+        "ra_of_asc_node",
+        "arg_of_pericenter",
+        "mean_anomaly",
+        "ephemeris_type",
+        "classification_type",
+        "norad_cat_id",
+        "element_set_no",
+        "rev_at_epoch",
+        "bstar",
+        "mean_motion_dot",
+        "mean_motion_ddot",
+        "semimajor_axis",
+        "period",
+        "apoapsis",
+        "periapsis",
+        "object_type",
+        "rcs_size",
+        "country_code",
+        "launch_date",
+        "site",
+        "decay_date",
+        "file",
+        "gp_id",
+        "tle_line0",
+        "tle_line1",
+        "tle_line2",
+    }
+)
+
+
+def test_every_predicate_the_filter_sends_is_real() -> None:
+    """The designator filter used to send `designator`, which does not exist.
+
+    The client raises `TypeError` for an unknown keyword, the retry loop
+    reports it three times as a transient failure, and the window is left
+    pending -- all without ever reaching Space-Track.
+    """
+    designators = tuple(f"2019-{i:03d}" for i in range(95))
+    predicates = fgh.build_predicates(fgh.DownloadFilter(designators=designators))
+    names = {name for chunk in predicates for name in chunk}
+    assert names, "el filtro de designators no produjo ningun predicado"
+    unknown = names - GP_HISTORY_PREDICATES
+    assert not unknown, f"predicados inexistentes en gp_history: {sorted(unknown)}"
+
+
+def test_designators_match_by_launch_prefix() -> None:
+    """The manifest stores `2019-029`, the API stores `2019-029K`.
+
+    An exact match returns zero rows for every satellite in the launch.
+    """
+    predicates = fgh.build_predicates(fgh.DownloadFilter(designators=("2019-029",)))
+    assert predicates == [{"object_id": "^2019-029"}]
+
+
+def test_manifest_designators_are_carspar_launch_numbers() -> None:
+    """Every entry must be `YYYY-NNN`.
+
+    That shape is what makes the `^` prefix safe: the number is fixed-width,
+    so `^2019-029` can never reach into launch `2019-0290` (which would not be
+    a valid COSPAR id anyway). A free-form entry would silently widen the
+    prefix match to unrelated launches.
+    """
+    path = Path("config/starlink_designators.txt")
+    if not path.exists():
+        pytest.skip("manifiesto no generado")
+    designators = fgh.load_predicate_file(path)
+    assert designators, "el manifiesto esta vacio"
+    malformed = [d for d in designators if not re.fullmatch(r"\d{4}-\d{3}", d)]
+    assert not malformed, f"designators con formato inesperado: {malformed[:5]}"
 
 
 def test_headers_from_every_chunk_are_not_parsed_as_rows(tmp_path, monkeypatch) -> None:
@@ -139,8 +239,10 @@ def test_unfiltered_window_sends_no_predicate(tmp_path, monkeypatch) -> None:
         datetime(2022, 3, 1, tzinfo=UTC),
         download_filter=fgh.DownloadFilter(),
     )
-    assert "designator" not in client.calls[0]
-    assert "norad_cat_id" not in client.calls[0]
+    # Asserting on the specific names would be vacuous now: the point is that
+    # an unfiltered download sends *no* filter at all, so one missing source
+    # cannot silently restrict the window.
+    assert not (set(client.calls[0]) & {"object_id", "norad_cat_id"})
 
 
 def test_scope_without_a_filter_is_rejected() -> None:

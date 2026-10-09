@@ -396,6 +396,30 @@ def _predicate_chunks(
     return [{predicate_name: ",".join(values[i : i + size])} for i in range(0, len(values), size)]
 
 
+def build_predicates(scope_filter: DownloadFilter) -> list[dict[str, str]]:
+    """The Space-Track predicates for one download filter.
+
+    Returns `[{}]` when unfiltered, so a caller can splat it without a special
+    case.
+    """
+    if scope_filter.designators:
+        # Space-Track has no `designator` predicate. Requesting it raises a
+        # TypeError *before* the request goes out, so every retry reports an
+        # unrelated error and the window is left pending forever.
+        #
+        # The COSPAR designator lives in OBJECT_ID as `<launch><piece>`
+        # (`2019-029K`), while the manifest stores the launch alone
+        # (`2019-029`), so `^` turns it into a prefix match over every
+        # satellite of that launch. Only that launch: COSPAR launch numbers are
+        # exactly 3 digits, so `^2019-029` cannot reach `2019-0290`.
+        return _predicate_chunks(
+            "object_id", [f"^{d}" for d in scope_filter.designators], DESIGNATOR_CHUNK
+        )
+    if scope_filter.norad_ids:
+        return _predicate_chunks("norad_cat_id", list(scope_filter.norad_ids), NORAD_CHUNK)
+    return [{}]
+
+
 def _stream_window(
     st: SpaceTrackClient,
     epoch_range,
@@ -453,13 +477,7 @@ def fetch_window(
     # Filter value understood by the API: [start;end].
     epoch_range = inclusive_range(start, end)
 
-    predicates: list[dict[str, str]] = [{}]
-    if scope_filter.designators:
-        predicates = _predicate_chunks(
-            "designator", list(scope_filter.designators), DESIGNATOR_CHUNK
-        )
-    elif scope_filter.norad_ids:
-        predicates = _predicate_chunks("norad_cat_id", list(scope_filter.norad_ids), NORAD_CHUNK)
+    predicates = build_predicates(scope_filter)
 
     if len(predicates) > 1:
         LOG.info(
