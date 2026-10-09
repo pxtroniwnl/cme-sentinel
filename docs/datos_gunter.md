@@ -201,8 +201,8 @@ fallas = inc[inc.kind == "comsat_failure"]
 
 # Export tabular: 1 fila por objeto, sin clasificar
 g = pd.read_parquet("data/gunter/gunter_tabular.parquet")
-g[g.cospar == "1995-025A"]                                   # un objeto por COSPAR
-g.dropna(subset=["launch_date"])                             # descarta `202x`/`cancelled`/etc.
+g[g.cospar == "1995-025A"]  # un objeto por COSPAR
+g.dropna(subset=["launch_date"])  # descarta `202x`/`cancelled`/etc.
 # Join futuro con gp_history: `cospar` ↔ OBJECT_ID + `launch_date` (caveat: cospar='-' sin designador)
 ```
 

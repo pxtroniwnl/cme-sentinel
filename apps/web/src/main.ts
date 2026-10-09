@@ -5,6 +5,7 @@ import "./cesiumWindow";
 import { api, ApiError, type CmeEvent, type Mode, type OmniPoint, type RiskLevel } from "./api";
 import { Globe } from "./globe";
 import { renderCmeList, renderOmniSummary, renderRiskPanel } from "./panels";
+import { createRefreshQueue } from "./refreshQueue";
 import { SPEEDS, SPEED_LABELS, formatUtc, fromIsoInput, progressFraction, toIsoInput } from "./timeMachine";
 
 const app = document.getElementById("app")!;
@@ -121,6 +122,15 @@ function renderAll(): void {
   globe.renderCmes(state.cmes, state.now);
 }
 
+const SATELLITE_REFRESH_MS = 1500;
+const SATELLITE_DEBOUNCE_MS = 300;
+
+const satelliteQueue = createRefreshQueue({
+  load: () => loadSatellites(),
+  minIntervalMs: SATELLITE_REFRESH_MS,
+  debounceMs: SATELLITE_DEBOUNCE_MS,
+});
+
 async function loadData(): Promise<void> {
   setStatus("Cargando...");
   const start = fromIsoInput(startInput.value);
@@ -140,7 +150,7 @@ async function loadData(): Promise<void> {
     }
     setStatus(`${cmes.count} CMEs · ${omni.count} puntos OMNI`);
     renderAll();
-    void loadSatellites();
+    satelliteQueue.requestIfDue();
   } catch (error) {
     setStatus(describeError(error));
   }
@@ -150,8 +160,8 @@ async function loadSatellites(): Promise<void> {
   try {
     const response = await api.positions(new Date(state.now).toISOString(), null, state.mode);
     globe.renderSatellites(response.items);
-  } catch {
-    /* sin gp_history en disco: el globo queda sin satelites, sin romper la vista */
+  } catch (error) {
+    console.error("No se pudieron cargar los satelites:", error);
   }
 }
 
@@ -202,6 +212,7 @@ scrub.addEventListener("input", () => {
   state.now = state.window.start + fraction * (state.window.end - state.window.start);
   renderClock();
   globe.renderCmes(state.cmes, state.now);
+  satelliteQueue.request();
 });
 
 speedSelect.value = String(state.speed);
@@ -221,9 +232,11 @@ function loop(): void {
       state.now = state.window.end;
       state.playing = false;
       playButton.textContent = "Reproducir";
+      satelliteQueue.request();
     }
     renderClock();
     globe.renderCmes(state.cmes, state.now);
+    satelliteQueue.requestIfDue();
   }
   requestAnimationFrame(loop);
 }
@@ -231,6 +244,7 @@ function loop(): void {
 playButton.addEventListener("click", () => {
   state.playing = !state.playing;
   playButton.textContent = state.playing ? "Pausa" : "Reproducir";
+  if (!state.playing) satelliteQueue.request();
 });
 
 window.addEventListener("keydown", (event) => {
@@ -243,3 +257,7 @@ window.addEventListener("keydown", (event) => {
 renderAll();
 void loadData();
 requestAnimationFrame(loop);
+
+if (import.meta.env.DEV) {
+  Object.assign(window, { __cme: { globe, state, satelliteQueue } });
+}

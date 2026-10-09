@@ -63,22 +63,26 @@ class TleService:
                 df = pd.read_parquet(path)
             except Exception:
                 continue
-            if df.empty or "NORAD_CAT_ID" not in df.columns:
+            if df.empty or "NORAD_CAT_ID" not in df.columns or "EPOCH" not in df.columns:
                 continue
+            epochs = pd.to_datetime(df["EPOCH"], utc=True, errors="coerce")
+            norads = pd.to_numeric(df["NORAD_CAT_ID"], errors="coerce")
+            keep = epochs.notna() & norads.notna()
             if norad_ids:
-                df = df[df["NORAD_CAT_ID"].isin(norad_ids)]
-                if df.empty:
-                    continue
-            for _, row in df.iterrows():
-                record = self._to_record(row)
+                keep &= norads.isin(norad_ids)
+            elif norad_ids is None:
+                keep &= epochs.dt.year == at_ts.year
+            if not keep.any():
+                continue
+            candidates = pd.DataFrame(
+                {"norad": norads[keep].astype("int64"), "delta": (epochs - at_ts).abs()[keep]}
+            )
+            for label in candidates.groupby("norad")["delta"].idxmin().tolist():
+                record = self._to_record(df.loc[label], epoch=epochs.loc[label])
                 if record is None:
                     continue
-                if norad_ids is None and record.epoch.year != at_ts.year:
-                    continue
                 current = best.get(record.norad_id)
-                if current is None or abs((record.epoch - at_ts).total_seconds()) < abs(
-                    (current.epoch - at_ts).total_seconds()
-                ):
+                if current is None or abs(record.epoch - at_ts) < abs(current.epoch - at_ts):
                     best[record.norad_id] = record
         return sorted(best.values(), key=lambda r: r.norad_id)
 
@@ -104,12 +108,13 @@ class TleService:
         return record if delta_days <= window_days else None
 
     @staticmethod
-    def _to_record(row) -> TleRecord | None:
+    def _to_record(row, epoch: pd.Timestamp | None = None) -> TleRecord | None:
         norad = row.get("NORAD_CAT_ID")
         if norad is None:
             return None
-        epoch = to_utc(row.get("EPOCH"))
         if epoch is None:
+            epoch = to_utc(row.get("EPOCH"))
+        if epoch is None or pd.isna(epoch):
             return None
         # `DECAY_DATE` activo es "" (string vacío), no NaN: parsearlo lo volvería NaT.
         decay_raw = row.get("DECAY_DATE")

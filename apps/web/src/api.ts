@@ -60,8 +60,8 @@ export interface StormWindow {
 export interface SatellitePosition {
   norad_id: number;
   epoch: string;
-  latitude_deg: number;
-  longitude_deg: number;
+  latitude_deg: number | null;
+  longitude_deg: number | null;
   altitude_km: number | null;
   tle_source: string;
 }

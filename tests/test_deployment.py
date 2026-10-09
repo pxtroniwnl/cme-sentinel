@@ -71,8 +71,7 @@ def test_compose_env_vars_are_real_settings(compose: dict) -> None:
                 continue
             field = key[len("CME_") :]
             assert field in known, (
-                f"docker-compose define CME_{field} en {service_name}, "
-                "que Settings no expone"
+                f"docker-compose define CME_{field} en {service_name}, que Settings no expone"
             )
 
 

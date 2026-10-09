@@ -5,6 +5,8 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from apps.api.core.config import Settings, get_settings
+from apps.api.services.orbit_service import OrbitService
+from apps.api.services.parsing import to_utc
 from apps.api.services.risk_service import RiskService
 from apps.api.services.tle_service import TleService, record_to_dict, satellite_catalog
 
@@ -52,44 +54,48 @@ def satellite_list(
     }
 
 
-@router.get("/satellites/positions", summary="Subpuntos orbitales desde lineas TLE")
+@router.get(
+    "/satellites/positions",
+    summary="Subpuntos orbitales propagados con SGP4 al instante t",
+)
 def satellite_positions(
-    at: datetime = Query(...),
-    norad_ids: list[int] | None = Query(None),
+    at: datetime = Query(..., description="Instante UTC al que propagar (ISO-8601)"),
+    norad_ids: list[int] | None = Query(None, description="Filtrar por NORAD"),
     limit: int = Query(2000, ge=1, le=50000),
     settings: Settings = Depends(get_settings),
 ) -> dict:
-    service = TleService(settings)
-    records = service.snapshot(at, norad_ids=norad_ids)[:limit]
-    items: list[dict] = []
-    for record in records:
-        subpoint = _subpoint(record)
-        if subpoint is None:
-            continue
-        lat, lon = subpoint
-        items.append(
-            {
-                "norad_id": record.norad_id,
-                "epoch": record.epoch.isoformat().replace("+00:00", "Z"),
-                "latitude_deg": round(lat, 4),
-                "longitude_deg": round(lon, 4),
-                "altitude_km": (
-                    round((record.periapsis_alt_km + record.apogee_alt_km) / 2.0, 1)
-                    if record.periapsis_alt_km is not None and record.apogee_alt_km is not None
-                    else None
-                ),
-                "tle_source": "gp_history",
-            }
-        )
+    at_ts = to_utc(at)
+    if at_ts is None:
+        raise HTTPException(status_code=400, detail=f"at invalido: {at!r}")
+
+    service = OrbitService(settings)
+    items = service.positions_at(at_ts, norad_ids=norad_ids, limit=limit)
     return {
         "count": len(items),
-        "at": at.isoformat(),
-        "items": items,
-        "method": "subpoint propagado desde TLE_LINE2 (sin SGP4)",
-        "caveat": (
-            "Posicion aproximada derivada de elementos orbitales medios. "
-            "Una prediccion orbital exacta requiere propagacion SGP4 (ADR-0004)."
-        ),
+        "at": at_ts.isoformat().replace("+00:00", "Z"),
+        "items": [
+            {
+                "norad_id": item.norad_id,
+                "epoch": item.epoch.isoformat().replace("+00:00", "Z") if item.epoch else None,
+                "latitude_deg": item.latitude_deg,
+                "longitude_deg": item.longitude_deg,
+                "altitude_km": item.altitude_km,
+                "tle_source": item.tle_source,
+                "tle_epoch": item.tle_epoch.isoformat().replace("+00:00", "Z")
+                if item.tle_epoch
+                else None,
+                "delta_days_to_tle": item.delta_days_to_tle,
+                "propagated": item.propagated,
+                "error": item.error,
+            }
+            for item in items
+        ],
+        "method": "SGP4 propagado al instante solicitado (ADR-0004)",
+        "notes": [
+            "delta_days_to_tle mide la distancia entre el instante pedido y la epoca del TLE usado; "
+            "el error de SGP4 crece con esa antiguedad.",
+            "propagated=false y error!=None indican TLE invalido o fallo de SGP4 para ese objeto.",
+        ],
     }
 
 
@@ -107,24 +113,3 @@ def risk_for_cme(
     if limit:
         result["satellites"] = result["satellites"][:limit]
     return result
-
-
-def _subpoint(record) -> tuple[float, float] | None:
-    import math
-
-    if not record.line2:
-        return None
-    parts = record.line2.rstrip().split()
-    if len(parts) < 8:
-        return None
-    try:
-        inclination = math.radians(float(parts[2]))
-        raan = math.radians(float(parts[3]))
-        arg_lat = math.radians(float(parts[5]))
-        mean_anomaly = math.radians(float(parts[6]))
-    except ValueError:
-        return None
-    u = arg_lat + mean_anomaly
-    lat = math.asin(max(-1.0, min(1.0, math.sin(inclination) * math.sin(u))))
-    lon = math.degrees(raan + math.atan2(math.cos(inclination) * math.sin(u), math.cos(u)))
-    return round(math.degrees(lat), 4), round((lon + 180.0) % 360.0 - 180.0, 4)

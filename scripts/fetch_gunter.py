@@ -155,9 +155,7 @@ def flush(
     if tables_rows:
         write_parquet_atomic(pd.DataFrame(tables_rows).drop_duplicates(), TABLES_PATH)
     if incidents_rows:
-        write_parquet_atomic(
-            pd.DataFrame(incidents_rows).drop_duplicates(), INCIDENTS_PATH
-        )
+        write_parquet_atomic(pd.DataFrame(incidents_rows).drop_duplicates(), INCIDENTS_PATH)
     if pages_meta:
         META_DIR.mkdir(parents=True, exist_ok=True)
         write_parquet_atomic(
@@ -179,9 +177,7 @@ def normalize_url(url: str) -> str:
             continue
         collapsed.append(part)
         prev = part
-    return urlunsplit(
-        (parsed.scheme, parsed.netloc, "/".join(collapsed), parsed.query, "")
-    )
+    return urlunsplit((parsed.scheme, parsed.netloc, "/".join(collapsed), parsed.query, ""))
 
 
 def rebuild_frontier(completed: set[str], frontier: deque[str]) -> deque[str]:
@@ -206,12 +202,8 @@ def prune_aliases() -> None:
     meta = load_existing(PAGES_META_PATH)
     if not meta:
         return
-    canonical_urls = {
-        row["url"] for row in meta if normalize_url(row["url"]) == row["url"]
-    }
-    alias_ids = {
-        row["page_id"] for row in meta if normalize_url(row["url"]) != row["url"]
-    }
+    canonical_urls = {row["url"] for row in meta if normalize_url(row["url"]) == row["url"]}
+    alias_ids = {row["page_id"] for row in meta if normalize_url(row["url"]) != row["url"]}
     dropped = len(alias_ids)
     if not dropped:
         LOG.info("No alias pages to prune.")
@@ -396,9 +388,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     session = requests.Session()
-    session.headers.update(
-        {"User-Agent": "cme-sentinel/0.1 research crawler (+politeness)"}
-    )
+    session.headers.update({"User-Agent": "cme-sentinel/0.1 research crawler (+politeness)"})
 
     disallow = load_disallow(session, args.delay)
     completed, old_frontier = (set(), deque()) if args.reset else load_progress()

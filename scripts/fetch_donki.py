@@ -131,15 +131,11 @@ def get_json(
             data = resp.json()
             if isinstance(data, list):
                 return data
-            raise RuntimeError(
-                f"Unexpected DONKI payload: {redact(str(data)[:200], api_key)}"
-            )
+            raise RuntimeError(f"Unexpected DONKI payload: {redact(str(data)[:200], api_key)}")
         except requests.HTTPError as exc:
             status = exc.response.status_code if exc.response is not None else 0
             if 0 < status < 500:
-                raise RuntimeError(
-                    f"GET {url} failed: {redact(str(exc), api_key)}"
-                ) from None
+                raise RuntimeError(f"GET {url} failed: {redact(str(exc), api_key)}") from None
             backoff = min_interval * (2**attempt)
             LOG.warning(
                 "  Attempt %d/%d failed: %s - retrying in %.1fs",
@@ -175,9 +171,7 @@ def flatten_record(rec: dict[str, Any]) -> dict[str, Any]:
                 kps = [e.get("kpIndex") for e in value if isinstance(e, dict)]
                 nums = [k for k in kps if isinstance(k, (int, float))]
                 out["all_kp_max"] = max(nums) if nums else None
-                out["all_kp_times"] = [
-                    e.get("observedTime") for e in value if isinstance(e, dict)
-                ]
+                out["all_kp_times"] = [e.get("observedTime") for e in value if isinstance(e, dict)]
             if key == "instruments":
                 out["instruments_displayName"] = [
                     e.get("displayName") for e in value if isinstance(e, dict)
@@ -205,9 +199,7 @@ def fetch_endpoint_year(
         "api_key": api_key,
     }
     url = BASE_URL + ENDPOINTS[endpoint]
-    LOG.info(
-        "Fetching DONKI %s year %d (%s -> %s)", endpoint, year, start.year, end.year
-    )
+    LOG.info("Fetching DONKI %s year %d (%s -> %s)", endpoint, year, start.year, end.year)
     records = get_json(session, url, params, min_interval, api_key)
     if not records:
         LOG.info("  %s year %d empty", endpoint, year)
@@ -226,15 +218,13 @@ def fetch_endpoint_year(
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Download discrete space-weather events from the NASA DONKI API "
-            "as Parquet files."
+            "Download discrete space-weather events from the NASA DONKI API as Parquet files."
         )
     )
     parser.add_argument(
         "--endpoints",
         default=",".join(ENDPOINTS),
-        help="Comma-separated subset of endpoints. Default: all "
-        f"({', '.join(ENDPOINTS)}).",
+        help=f"Comma-separated subset of endpoints. Default: all ({', '.join(ENDPOINTS)}).",
     )
     parser.add_argument(
         "--start",
@@ -320,17 +310,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                 LOG.info("Skipping %s (already done).", key)
                 continue
             try:
-                rows = fetch_endpoint_year(
-                    session, endpoint, year, api_key, args.min_interval
-                )
+                rows = fetch_endpoint_year(session, endpoint, year, api_key, args.min_interval)
                 completed.add(key)
                 save_progress(completed)
                 downloaded += 1
                 _ = rows
             except Exception as exc:  # noqa: BLE001
-                LOG.error(
-                    "%s year %d failed: %s", endpoint, year, redact(str(exc), api_key)
-                )
+                LOG.error("%s year %d failed: %s", endpoint, year, redact(str(exc), api_key))
                 return 1
 
     LOG.info("Done.")

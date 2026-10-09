@@ -88,12 +88,16 @@ export class Globe {
   renderSatellites(positions: SatellitePosition[]): void {
     this.clearSatellites();
     for (const position of positions) {
+      const { latitude_deg: lat, longitude_deg: lon } = position;
+      if (lat === null || lon === null || !Number.isFinite(lat) || !Number.isFinite(lon)) {
+        continue;
+      }
       const level = this.riskByNorad.get(position.norad_id) ?? 0;
       const entity = this.viewer.entities.add({
         id: `sat-${position.norad_id}`,
         position: Cartesian3.fromDegrees(
-          position.longitude_deg,
-          position.latitude_deg,
+          lon,
+          lat,
           (position.altitude_km ?? SATELLITE_ALTITUDE_M / 1000) * 1000,
         ),
         point: {
