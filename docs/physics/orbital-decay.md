@@ -19,6 +19,7 @@ Tormenta geomagnética → calentamiento termósfera → densidad atmosférica (
 ## ¿Qué vemos en TLEs/GP_History?
 
 Post-tormenta (retardado):
+
 - `MEAN_MOTION` aumenta (más revoluciones/día)
 - `PERIAPSIS` (`PERIGEE`) disminuye
 - `DECAY_DATE` se adelanta o satélite decae antes

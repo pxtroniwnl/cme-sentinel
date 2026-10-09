@@ -13,6 +13,7 @@ Política repo: para evento pasado, **propagar con TLE más cercano (±7 días)*
 ## Decisión
 
 Implementamos **Time Machine** con:
+
 - Selector fecha/hora UTC, rango, play/pause, velocidades 1x–60x, "Ir a ahora", "Ir a evento"
 - **Fuente TLE histórica**: `gp_history` (Space-Track). Para instante `t`, seleccionar TLE con **epoch más cercano a `t` dentro de ±7 días** por NORAD ID. Si fuera de ventana → excluir o marcar con advertencia (trazabilidad).
 - **Datos contexto**: OMNI rangos ±72h alrededor de `t` (chunked), DONKI eventos ±30 días (ventana para CME activo/pasado).
@@ -27,15 +28,18 @@ Implementamos **Time Machine** con:
 ## Consecuencias
 
 ### Positivas
+
 - Replay reproducible y trazable
 - Compatible con validación histórica (Feb-2022)
 - Determinismo para cache (hash por snapshot TLE)
 
 ### Negativas
+
 - Requiere leer gp_history (grande) por rangos (mitigado con índices por año/epoch, subset NORAD IDs visibles)
 - Complejidad API (snapshot TLE por tiempo)
 
 ### Mitigaciones
+
 - Calcular posiciones **solo subset visible** (viewport + filtro altitud/LEO). Cachear `(timeBucket, noradIdsChunk, tleSnapshotHash)`.
 - Exponer advertencia si `|deltaDaysToTle| > 7` en modo Investigación.
 

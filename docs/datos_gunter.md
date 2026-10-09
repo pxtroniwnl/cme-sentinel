@@ -141,7 +141,7 @@ clasificar.** Es la pieza principal para el join futuro con `gp_history` vía
 
 | Columna | Tipo | Completitud | Significado |
 |---|---|---|---|
-| `mentions_years` | `list<int64>` | 17.357 con ≥1 año; 14.966 vacías | Años `(19|20)xx` citados en la prosa, extraídos por regex **sin inferir nada**. Máx. 15 años por fila. Es la única pista temporal gruesa de eventos (p. ej. año de un evento de falla), con tolerancia amplia. |
+| `mentions_years` | `list<int64>` | 17.357 con ≥1 año; 14.966 vacías | Años `(19\|20)xx` citados en la prosa, extraídos por regex **sin inferir nada**. Máx. 15 años por fila. Es la única pista temporal gruesa de eventos (p. ej. año de un evento de falla), con tolerancia amplia. |
 
 Caveats de la fuente: la "fecha" precisa del registro es la de lanzamiento
 (`launch_date`); las fechas de eventos posteriores solo están como prosa y
@@ -158,7 +158,7 @@ Una fila por **página canónica** descargada (las URLs alias
 | Columna | Tipo | Completitud | Significado |
 |---|---|---|---|
 | `url` | string | 7.767 | URL canónica final (post-redirect). Prefijos: `/doc_sdat` (6.710), `/directories` (461), `/doc_lau_det` (444), `/doc_sat` (142), `/doc_lau_fam` (6), `/doc_lau` (3), `/index.html` (1). |
-| `page_id` | string | 7.767 | Hash corto; nombre del archivo crudo en `pages/<page_id>.html|txt`. |
+| `page_id` | string | 7.767 | Hash corto; nombre del archivo crudo en `pages/<page_id>.html\|txt`. |
 | `title` | string | 7.767 | Título `<title>` de la página. |
 | `has_index_table` | bool | 7.767 | La página tiene tabla `#satlist` → alimenta `tables.parquet`. `True` en 5.152. |
 | `has_incident` | bool | 7.767 | La página tiene bloque de texto extraído → alimenta `incidents.parquet`. `True` en 5.154. |

@@ -7,6 +7,7 @@
 ## Contexto
 
 Necesitamos una aplicación web 3D para visualizar CMEs y riesgo potencial a satélites con:
+
 - **Replay histórico** 2012–2026 (Time Machine con scrubbing + playback)
 - **Tiempo real** (modo "Ahora")
 - **Órbitas precisas** con SGP4 usando TLEs históricos/cercanos
@@ -18,15 +19,18 @@ Necesitamos una aplicación web 3D para visualizar CMEs y riesgo potencial a sat
 ## Opciones consideradas
 
 ### Opción 1: CesiumJS + FastAPI (Python) + Monorepo ligero
+
 - **Frontend**: CesiumJS (timeline nativa, CZML, replay robusto), Vite + TypeScript + Tailwind
 - **Backend**: FastAPI + APScheduler + Redis + Pydantic
 - **Estructura**: `apps/api`, `apps/web`, `packages/core`, `packages/data-access`, `packages/schemas`
 - **Datos**: lectura directa Parquet (OMNI/DONKI/gp_history)
 
 ### Opción 2: Globe.gl + Three.js + satellite.js + FastAPI
+
 - Más ligero, iteración rápida. Pero **timeline/replay histórico a escala** requiere lógica propia (scrubbing preciso, sincronización). Menor madurez para Time Machine.
 
 ### Opción 3: Node.js (tRPC/Express) + CesiumJS
+
 - Válido. Pero **menos alineado** con ecosistema actual (scripts, pandas, validación gotchas, notebooks). API ingesta normalización mejor en Python.
 
 ## Decisión
@@ -46,6 +50,7 @@ Elegimos **Opción 1**: **CesiumJS + FastAPI + Monorepo ligero**.
 ## Consecuencias
 
 ### Positivas
+
 - Timeline profesional para investigación+divulgación
 - API Python cohesiva con datos existentes
 - Core físico testeable (sin dependencias I/O)
@@ -53,11 +58,13 @@ Elegimos **Opción 1**: **CesiumJS + FastAPI + Monorepo ligero**.
 - Preparado para replay determinista + cache
 
 ### Negativas
+
 - Bundle CesiumJS mayor vs Globe.gl (mitigado con import selectivo, lazy loading)
 - Curva Cesium media (compensada con docs guías)
 - Monorepo añade algo de complejidad inicial (justificado por claridad)
 
 ### Riesgos/mitigaciones
+
 | Riesgo | Mitigación |
 |---|---|
 | Tamaño bundle | Code splitting, usar Cesium ion no necesario (OSS), optimizar assets |

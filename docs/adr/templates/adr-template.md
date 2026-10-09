@@ -14,12 +14,14 @@ Describir contexto, restricciones, hechos relevantes.
 ## Opciones consideradas
 
 ### Opción 1: [Nombre]
+
 - **Descripción**: ...
 - **Pros**: ...
 - **Contras**: ...
 - **Complejidad**: Baja/Media/Alta
 
 ### Opción 2: [Nombre]
+
 - **Descripción**: ...
 - **Pros**: ...
 - **Contras**: ...
@@ -36,12 +38,15 @@ Razones por las que elegimos esta opción frente a otras (criterios de decisión
 ## Consecuencias
 
 ### Positivas
+
 - ...
 
 ### Negativas
+
 - ...
 
 ### Riesgos y mitigaciones
+
 | Riesgo | Probabilidad | Impacto | Mitigación |
 |---|---|---|---|
 | ... | Baja/Media/Alta | Bajo/Medio/Alto | ... |

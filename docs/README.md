@@ -24,7 +24,7 @@ Si es la primera vez que llegas aquí, sigue este recorrido:
 16. **[Guía: Usuario](./guides/user-guide.md)** – Time Machine, modos, capas de riesgo, leer incertidumbre.
 17. **[Troubleshooting](./guides/troubleshooting.md)** – Síntomas reales y su causa: globo negro, layout roto, datos vacíos.
 18. **[Operaciones: despliegue](./ops/deployment.md)** – Docker Compose, Render, Railway, Fly.io, healthchecks.
-17. **[Glosario](./glossary.md)** – Unificación de términos.
+19. **[Glosario](./glossary.md)** – Unificación de términos.
 
 ## 2. Propósito del proyecto
 

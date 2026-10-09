@@ -3,6 +3,7 @@
 ## Modelo de cono (DONKI CMEAnalysis)
 
 DONKI modela CME como **cono**:
+
 - `latitude`, `longitude`: dirección eje cono (HEEQ/geométrico según análisis)
 - `halfAngle`: semiángulo cono (extensión angular)
 - `speed`: velocidad radial (km/s)
@@ -13,6 +14,7 @@ DONKI modela CME como **cono**:
 ## ¿Earth-directed?
 
 Criterio geométrico (derivado):
+
 - Ángulo entre eje cono y vector Sun→Earth < `halfAngle + margen incertidumbre` (conservador)
 - Considerar latitud/longitud CMEAnalysis + propagación radial
 - Marcar con incertidumbre angular (borde difuminado)
@@ -32,6 +34,7 @@ Aproximaciones:
 ## Incertidumbre propagación
 
 Fuentes incertidumbre: velocidad (variabilidad), halfAngle, modelo cono.
+
 - Definir `velocity_uncertainty` (ej. ±20–40% o rango conservador)
 - `angle_uncertainty` (margen angular borde)
 - Calcular `arrival_min = t0 + d / v_max`, `arrival_max = t0 + d / v_min` (conservador)

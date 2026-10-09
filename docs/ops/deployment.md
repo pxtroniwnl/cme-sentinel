@@ -109,7 +109,7 @@ CME_DATA_DIR=/mnt/windows/cme-sentinel-data docker compose -f docker-compose.pro
 3. **Health check path:** `/health`
 4. Variables de entorno (Settings):
 
-   ```
+   ```bash
    CME_HOST=0.0.0.0
    CME_PORT=8000
    CME_CORS_ORIGINS=["https://tu-servicio.onrender.com"]
@@ -240,7 +240,7 @@ confundir una descarga parcial con el catalogo completo.
 
 ### `CORS` bloquea la web
 
-```
+```text
 Access to fetch at '...' has been blocked by CORS policy
 ```
 

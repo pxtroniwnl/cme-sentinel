@@ -44,7 +44,7 @@ Las filas por endpoint:
 
 ## 2. Layout en disco
 
-```
+```text
 data/donki/<endpoint>/year=YYYY/part-00000.parquet
 ```
 
@@ -252,7 +252,7 @@ La validación de la definición de tormenta y el contraste Kp/AE están en
 
 Tipos y nulos reales, medidos sobre los 24.610 registros.
 
-#### CME — 9,951 filas × 21 columnas
+### CME — 9,951 filas × 21 columnas
 
 | Columna | Tipo | Nulos | Lectura |
 |---|---|---|---|
@@ -276,7 +276,7 @@ Tipos y nulos reales, medidos sobre los 24.610 registros.
 | `sentNotifications` | `str` | 79.6% | JSON de las alertas enviadas por DONKI. Nulo = no hubo alerta. |
 | `sentNotifications_count` | `float64` | 79.6% | Nº de alertas enviadas. |
 
-#### CMEAnalysis — 8,643 filas × 24 columnas
+### CMEAnalysis — 8,643 filas × 24 columnas
 
 | Columna | Tipo | Nulos | Lectura |
 |---|---|---|---|
@@ -303,7 +303,7 @@ Tipos y nulos reales, medidos sobre los 24.610 registros.
 | `versionId` | `int64` | 0.0% | Versión del registro. >1 = DONKI lo corrigió. |
 | `link` | `str` | 0.0% | URL del evento en webtools CCMC. |
 
-#### GST — 186 filas × 16 columnas
+### GST — 186 filas × 16 columnas
 
 | Columna | Tipo | Nulos | Lectura |
 |---|---|---|---|
@@ -322,7 +322,7 @@ Tipos y nulos reales, medidos sobre los 24.610 registros.
 | `sentNotifications` | `str` | 3.2% | JSON de las alertas enviadas por DONKI. Nulo = no hubo alerta. |
 | `sentNotifications_count` | `float64` | 3.2% | Nº de alertas enviadas. |
 
-#### FLR — 3,347 filas × 22 columnas
+### FLR — 3,347 filas × 22 columnas
 
 | Columna | Tipo | Nulos | Lectura |
 |---|---|---|---|
@@ -347,7 +347,7 @@ Tipos y nulos reales, medidos sobre los 24.610 registros.
 | `sentNotifications_count` | `float64` | 88.0% | Nº de alertas enviadas. |
 | `sentNotifications` | `object` | 88.0% | JSON de las alertas enviadas por DONKI. Nulo = no hubo alerta. |
 
-#### SEP — 468 filas × 15 columnas
+### SEP — 468 filas × 15 columnas
 
 | Columna | Tipo | Nulos | Lectura |
 |---|---|---|---|
@@ -365,7 +365,7 @@ Tipos y nulos reales, medidos sobre los 24.610 registros.
 | `sentNotifications_count` | `float64` | 34.6% | Nº de alertas enviadas. |
 | `sentNotifications` | `str` | 34.6% | JSON de las alertas enviadas por DONKI. Nulo = no hubo alerta. |
 
-#### IPS — 1,237 filas × 17 columnas
+### IPS — 1,237 filas × 17 columnas
 
 | Columna | Tipo | Nulos | Lectura |
 |---|---|---|---|
@@ -385,7 +385,7 @@ Tipos y nulos reales, medidos sobre los 24.610 registros.
 | `sentNotifications` | `str` | 77.2% | JSON de las alertas enviadas por DONKI. Nulo = no hubo alerta. |
 | `sentNotifications_count` | `float64` | 77.2% | Nº de alertas enviadas. |
 
-#### HSS — 778 filas × 14 columnas
+### HSS — 778 filas × 14 columnas
 
 | Columna | Tipo | Nulos | Lectura |
 |---|---|---|---|

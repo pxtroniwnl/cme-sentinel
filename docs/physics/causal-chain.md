@@ -30,6 +30,7 @@ DONKI proporciona análisis geométrico (`CMEAnalysis`). Tiempo llegada estimado
 ## 3. Campo magnético interplanetario (IMF)
 
 `BZ_GSM` componente norte–sur:
+
 - **Bz > 0** (norte): acoplamiento débil
 - **Bz < 0** (sur): **reconexión magnética** → transferencia energía eficiente → tormenta geomagnética
 
@@ -49,6 +50,7 @@ Umbrales usados (coherentes repo): **SYM-H ≤ -50 nT O AE_INDEX_max ≥ 1000 nT
 ## 5. VÍA A – Efecto orbital (drag)
 
 Tras tormenta:
+
 1. **Calentamiento Joule** + precipitación partículas → calientan termósfera
 2. **Expansión termósfera** → mayor densidad a altitudes fijas (especialmente 300–700 km)
 3. **Aumento arrastre** (drag ~ ρ v^2) → disminuye velocidad orbital
@@ -61,6 +63,7 @@ Tras tormenta:
 ## 6. VÍA B – Efecto electrónico (SEP)
 
 CME/flare aceleran partículas (protones > 10 MeV) hacia Tierra:
+
 - Alcance **inmediato–horas** (vs drag retardado)
 - **NO afecta elementos orbitales TLE** → no visible en órbitas
 - Puede causar: **single event upsets (SEU)**, bit-flips, latch-ups, daño en electrónica
