@@ -62,7 +62,9 @@
     transform var(--cme-transition);
 }
 
-.landing-copy.is-visible {
+/* El IntersectionObserver observa la SECCION, asi que la clase va ahi:
+   `.landing-stop.is-visible .landing-copy`. */
+.landing-stop.is-visible .landing-copy {
   opacity: 1;
   transform: translateY(0);
 }

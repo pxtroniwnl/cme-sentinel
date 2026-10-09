@@ -109,13 +109,20 @@ const HOUR_MS = 3600 * 1000;
  * Siete anclas, una por tramo. `narrativeMs` crece de forma estricta: es el
  * tiempo de la historia (frente de CME y posiciones de los satelites), no el
  * reloj UTC real.
+ *
+ * Las alturas estan en la escala COMPRIMIDA del proyecto: `VISUAL_AU_M` vale
+ * 20.000 km, o sea que el Sol esta a -20.000 km y el cono llega hasta la Tierra.
+ * Una camara a 60.000.000 km (la cifra que traia el plan) deja la Tierra en un
+ * sub-pixel, asi que el recorrido vive entre 2.200 y 70.000 km.
+ * El frente cruza 1 AU a los ~29,7 h con speed_kms = 1400, asi que el tramo
+ * `impacto` cae justo despues del choque.
  */
 export const LANDING_KEYS: readonly CameraKey[] = [
-  { scroll: 0, longitudeDeg: 0, latitudeDeg: 0, heightM: 60e9, headingDeg: 0, pitchDeg: -89, narrativeMs: 0 },
-  { scroll: 1 / 6, longitudeDeg: 0, latitudeDeg: 0, heightM: 22e9, headingDeg: 0, pitchDeg: -80, narrativeMs: 12 * HOUR_MS },
-  { scroll: 2 / 6, longitudeDeg: 0, latitudeDeg: 0, heightM: 13e9, headingDeg: 10, pitchDeg: -70, narrativeMs: 36 * HOUR_MS },
-  { scroll: 3 / 6, longitudeDeg: 0, latitudeDeg: 51.5, heightM: 2.5e6, headingDeg: 20, pitchDeg: -25, narrativeMs: 54 * HOUR_MS },
-  { scroll: 4 / 6, longitudeDeg: -40, latitudeDeg: 20, heightM: 12e6, headingDeg: 130, pitchDeg: -30, narrativeMs: 62 * HOUR_MS },
-  { scroll: 5 / 6, longitudeDeg: -60, latitudeDeg: 0, heightM: 20e9, headingDeg: 200, pitchDeg: -70, narrativeMs: 68 * HOUR_MS },
-  { scroll: 1, longitudeDeg: 30, latitudeDeg: 10, heightM: 26e9, headingDeg: 300, pitchDeg: -60, narrativeMs: 72 * HOUR_MS },
+  { scroll: 0, longitudeDeg: 0, latitudeDeg: 88, heightM: 7.0e7, headingDeg: 0, pitchDeg: -90, narrativeMs: 0 },
+  { scroll: 1 / 6, longitudeDeg: 0, latitudeDeg: 88, heightM: 3.5e7, headingDeg: 0, pitchDeg: -88, narrativeMs: 12 * HOUR_MS },
+  { scroll: 2 / 6, longitudeDeg: 0, latitudeDeg: 60, heightM: 1.6e7, headingDeg: 0, pitchDeg: -80, narrativeMs: 30 * HOUR_MS },
+  { scroll: 3 / 6, longitudeDeg: 0, latitudeDeg: 30, heightM: 2.2e6, headingDeg: 20, pitchDeg: -40, narrativeMs: 54 * HOUR_MS },
+  { scroll: 4 / 6, longitudeDeg: 0, latitudeDeg: 40, heightM: 9.0e6, headingDeg: 0, pitchDeg: -70, narrativeMs: 62 * HOUR_MS },
+  { scroll: 5 / 6, longitudeDeg: 0, latitudeDeg: 70, heightM: 2.0e7, headingDeg: 0, pitchDeg: -80, narrativeMs: 68 * HOUR_MS },
+  { scroll: 1, longitudeDeg: 0, latitudeDeg: 85, heightM: 2.8e7, headingDeg: 0, pitchDeg: -78, narrativeMs: 72 * HOUR_MS },
 ];

@@ -13,6 +13,7 @@ Legend: ✅ implemented and verified · 🚧 partial · ⏳ not implemented · �
 
 | Feature | Status | Notes |
 |---|---|---|
+| **Landing page** (`/` → `/app`) | ✅ | Scroll-driven camera over a **canned** scene: Sun, CME cone, 6 synthetic orbits. No API calls — it survives the backend being down |
 | **Time Machine** (scrub, play/pause, 5 speeds) | ✅ | Clock is always explicit UTC; satellites propagate **in the browser** (Web Worker) |
 | **3D globe** (CesiumJS) | ✅ | NASA GIBS imagery, no token needed |
 | **3D CME cones** | ✅ | Traveling cone Sun→Earth with **compressed distance scale** (chip `1 AU ≈ 20,000 km`) |
@@ -40,6 +41,16 @@ is ⏳ is work that has not been done yet.
 
 ## Feature details
 
+- **Landing page**: `/` serves a marketing page whose hero is a Cesium scene
+  driven by scroll — the camera flies from the Sun, through the travelling CME
+  cone, down into LEO, and back out, with one CTA into the app at `/app`. The
+  scene is **canned**: six synthetic circular orbits (analytic, no TLE
+  redistribution) and one hardcoded Earth-directed CME, built with the same
+  `geometry.ts` helpers the app uses, so it renders in the same compressed
+  space and carries the same `1 AU ≈ 20.000 km` chip. It makes **no API calls**.
+  Copy lives in the DOM, so if WebGL is unavailable the text still reads.
+  Under `prefers-reduced-motion` the camera holds a single frame and the impact
+  ring stops pulsing.
 - **Time Machine**: scrubbing and playback at 1x, 60x, 600x, 3600x and 21600x
   (1x to 6 h/s) over the selected window. Satellite positions are **propagated
   locally** (SGP4 via satellite.js in a Web Worker) from a TLE snapshot

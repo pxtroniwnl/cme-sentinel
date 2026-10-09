@@ -1,11 +1,13 @@
 import {
   CallbackProperty,
   CallbackPositionProperty,
+  Cartesian2,
   Cartesian3,
   Color,
   JulianDate,
   Matrix3,
   Matrix4,
+  NearFarScalar,
   Transforms,
   UrlTemplateImageryProvider,
   Viewer,
@@ -15,6 +17,7 @@ import type { CmeAnalysis } from "../api";
 import {
   cmeAxisVector,
   cmeConeRings,
+  cmeFrontPosition,
   cmeImpactRing,
   cmeSpeedBand,
   coneFrontDistanceAu,
@@ -72,7 +75,17 @@ interface ConeState {
   impactEntity: Toggleable | null;
 }
 
-export function createLandingScene(container: HTMLElement): LandingScene {
+export interface LandingSceneOptions {
+  /** Anillo de impacto pulsante. `false` bajo prefers-reduced-motion. */
+  pulse?: boolean;
+}
+
+export function createLandingScene(
+  container: HTMLElement,
+  options: LandingSceneOptions = {},
+): LandingScene {
+  const pulse = options.pulse !== false;
+
   const viewer = new Viewer(container, {
     animation: false,
     timeline: false,
@@ -141,6 +154,33 @@ export function createLandingScene(container: HTMLElement): LandingScene {
   const opacityRamp = uncertaintyOpacityRamp(RING_COUNT);
   const coneColor = Color.fromCssColorString(CONE_COLOR);
 
+  // El Sol: en t=0 el frente esta ahi (`-VISUAL_AU_M * eje`). El primer tramo
+  // se titula "El Sol no esta en calma", asi que hace falta verlo.
+  if (cone.axis) {
+    const sunPos = cmeFrontPosition(cone.axis, 0, speedKms);
+    viewer.entities.add({
+      id: "landing-sun",
+      position: new Cartesian3(sunPos.x, sunPos.y, sunPos.z),
+      point: {
+        pixelSize: 11,
+        color: Color.fromCssColorString("#fbbf24"),
+        outlineColor: Color.fromCssColorString("#f97316"),
+        outlineWidth: 2,
+        disableDepthTestDistance: Number.POSITIVE_INFINITY,
+      },
+      label: {
+        text: "Sol",
+        font: "12px Geist Mono Variable, monospace",
+        fillColor: Color.fromCssColorString("#fcd34d"),
+        showBackground: true,
+        backgroundColor: Color.fromCssColorString("#0b1120").withAlpha(0.8),
+        pixelOffset: new Cartesian2(14, -10),
+        disableDepthTestDistance: Number.POSITIVE_INFINITY,
+        scaleByDistance: new NearFarScalar(1.0e5, 1.0, 8.0e7, 0.4),
+      },
+    });
+  }
+
   for (let i = 0; i < RING_COUNT; i += 1) {
     const index = i;
     const entity = viewer.entities.add({
@@ -173,10 +213,10 @@ export function createLandingScene(container: HTMLElement): LandingScene {
     id: "landing-cone-impact",
     show: false,
     polyline: {
-      positions: new CallbackProperty(
-        () => (cone.axis ? cmeImpactRing(cone.axis, IMPACT_RADIUS_M * (1 + 0.08 * Math.sin(performance.now() / 500)), 48) : []),
-        false,
-      ),
+      positions: new CallbackProperty(() => {
+        const scale = pulse ? 1 + 0.08 * Math.sin(performance.now() / 500) : 1;
+        return cone.axis ? cmeImpactRing(cone.axis, IMPACT_RADIUS_M * scale, 48) : [];
+      }, false),
       width: 3,
       material: coneColor.withAlpha(0.85),
     },

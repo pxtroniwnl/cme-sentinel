@@ -6,6 +6,8 @@
 
 Si es la primera vez que llegas aquí, sigue este recorrido:
 
+0. **[Landing: qué es esto y qué nos afecta](./guides/landing.md)** – El proyecto en 7 tramos: CME, viaje, tormenta, vía orbital, vía electrónica, qué nos toca en Tierra, y el CTA a la app.
+
 1. **[Física: Cadena causal](./physics/causal-chain.md)** – CME → tormenta geomagnética → drag orbital + vía electrónica (SEP).
 2. **[Física: Geomagnetismo](./physics/geomagnetism.md)** – SYM-H vs Dst, Bz_GSM (min vs max), AE_INDEX, umbrales.
 3. **[Física: Propagación CME](./physics/cme-propagation.md)** – Cono, velocidad, tiempo de llegada, incertidumbre, Earth-directed.

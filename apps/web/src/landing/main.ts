@@ -134,8 +134,11 @@ export type { Stop };
 const root = document.getElementById("stops");
 
 if (root) {
+  const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   mountLanding(root, {
-    createScene: createLandingScene,
-    reducedMotion: () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    // Sin pulso: el anillo de impacto parpadea con performance.now() y eso es
+    // movimiento continuo, que es justo lo que reduced-motion debe evitar.
+    createScene: (container) => createLandingScene(container, { pulse: !reducedMotion() }),
+    reducedMotion,
   });
 }
