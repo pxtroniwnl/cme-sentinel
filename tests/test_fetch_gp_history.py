@@ -133,6 +133,92 @@ class TestFormat:
         assert gp.parse_args([]).format == "csv"
 
 
+class TestErrorBody:
+    """N2: oversized ranges answer HTTP 200 with an `error` body, not CSV.
+
+    Observed verbatim (2026-10):
+
+        error
+        "Query range out of bounds, please try again later or limit your
+         range further... 0x6087972"
+
+    Parsed as CSV those two lines become rows with every column null except
+    CCSDS_OMM_VERS='error'. The collector wrote them to Parquet as data and
+    marked the window complete, so the range silently vanished from the
+    catalogue: 8 calendar years "downloaded" as 2 null rows each.
+    """
+
+    ERROR_LINES = [
+        "error",
+        '"Query range out of bounds, please try again later or limit your range further... 0x1234"',
+    ]
+
+    def test_detection_matches_the_literal_error_line(self):
+        assert gp.first_line_is_error("error") is True
+        assert gp.first_line_is_error('"error"') is True
+
+    def test_detection_ignores_headers_and_data_rows(self, gp_lines):
+        assert gp.first_line_is_error(gp_lines[0]) is False
+        assert gp.first_line_is_error(gp_lines[1]) is False
+
+    def test_error_body_is_never_written_as_data(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(gp, "OUT_DIR", tmp_path)
+        client = _Stream(self.ERROR_LINES, None)
+
+        with pytest.raises(gp.QueryRangeError, match="out of bounds"):
+            gp.fetch_window(
+                client,
+                datetime(2002, 1, 1, tzinfo=UTC),
+                datetime(2002, 12, 31, tzinfo=UTC),
+                batch_size=100,
+            )
+
+        assert not list(tmp_path.rglob("*.parquet")), "el cuerpo de error no es datos"
+
+    def test_error_body_is_not_retried(self, monkeypatch):
+        attempts = []
+
+        def counting(*args, **kwargs):
+            attempts.append(1)
+            raise gp.QueryRangeError("Query range out of bounds")
+
+        monkeypatch.setattr(gp, "fetch_window", counting)
+
+        with pytest.raises(gp.QueryRangeError):
+            gp.fetch_window_with_retries(
+                _Stream([], None),
+                datetime(2002, 1, 1, tzinfo=UTC),
+                datetime(2002, 1, 2, tzinfo=UTC),
+                "csv",
+                100,
+                0.0,
+            )
+
+        assert len(attempts) == 1, "una ventana demasiado grande no se arregla reintentando"
+
+    def test_error_body_triggers_subdivision_not_completion(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(gp, "OUT_DIR", tmp_path)
+        monkeypatch.setattr(gp, "PROGRESS_FILE", tmp_path / ".progress.json")
+
+        def too_big(*args, **kwargs):
+            raise gp.QueryRangeError("Query range out of bounds")
+
+        monkeypatch.setattr(gp, "fetch_window_with_retries", too_big)
+        completed: set[str] = set()
+
+        gp.fetch_window_with_subdivision(
+            None,
+            datetime(2002, 2, 1, tzinfo=UTC),
+            datetime(2002, 2, 4, tzinfo=UTC),
+            "csv",
+            100,
+            completed,
+            0.0,
+        )
+
+        assert completed == set(), "una ventana rechazada no se marca completa"
+
+
 class TestTruncatedStream:
     """N1: a window cut short must never be recorded as complete."""
 
