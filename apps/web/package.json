@@ -9,7 +9,8 @@
     "copy:cesium": "node -e \"require('fs').cpSync('node_modules/cesium/Build/Cesium','dist/cesium',{recursive:true})\"",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check:entries": "node scripts/check-entries.mjs"
   },
   "dependencies": {
     "@phosphor-icons/web": "^2.1.2",

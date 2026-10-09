@@ -8,6 +8,7 @@ Leyenda: ✅ implementado y verificado · 🚧 parcial · ⏳ no implementado ·
 
 | Funcionalidad | Estado | Notas |
 |---|---|---|
+| **Landing page** (`/` → `/app`) | ✅ | Camara guiada por scroll sobre una escena **canned**: Sol, cono de CME, 6 orbitas sinteticas. Sin llamadas a la API — sobrevive al backend caido |
 | **Time Machine** (scrub, play/pause, 5 velocidades) | ✅ | Reloj siempre en UTC explícito; los satelites se propagan **en el navegador** (Web Worker) |
 | **Visualización 3D** (CesiumJS, globo) | ✅ | Imágenes de NASA GIBS, sin token |
 | **Conos CME 3D** | ✅ | Cono viajero Sol→Tierra con **escala de distancia comprimida** (chip `1 UA ≈ 20.000 km`) |
