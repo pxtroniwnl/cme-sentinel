@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { RISK_COLORS, RISK_EXPLANATIONS, RISK_LABELS, describeDataQuality, riskClass } from "./risk";
+import { renderCmeList } from "./panels";
+import { renderRiskPanel } from "./panels";
+import { cmeArrivalWindow } from "./geometry";
+import type { CmeAnalysis, CmeEvent, RiskResponse } from "./api";
 import {
   atEnd,
   clampTime,
@@ -104,5 +108,105 @@ describe("UTC formatting", () => {
 
   it("treats a naive datetime string as UTC, not local time", () => {
     expect(fromIsoInput("2022-02-10T00:00")).toBe(WINDOW.start);
+  });
+});
+
+function cmeEvent(overrides: Partial<CmeAnalysis> = {}): CmeEvent {
+  return {
+    activity_id: "2022-02-09T23:00:00-CME-001",
+    start_time: "2022-02-09T23:00:00Z",
+    source_location: "S20E10",
+    earth_directed: true,
+    gst_ids: ["2022-02-10T00:00:00-GST-001"],
+    analysis: {
+      latitude: 0,
+      longitude: 0,
+      half_angle: 30,
+      speed_kms: 800,
+      type: "S",
+      feature_code: "LE",
+      measurement_technique: "SWPC_CAT",
+      note: null,
+      link: null,
+      ...overrides,
+    },
+    analyses_count: 1,
+    source: "DONKI",
+  };
+}
+
+describe("renderCmeList - cono viajero", () => {
+  it("muestra el chip de escala comprimida cuando hay CMEs activas", () => {
+    const html = renderCmeList([cmeEvent()], null);
+    expect(html).toContain("Escala de distancia comprimida");
+    expect(html).toContain("1 AU");
+  });
+
+  it("no muestra el chip sin CMEs", () => {
+    expect(renderCmeList([], null)).not.toContain("Escala de distancia comprimida");
+  });
+
+  it("la CME seleccionada muestra su ventana de llegada min/max", () => {
+    const ev = cmeEvent({ speed_kms: 500 });
+    const html = renderCmeList([ev], ev.activity_id);
+    expect(html).toContain("Llegada estimada");
+    const w = cmeArrivalWindow(500)!;
+    const min = formatUtc(Date.parse(ev.start_time) + w.minS * 1000);
+    const max = formatUtc(Date.parse(ev.start_time) + w.maxS * 1000);
+    expect(html).toContain(min);
+    expect(html).toContain(max);
+  });
+
+  it("sin velocidad no inventa ventana de llegada", () => {
+    const ev = cmeEvent({ speed_kms: null });
+    const html = renderCmeList([ev], ev.activity_id);
+    expect(html).not.toContain("Llegada estimada");
+  });
+});
+
+function riskResponse(overrides: Partial<RiskResponse> = {}): RiskResponse {
+  return {
+    cme: {
+      activity_id: "2022-02-09T23:00:00-CME-001",
+      start_time: "2022-02-09T23:00:00Z",
+      earth_directed: true,
+      cone: { latitude: 0, longitude: 0, half_angle: 30, speed_kms: 800 },
+    },
+    arrival_window: {
+      min: "2022-02-11T05:00:00Z",
+      max: "2022-02-12T01:00:00Z",
+      velocity_min_kms: 1000,
+      velocity_max_kms: 1600,
+      angle_uncertainty_deg: 10,
+    },
+    geomagnetic_context: { min_sym_h: -100, max_ae_index: 1200, min_bz_gsm: -15, storm_hours: 8, sampled_hours: 24 },
+    satellites: [],
+    sep_layer: { level: 0, probabilistic: false, reason: null, factors: {}, data_quality: {} },
+    disclaimer: "Riesgo probabilistico, no es un pronostico.",
+    sources: ["Space-Track"],
+    ...overrides,
+  };
+}
+
+describe("renderRiskPanel - estados", () => {
+  it("carga con skeleton accesible, no texto plano", () => {
+    const html = renderRiskPanel(null, true, null);
+    expect(html).toContain("skeleton");
+    expect(html).toContain('role="status"');
+    expect(html).toContain("aria-label");
+    expect(html).not.toContain("ph-warning");
+  });
+
+  it("error con icono de advertencia y mensaje", () => {
+    const html = renderRiskPanel(null, false, "API 500: el servicio no responde");
+    expect(html).toContain("ph-warning");
+    expect(html).toContain("API 500: el servicio no responde");
+  });
+
+  it("sin satelites conserva el aviso honesto sin icono de error", () => {
+    const html = renderRiskPanel(riskResponse(), false, null);
+    expect(html).toContain("Sin satelites");
+    expect(html).toContain(riskResponse().disclaimer);
+    expect(html).not.toContain("ph-warning");
   });
 });

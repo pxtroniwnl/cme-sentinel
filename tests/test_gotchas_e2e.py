@@ -326,6 +326,92 @@ def test_the_canonical_cme_exists(donki_cme_2022: pd.DataFrame) -> None:
 
 
 # ---------------------------------------------------------------------------
+# 6b. A second regression event: September 2017 (both causal branches)
+# ---------------------------------------------------------------------------
+
+# feb-2022 has no DONKI GST, no SEP events and fully null proton channels, so
+# it can only validate the orbital branch. September 2017 crosses both storm
+# thresholds, links GST -> CME, recorded 6 SEP events, and OMNI's proton flux
+# is real there (99.7% of 2017 measured; peak 1297.5 pfu on 11-sep) while
+# may-2024 is 100% null.
+SECOND_STORM = ("2017-09-05T00:00:00Z", "2017-09-12T00:00:00Z")
+
+
+@pytest.fixture(scope="module")
+def omni_2017() -> pd.DataFrame:
+    directory = _require(OMNI / "year=2017", "OMNI")
+    frames = [pd.read_parquet(p) for p in sorted(directory.glob("*.parquet"))]
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+
+
+@pytest.fixture(scope="module")
+def donki_gst_2017() -> pd.DataFrame:
+    directory = _require(DONKI / "GST" / "year=2017", "DONKI GST")
+    frames = [pd.read_parquet(p) for p in sorted(directory.glob("*.parquet"))]
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+
+
+@pytest.fixture(scope="module")
+def donki_sep_2017() -> pd.DataFrame:
+    directory = _require(DONKI / "SEP" / "year=2017", "DONKI SEP")
+    frames = [pd.read_parquet(p) for p in sorted(directory.glob("*.parquet"))]
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+
+
+def test_the_september_2017_storm_is_present_in_the_data(omni_2017: pd.DataFrame) -> None:
+    """Second regression event: crosses both storm thresholds like feb-2022."""
+    start, end = SECOND_STORM
+    epochs = pd.to_datetime(omni_2017["EPOCH"], utc=True, errors="coerce")
+    window = omni_2017[epochs.between(pd.Timestamp(start), pd.Timestamp(end))]
+    assert not window.empty, "la ventana sep-2017 esta vacia"
+
+    sym_h = pd.to_numeric(window["SYM_H"], errors="coerce")
+    ae = pd.to_numeric(window["AE_INDEX_max"], errors="coerce")
+    assert sym_h.min() <= STORM_SYM_H_NT, f"SYM_H min en sep-2017 = {sym_h.min()}"
+    assert ae.max() >= STORM_AE_MAX_NT, f"AE max en sep-2017 = {ae.max()}"
+
+
+def test_sep_2017_electronic_branch_is_present_in_the_data(
+    omni_2017: pd.DataFrame, donki_sep_2017: pd.DataFrame
+) -> None:
+    """The electronic branch is only validatable here.
+
+    feb-2022 and may-2024 proton channels are 100% null ('no event', not zero
+    flux), so this is the one window where a DONKI SEP event and a measured
+    proton rise can be checked together instead of against absent data.
+    """
+    start, end = SECOND_STORM
+    stamps = pd.to_datetime(donki_sep_2017["eventTime"], utc=True, format="mixed", errors="coerce")
+    sep_events = donki_sep_2017[stamps.between(pd.Timestamp(start), pd.Timestamp(end))]
+    assert not sep_events.empty, "DONKI no registra eventos SEP en la ventana sep-2017"
+
+    epochs = pd.to_datetime(omni_2017["EPOCH"], utc=True, errors="coerce")
+    window = omni_2017[epochs.between(pd.Timestamp(start), pd.Timestamp(end))]
+    p10 = pd.to_numeric(window["PR-FLX_10_max"], errors="coerce")
+    measured = p10.dropna()
+    assert len(measured) > len(p10) * 0.5, (
+        f"solo {p10.notna().mean():.0%} de mediciones de protones en sep-2017: "
+        "el canal esta imputado o vacio"
+    )
+    assert measured.max() >= 100.0, f"pico 10 MeV = {measured.max()} pfu: no es un evento SEP"
+    assert measured.max() < 1e6, f"pico 10 MeV = {measured.max()}: parece centinela de fill"
+
+
+def test_sep_2017_gst_links_to_cme(donki_gst_2017: pd.DataFrame) -> None:
+    """The causal chain runs GST -> CME in a second year, not only in 2022."""
+    start, end = SECOND_STORM
+    stamps = pd.to_datetime(donki_gst_2017["startTime"], utc=True, format="mixed", errors="coerce")
+    window = donki_gst_2017[stamps.between(pd.Timestamp(start), pd.Timestamp(end))]
+    assert not window.empty, "sin GST registrados en la ventana sep-2017"
+
+    links_to_cme = 0
+    for value in window["linked_activity_ids"].dropna():
+        items = value.tolist() if hasattr(value, "tolist") else [value]
+        links_to_cme += sum("-CME-" in str(item) for item in items)
+    assert links_to_cme > 0, "ningun GST de sep-2017 enlaza con un CME"
+
+
+# ---------------------------------------------------------------------------
 # 7. The ESA anomaly dataset stays out of the causal chain
 # ---------------------------------------------------------------------------
 

@@ -8,10 +8,10 @@ Leyenda: ✅ implementado y verificado · 🚧 parcial · ⏳ no implementado ·
 
 | Funcionalidad | Estado | Notas |
 |---|---|---|
-| **Time Machine** (scrub, play/pause, 5 velocidades) | ✅ | Reloj siempre en UTC explícito |
+| **Time Machine** (scrub, play/pause, 5 velocidades) | ✅ | Reloj siempre en UTC explícito; los satelites se propagan **en el navegador** (Web Worker) |
 | **Visualización 3D** (CesiumJS, globo) | ✅ | Imágenes de NASA GIBS, sin token |
-| **Conos CME 3D** | ✅ | Corte con slant angle; radio del anillo = `90° − halfAngle` |
-| **Incertidumbre visible** (borde difuminado) | ✅ | 5 anillos con opacidad decreciente ([ADR-0005](docs/architecture/decisions/0005-uncertainty.md)) |
+| **Conos CME 3D** | ✅ | Cono viajero Sol→Tierra con **escala de distancia comprimida** (chip `1 UA ≈ 20.000 km`) |
+| **Incertidumbre visible** (cono difuminado + banda) | ✅ | 5 anillos con opacidad decreciente + banda de llegada min/max + anillo de impacto ([ADR-0005](docs/architecture/decisions/0005-uncertainty.md)) |
 | **Capas de riesgo drag / SEP** independientes | ✅ | Probabilístico, nunca determinista ([ADR-0003](docs/architecture/decisions/0003-risk-model.md)) |
 | **Modos Divulgativo / Investigación** | ✅ | El cliente declara el modo vía `X-Research-Mode` |
 | **Earth-directed derivado** (no flag) | ✅ | Geometría del cono; `GST→CME` respetada |
@@ -36,12 +36,20 @@ que está en ⏳ es trabajo que todavía no se hizo.
 ## Características detailadas
 
 - **Time Machine**: Scrubbing + playback con velocidades 1x, 60x, 600x, 3600x y
-  21600x (1x a 6 h/s). Replay **histórico** de la ventana elegida. Las
-  posiciones de satélites se vuelven a pedir mientras se arrastra el scrub
-  (debounce de 300 ms) y durante la reproducción (una petición cada ≥1,5 s),
-  nunca dos en vuelo a la vez.
-- **Conos CME 3D**: 5 anillos concéntricos con opacidad decreciente. El borde
-  externo nunca llega a opaco, para que la incertidumbre sea visible.
+  21600x (1x a 6 h/s) sobre la ventana elegida. Las posiciones de satelites se
+  **propagan en local** (SGP4 vía satellite.js en un Web Worker) desde un
+  snapshot de TLEs (≤ 2000 objetos; se re-descarga solo si el reloj se desvía
+  > 12 h), así el playback y el scrub nunca golpean la red por frame. Si el
+  snapshot falla, el cliente cae a `/positions` del servidor.
+- **Conos CME 3D**: El frente viaja Sol→Tierra por el eje del cono. La
+  distancia está **comprimida**: `1 UA` se dibuja como `20.000 km`
+  (`VISUAL_AU_M`), con el Sol en `−K·eje` y la Tierra en el origen, y el chip
+  `1 UA ≈ 20.000 km` queda visible siempre que hay conos
+  ([ADR-0005](docs/architecture/decisions/0005-uncertainty.md)). Cada CME son
+  5 anillos en el frente con opacidad decreciente (el borde nunca llega a
+  opaco), una **banda** translúcida entre los frentes rápido y lento
+  (incertidumbre de llegada ±40 %), y un **anillo de impacto** pulsante cuando
+  el frente cruza 1 UA.
 - **TLE histórico**: Selección del TLE más cercano al instante `t` dentro de
   **±7 días** por NORAD ID ([ADR-0004](docs/architecture/decisions/0004-tle-historical.md)),
   con `tle_source`, `tle_epoch` y `delta_days_to_tle` expuestos.
@@ -52,8 +60,9 @@ que está en ⏳ es trabajo que todavía no se hizo.
   render.
 - **Capas de riesgo independientes**: **Riesgo orbital (drag)** (retardado) y
   **Alerta radiación (SEP)** (inmediato), con escalas cromáticas distintas.
-- **Honestidad de incertidumbre**: Ventana de llegada min–max siempre visible
-  ([ADR-0005](docs/architecture/decisions/0005-uncertainty.md)).
+- **Honestidad de incertidumbre**: Ventana de llegada min–max siempre visible,
+  y la escala de distancia comprimida se declara en pantalla siempre que el
+  cono se renderiza ([ADR-0005](docs/architecture/decisions/0005-uncertainty.md)).
 - **Sin asumir `isEarthDirected`**: Se deriva por geometría del cono (DONKI).
 - **Manejo de nulos SEP**: ~44,6% de nulos. **No se interpolan**; se indica
   `proton_data_quality` y solo se alerta con dato válido.
@@ -73,7 +82,7 @@ Ver [Cadena causal completa](docs/physics/causal-chain.md).
 
 | Componente | Tecnología | Notas |
 |---|---|---|
-| **Frontend** | [CesiumJS](https://cesium.com/platform/cesiumjs/) + [Vite](https://vitejs.dev/) + [TypeScript](https://www.typescriptlang.org/) + [Tailwind CSS](https://tailwindcss.com/) | Time Machine, visualización 3D, temporizador propio |
+| **Frontend** | [CesiumJS](https://cesium.com/platform/cesiumjs/) + [Vite](https://vitejs.dev/) + [TypeScript](https://www.typescriptlang.org/) + [Tailwind CSS](https://tailwindcss.com/) | Time Machine, visualización 3D, temporizador propio; UI mission-control oscura (Geist / Geist Mono, iconos Phosphor, self-hosted) |
 | **Imágenes del globo** | [NASA EOSDIS GIBS](https://earthdata.nasa.gov/gibs) | BlueMarble, imagery pública **sin token** (a diferencia de Cesium ion) |
 | **Backend** | [FastAPI](https://fastapi.tiangolo.com/) + [APScheduler](https://apscheduler.readthedocs.io/) + [Redis](https://redis.io/) + [Pydantic](https://docs.pydantic.dev/) | 9 endpoints, ingesta programada |
 | **Core físico** | `packages/core/` (Python) | Lógica pura, sin I/O. Testeable (cono, propagación, incertidumbre, riesgo) |
@@ -129,7 +138,7 @@ cd apps/web && npm run dev
 
 ```bash
 .venv/bin/python -m pytest              # 168 tests, sin red
-cd apps/web && npx vitest run           # 41 tests de lógica pura
+cd apps/web && npx vitest run           # 96 tests de lógica pura
 ```
 
 Unos pocos tests hacen `skip` si el catálogo orbital no está descargado.

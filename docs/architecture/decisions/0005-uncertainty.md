@@ -12,6 +12,7 @@ Incertidumbre intrínseca: propagación CME (velocidad), geometría cono (halfAn
 
 - **Tiempo de llegada**: calcular `arrival_min`, `arrival_max` (ventana). Dibujar **franja sombreada** en timeline + región temporal, **no línea única**.
 - **Cono CME 3D**: mostrar superficie con **opacidad decreciente hacia borde** (`halfAngle ± δ_angle`) y **borde difuminado/halo**. Representar incertidumbre angular/velocidad.
+- **Escala de distancia comprimida**: el viaje del cono Sol→Tierra se dibuja con distancia comprimida (`1 AU` real → `VISUAL_AU_M = 20 000 km` en el mundo Cesium, Sol en `−K·eje`, Tierra en el origen) y la escala se **declara siempre en pantalla** con un chip (`1 AU ≈ 20.000 km`) mientras haya conos visibles.
 - **Visual cues**: riesgo con **borde punteado/transparente** proporcional a incertidumbre; opacidad baja cuando incertidumbre alta.
 - **Tooltip**: incluir incertidumbre explícita (`ventana llegada`, `incertidumbre angular/veloc`).
 - **Modo Investigación**: mostrar valores numéricos crudos. Modo Divulgativo: resumido pero **siempre indica incertidumbre**.

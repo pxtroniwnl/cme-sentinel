@@ -1,9 +1,35 @@
 import type { CmeEvent, OmniPoint, RiskResponse, SatelliteRisk } from "./api";
 import { RISK_LABELS, RISK_EXPLANATIONS, describeDataQuality, riskClass } from "./risk";
 import { formatUtc } from "./timeMachine";
+import { cmeArrivalWindow, VISUAL_AU_M } from "./geometry";
 
 function esc(value: string): string {
   return value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
+/** Agrupa miles en es-ES (20.000) sin depender de ICU del runtime. */
+function thousands(n: number): string {
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+/** ADR-0005: la escala comprimida se declara siempre que hay conos. */
+function scaleChip(): string {
+  return `
+    <div class="scale-chip text-[10px] text-slate-400 border border-slate-700 rounded px-2 py-1 inline-block leading-tight">
+      Escala de distancia comprimida: 1 AU ≈ ${thousands(Math.round(VISUAL_AU_M / 1000))} km
+    </div>`;
+}
+
+function arrivalWindowHtml(event: CmeEvent): string {
+  const speed = event.analysis?.speed_kms;
+  if (!speed) return "";
+  const w = cmeArrivalWindow(speed);
+  if (!w) return "";
+  const startMs = Date.parse(event.start_time);
+  return `
+    <div class="text-xs text-slate-300 mt-1">
+      Llegada estimada: ${formatUtc(startMs + w.minS * 1000)} – ${formatUtc(startMs + w.maxS * 1000)}
+    </div>`;
 }
 
 export function renderCmeList(events: CmeEvent[], selectedId: string | null): string {
@@ -20,7 +46,8 @@ export function renderCmeList(events: CmeEvent[], selectedId: string | null): st
       const speed = analysis?.speed_kms ? `${Math.round(analysis.speed_kms)} km/s` : "sin velocidad";
       const flag = event.earth_directed
         ? '<span class="text-orange-400">Earth-directed</span>'
-        : '<span class="text-slate-500">no dirigido</span>';
+        : '<span class="text-slate-400">no dirigido</span>';
+      const arrival = active ? arrivalWindowHtml(event) : "";
       return `
         <button data-cme="${esc(event.activity_id)}"
           class="w-full text-left px-3 py-2 rounded hover:bg-slate-800/60 ${active ? "bg-slate-800" : ""}">
@@ -29,10 +56,11 @@ export function renderCmeList(events: CmeEvent[], selectedId: string | null): st
             ${flag}
           </div>
           <div class="text-xs text-slate-400">${esc(where)} · ${esc(speed)}</div>
+          ${arrival}
         </button>`;
     })
     .join("");
-  return `<div class="space-y-1">${rows}</div>`;
+  return `<div class="space-y-2">${scaleChip()}<div class="space-y-1">${rows}</div></div>`;
 }
 
 export function renderOmniSummary(points: OmniPoint[]): string {
@@ -69,7 +97,7 @@ export function renderOmniSummary(points: OmniPoint[]): string {
         <dd class="${protonClass}">${fmt(latest.pr_flx_10_max, "pfu")} · ${esc(protonQuality)}</dd>
       </div>
     </dl>
-    <p class="text-xs text-slate-500 mt-2">
+    <p class="text-xs text-slate-400 mt-2">
       Umbral de tormenta: SYM-H &le; -50 nT o AE &ge; 1000 nT.
       OMNI no expone Dst ni Kp.
     </p>`;
@@ -80,8 +108,18 @@ export function renderRiskPanel(
   loading: boolean,
   error: string | null,
 ): string {
-  if (loading) return '<p class="text-slate-400 text-sm">Calculando riesgo...</p>';
-  if (error) return `<p class="text-red-400 text-sm">${esc(error)}</p>`;
+  if (loading) {
+    return `
+      <div class="space-y-2" role="status" aria-label="Calculando riesgo">
+        <div class="skeleton h-3 w-32 mb-3"></div>
+        <div class="skeleton h-9 w-full"></div>
+        <div class="skeleton h-9 w-full"></div>
+        <div class="skeleton h-3 w-24 mt-3"></div>
+      </div>`;
+  }
+  if (error) {
+    return `<p class="text-red-400 text-sm flex items-center gap-1.5"><i class="ph ph-warning" aria-hidden="true"></i>${esc(error)}</p>`;
+  }
   if (!risk) {
     return '<p class="text-slate-400 text-sm">Selecciona un CME para evaluar riesgo.</p>';
   }
@@ -91,7 +129,7 @@ export function renderRiskPanel(
       <div>Ventana de llegada estimada</div>
       <div class="font-mono text-slate-200">${esc(formatUtc(Date.parse(risk.arrival_window.min)))}</div>
       <div class="font-mono text-slate-200">${esc(formatUtc(Date.parse(risk.arrival_window.max)))}</div>
-      <div class="text-slate-500">
+      <div class="text-slate-400">
         Velocidad ${fmt(risk.arrival_window.velocity_min_kms, "km/s")} a
         ${fmt(risk.arrival_window.velocity_max_kms, "km/s")}
       </div>
@@ -113,9 +151,10 @@ export function renderRiskPanel(
         <p class="text-slate-400 text-sm">
           Sin satelites para evaluar: el catalogo orbital historico no esta descargado.
         </p>
-        <p class="text-xs text-slate-500">
+        <p class="text-xs text-slate-400">
           El riesgo por satelite necesita TLEs historicos (gp_history, clase 1/lifetime).
         </p>
+        <p class="text-xs text-slate-400">${esc(risk.disclaimer)}</p>
       </div>`;
   }
 
@@ -136,8 +175,8 @@ export function renderRiskPanel(
           <td class="py-1 pr-2 ${riskClass(sat.sep.level)}" title="${esc(RISK_EXPLANATIONS[sat.sep.level])}">
             ${esc(RISK_LABELS[sat.sep.level])}
           </td>
-          <td class="py-1 text-xs text-slate-500">${esc(sep)}</td>
-          <td class="py-1 text-xs text-slate-500">${esc(tle)}</td>
+          <td class="py-1 text-xs text-slate-400">${esc(sep)}</td>
+          <td class="py-1 text-xs text-slate-400">${esc(tle)}</td>
         </tr>`;
     })
     .join("");
@@ -158,10 +197,10 @@ export function renderRiskPanel(
         </thead>
         <tbody>${rows}</tbody>
       </table>
-      <p class="text-xs text-slate-500">
+      <p class="text-xs text-slate-400">
         ${esc(risk.disclaimer)}
       </p>
-      <p class="text-xs text-slate-600">Fuentes: ${esc(risk.sources.join(", "))}</p>
+      <p class="text-xs text-slate-400">Fuentes: ${esc(risk.sources.join(", "))}</p>
     </div>`;
 }
 

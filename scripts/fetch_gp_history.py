@@ -342,6 +342,24 @@ def first_line_is_header(first_line: str) -> bool:
     return probe == COLUMNS[0]
 
 
+def first_line_is_error(first_line: str) -> bool:
+    """Detect the `error` line the API sends instead of data.
+
+    Observed verbatim for a range the server deems too large (HTTP 200):
+
+        error
+        "Query range out of bounds, please try again later or limit your
+         range further... 0x6087972"
+
+    Parsed as CSV those two lines become rows with every column null except
+    CCSDS_OMM_VERS='error' -- indistinguishable from data once written to
+    Parquet, so the window would be recorded as complete and the whole range
+    would silently vanish from the catalogue.
+    """
+    probe = first_line.strip().split(",")[0].strip().strip('"')
+    return probe == "error"
+
+
 # ---------------------------------------------------------------------------
 # Core fetch logic
 # ---------------------------------------------------------------------------
@@ -359,6 +377,25 @@ class PartialWindowError(Exception):
         super().__init__(f"window truncated after {rows} rows in {batches} batches")
         self.rows = rows
         self.batches = batches
+
+
+class QueryRangeError(Exception):
+    """Raised when the API answers HTTP 200 with an error body instead of data.
+
+    Verbatim for a range the server deems too large (observed 2026-10):
+
+        error
+        "Query range out of bounds, please try again later or limit your
+         range further... 0x6087972"
+
+    Parsed as CSV those two lines are rows with every column null except
+    CCSDS_OMM_VERS='error', so without this guard they reach Parquet looking
+    like valid data and the window is recorded as complete -- the whole range
+    silently vanishes from the catalogue.
+
+    The rejection is deterministic (same window, same answer), so retries
+    with backoff are pointless: the caller must subdivide instead.
+    """
 
 
 def load_predicate_file(path: Path) -> list[str]:
@@ -396,6 +433,30 @@ def _predicate_chunks(
     return [{predicate_name: ",".join(values[i : i + size])} for i in range(0, len(values), size)]
 
 
+def build_predicates(scope_filter: DownloadFilter) -> list[dict[str, str]]:
+    """The Space-Track predicates for one download filter.
+
+    Returns `[{}]` when unfiltered, so a caller can splat it without a special
+    case.
+    """
+    if scope_filter.designators:
+        # Space-Track has no `designator` predicate. Requesting it raises a
+        # TypeError *before* the request goes out, so every retry reports an
+        # unrelated error and the window is left pending forever.
+        #
+        # The COSPAR designator lives in OBJECT_ID as `<launch><piece>`
+        # (`2019-029K`), while the manifest stores the launch alone
+        # (`2019-029`), so `^` turns it into a prefix match over every
+        # satellite of that launch. Only that launch: COSPAR launch numbers are
+        # exactly 3 digits, so `^2019-029` cannot reach `2019-0290`.
+        return _predicate_chunks(
+            "object_id", [f"^{d}" for d in scope_filter.designators], DESIGNATOR_CHUNK
+        )
+    if scope_filter.norad_ids:
+        return _predicate_chunks("norad_cat_id", list(scope_filter.norad_ids), NORAD_CHUNK)
+    return [{}]
+
+
 def _stream_window(
     st: SpaceTrackClient,
     epoch_range,
@@ -412,11 +473,16 @@ def _stream_window(
     caller buffers rows across chunks, so "nothing buffered yet" is false by
     the time chunk 2 starts, and a header test at that level lets chunk 2's
     and 3's headers through as data rows.
+
+    A chunk whose first line is the literal `error` is the API rejecting the
+    range under HTTP 200 (see `QueryRangeError`); the detail line is folded
+    into the exception so the operator sees why the window must shrink.
     """
     for index, predicate in enumerate(predicates):
         if len(predicates) > 1:
             LOG.info("    chunk %d/%d", index + 1, len(predicates))
         first = True
+        error_detail = False
         for line in st.gp_history(
             epoch=epoch_range,
             format=fmt,
@@ -424,11 +490,19 @@ def _stream_window(
             iter_lines=True,
             **predicate,
         ):
+            if error_detail:
+                detail = line.strip().strip('"')
+                raise QueryRangeError(f"API rejected the range: {detail}")
             if first:
                 first = False
                 if first_line_is_header(line):
                     continue
+                if first_line_is_error(line):
+                    error_detail = True
+                    continue
             yield line
+        if error_detail:
+            raise QueryRangeError("API rejected the range (no detail line in the body)")
 
 
 def fetch_window(
@@ -453,13 +527,7 @@ def fetch_window(
     # Filter value understood by the API: [start;end].
     epoch_range = inclusive_range(start, end)
 
-    predicates: list[dict[str, str]] = [{}]
-    if scope_filter.designators:
-        predicates = _predicate_chunks(
-            "designator", list(scope_filter.designators), DESIGNATOR_CHUNK
-        )
-    elif scope_filter.norad_ids:
-        predicates = _predicate_chunks("norad_cat_id", list(scope_filter.norad_ids), NORAD_CHUNK)
+    predicates = build_predicates(scope_filter)
 
     if len(predicates) > 1:
         LOG.info(
@@ -554,6 +622,11 @@ def fetch_window_with_retries(
             # Rows are already on disk; retrying this same window would
             # duplicate them. The caller must subdivide instead.
             raise
+        except QueryRangeError:
+            # Deterministic rejection: the same window yields the same
+            # answer, so backoff retries only burn time and API goodwill.
+            # The caller must subdivide instead.
+            raise
         except Exception as exc:  # noqa: BLE001
             last_exc = exc
             status = getattr(getattr(exc, "response", None), "status_code", 0)
@@ -617,7 +690,11 @@ def fetch_window_with_subdivision(
         LOG.info("  OK: %d rows in %d batches", rows, batches)
         return rows
     except Exception as exc:  # noqa: BLE001
-        LOG.warning("  Request failed after %d retries: %s", MAX_RETRIES, exc)
+        if isinstance(exc, QueryRangeError):
+            # Deterministic rejection, no retries were attempted.
+            LOG.warning("  Range rejected by the API: %s", exc)
+        else:
+            LOG.warning("  Request failed after %d retries: %s", MAX_RETRIES, exc)
 
         # Don't split below the minimum window size or max depth.
         too_small = span_days <= MIN_WINDOW_DAYS

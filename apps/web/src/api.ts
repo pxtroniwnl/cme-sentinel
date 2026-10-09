@@ -66,6 +66,29 @@ export interface SatellitePosition {
   tle_source: string;
 }
 
+export interface TleSnapshotItem {
+  norad_id: number;
+  epoch: string;
+  line1: string | null;
+  line2: string | null;
+  mean_motion: number | null;
+  eccentricity: number | null;
+  inclination_deg: number | null;
+  apogee_alt_km: number | null;
+  periapsis_alt_km: number | null;
+  decay_date: string | null;
+  tle_source: string;
+  delta_days_to_epoch: number;
+}
+
+export interface TleSnapshotResponse {
+  count: number;
+  at: string;
+  items: TleSnapshotItem[];
+  source: string;
+  notes: string[];
+}
+
 export interface RiskLayer {
   level: RiskLevel;
   probabilistic: boolean;
@@ -184,6 +207,9 @@ export const api = {
       { at, ...(noradIds?.length ? { norad_ids: noradIds.join(",") } : {}) },
       mode,
     ),
+
+  tleSnapshot: (at: string, mode: Mode) =>
+    request<TleSnapshotResponse>("/api/tles/snapshot", { at, limit: "2000" }, mode),
 
   risk: (activityId: string, mode: Mode) =>
     request<RiskResponse>(`/api/risk/cme/${encodeURIComponent(activityId)}`, {}, mode),

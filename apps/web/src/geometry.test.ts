@@ -2,11 +2,19 @@ import { describe, expect, it } from "vitest";
 
 import {
   angularSeparationDeg,
+  cmeArrivalWindow,
+  cmeAxisVector,
+  cmeConeRings,
+  cmeFrontPosition,
+  compressedAuToMeters,
   coneFrontDistanceAu,
   coneRing,
+  isCmeImpacted,
   isEarthDirected,
+  cmeImpactRing,
   latLonToVector,
   uncertaintyOpacityRamp,
+  VISUAL_AU_M,
 } from "./geometry";
 import type { CmeAnalysis } from "./api";
 
@@ -180,3 +188,160 @@ describe("coneFrontDistanceAu", () => {
     expect(coneFrontDistanceAu(-5, 3600)).toBe(0);
   });
 });
+
+describe("cmeAxisVector", () => {
+  it("apunta a la Tierra para lat/lon 0 (frame DONKI heliocentrico)", () => {
+    const v = cmeAxisVector(analysis({ latitude: 0, longitude: 0 }))!;
+    expect(v.x).toBeCloseTo(1, 9);
+    expect(v.y).toBeCloseTo(0, 9);
+    expect(v.z).toBeCloseTo(0, 9);
+  });
+
+  it("usa la misma formula que isEarthDirected (eje del cono)", () => {
+    const a = analysis({ latitude: -20, longitude: 45 });
+    const axis = cmeAxisVector(a)!;
+    const separation = angularSeparationDeg(axis, latLonToVector(0, 0));
+    const expected = angularSeparationDeg(latLonToVector(-20, 45), latLonToVector(0, 0));
+    expect(separation).toBeCloseTo(expected, 9);
+  });
+
+  it("es null sin geometria", () => {
+    expect(cmeAxisVector(null)).toBeNull();
+    expect(cmeAxisVector(analysis({ latitude: null }))).toBeNull();
+    expect(cmeAxisVector(analysis({ longitude: null }))).toBeNull();
+  });
+});
+
+describe("compressedAuToMeters", () => {
+  it("0 AU -> 0 m y 1 AU -> K m (escala comprimida declarada)", () => {
+    expect(compressedAuToMeters(0)).toBe(0);
+    expect(compressedAuToMeters(1)).toBe(VISUAL_AU_M);
+    expect(VISUAL_AU_M).toBeGreaterThan(0);
+  });
+
+  it("es monotonamente creciente", () => {
+    const d = [0.1, 0.5, 0.9, 1.0, 1.4];
+    for (let i = 1; i < d.length; i += 1) {
+      expect(compressedAuToMeters(d[i])).toBeGreaterThan(compressedAuToMeters(d[i - 1]));
+    }
+  });
+});
+
+describe("cmeFrontPosition", () => {
+  it("a t=0 la eyeccion esta en el Sol y al llegar a 1 AU esta en la Tierra", () => {
+    const axis = latLonToVector(0, 0);
+    const sun = cmeFrontPosition(axis, 0, 800);
+    expect(sun.x).toBeCloseTo(-VISUAL_AU_M, 0);
+    const nominalArrivalSeconds = AU_KM_SECONDS(800);
+    const earth = cmeFrontPosition(axis, nominalArrivalSeconds, 800);
+    expect(earth.x).toBeCloseTo(0, 2);
+  });
+
+  it("avanza mas lejos con mas velocidad al mismo tiempo", () => {
+    const slow = cmeFrontPosition(latLonToVector(0, 0), 3600, 500);
+    const fast = cmeFrontPosition(latLonToVector(0, 0), 3600, 1000);
+    expect((fast.x - slow.x) / VISUAL_AU_M).toBeCloseTo(
+      coneFrontDistanceAu(1000, 3600) - coneFrontDistanceAu(500, 3600),
+      6,
+    );
+  });
+
+  it("viaja por su propio eje para CMEs no dirigidas a Tierra", () => {
+    const axis = latLonToVector(-70, 120);
+    const front = cmeFrontPosition(axis, 3600, 800);
+    const scalar = (front.x / axis.x + front.y / axis.y + front.z / axis.z) / 3;
+    expect(front.x).toBeCloseTo(axis.x * scalar, 6);
+    expect(front.y).toBeCloseTo(axis.y * scalar, 6);
+    expect(front.z).toBeCloseTo(axis.z * scalar, 6);
+  });
+});
+
+describe("cmeConeRings", () => {
+  it("devuelve cinco anillos con la rampa de opacidad existente", () => {
+    const { rings, opacities } = cmeConeRings(analysis(), 0.5, 5);
+    expect(rings).toHaveLength(5);
+    expect(opacities).toEqual(uncertaintyOpacityRamp(5));
+  });
+
+  it("radios decrecientes con el indice (borde ancho opaco -> estrecho difuminado)", () => {
+    const { rings } = cmeConeRings(analysis(), 0.5, 5, 8);
+    const radii = rings.map((ring) => {
+      const center = ring[0];
+      let max = 0;
+      for (const p of ring) {
+        max = Math.max(max, Math.hypot(p.x - center.x, p.y - center.y, p.z - center.z));
+      }
+      return max;
+    });
+    for (let i = 1; i < radii.length; i += 1) {
+      expect(radii[i]).toBeLessThan(radii[i - 1]);
+    }
+  });
+
+  it("anillos perpendiculares al eje (plano del frente)", () => {
+    const { rings } = cmeConeRings(analysis({ latitude: 0, longitude: 0 }), 0.5, 5, 8);
+    for (const ring of rings) {
+      const p = ring[1];
+      expect(Math.abs(p.x - ring[0].x)).toBeLessThan(1e-6);
+    }
+  });
+
+  it("sin distancia de frente (colapsado en el Sol) no dibuja anillos", () => {
+    const { rings, opacities } = cmeConeRings(analysis(), 0, 5);
+    expect(rings).toEqual([]);
+    expect(opacities).toEqual([]);
+  });
+
+  it("sin geometria devuelve vacio", () => {
+    expect(cmeConeRings(analysis({ half_angle: null }), 0.5, 5).rings).toEqual([]);
+  });
+});
+
+describe("cmeImpactRing", () => {
+  it("es un circulo cerrado perpendicular al eje en la Tierra (origen)", () => {
+    const axis = latLonToVector(0, 0); // +x
+    const ring = cmeImpactRing(axis, 7_000_000, 16);
+    expect(ring).toHaveLength(17); // cerrado: ultimo punto = primero
+    for (const p of ring) expect(p.x).toBeCloseTo(0, 6);
+    const r = Math.hypot(ring[0].y, ring[0].z);
+    expect(r).toBeCloseTo(7_000_000, 0);
+    for (const p of ring) expect(Math.hypot(p.y, p.z)).toBeCloseTo(r, 0);
+  });
+
+  it("funciona con ejes arbitrarios (plano del anillo ortogonal al eje)", () => {
+    const axis = latLonToVector(-70, 120);
+    const ring = cmeImpactRing(axis, 7_000_000, 32);
+    const a = axis;
+    for (const p of ring) {
+      const proj = (p.x * a.x + p.y * a.y + p.z * a.z) / Math.hypot(a.x, a.y, a.z);
+      expect(Math.abs(proj)).toBeLessThan(1e-3);
+      expect(Math.hypot(p.x, p.y, p.z)).toBeCloseTo(7_000_000, 0);
+    }
+  });
+});
+
+describe("cmeArrivalWindow / isCmeImpacted / speed band", () => {
+  it("la banda rapido-lento llega invertida: min < max", () => {
+    const w = cmeArrivalWindow(500)!;
+    expect(w.minS).toBeLessThan(w.maxS);
+    expect(w.maxS / w.minS).toBeCloseTo(1.4 / 0.6, 2);
+  });
+
+  it("el frente nominal cruza 1 AU dentro de la ventana", () => {
+    const w = cmeArrivalWindow(800)!;
+    const nominal = AU_KM_SECONDS(800);
+    expect(nominal).toBeGreaterThanOrEqual(w.minS);
+    expect(nominal).toBeLessThanOrEqual(w.maxS);
+    expect(isCmeImpacted(analysis({ speed_kms: 800 }), nominal * 1000)).toBe(true);
+    expect(isCmeImpacted(analysis({ speed_kms: 800 }), nominal * 1000 - 3_600_000)).toBe(false);
+  });
+
+  it("velocidad no positiva: sin ventana y nunca impacta", () => {
+    expect(cmeArrivalWindow(0)).toBeNull();
+    expect(isCmeImpacted(analysis({ speed_kms: 0 }), 30 * 86_400 * 1000)).toBe(false);
+  });
+});
+
+function AU_KM_SECONDS(speedKms: number): number {
+  return 149597870.7 / speedKms;
+}
