@@ -211,6 +211,13 @@ DONKI/OMNI ni lo uses en el análisis causal.
   escribe filas y después falla: los datos en disco son válidos (no se borran),
   pero la ventana queda pendiente y se subdivide. Reintentar la misma ventana
   duplicaría las filas ya escritas, por eso ese caso no pasa por el retry normal.
+- Gotcha Space-Track: **`gp_history` responde HTTP 200 con un cuerpo `error`**
+  (`"Query range out of bounds..."`) cuando la ventana es grande. Parseado como
+  CSV son filas con todas las columnas null salvo `CCSDS_OMM_VERS='error'`:
+  el collector las escribía a Parquet como datos válidos y marcaba la ventana
+  completa (8 años enteros perdidos en silencio). Ahora `QueryRangeError` lo
+  levanta antes de tocar Parquet y, al ser rechazo **determinista**, no pasa
+  por retries: el caller subdivide directamente.
 - Gotcha collectors: **escritura atómica**. Los 4 collectors escriben a `.tmp`
   y hacen `os.replace` (`write_parquet_atomic`), así que un `kill -9` a mitad
   no deja un parquet truncado que se lee como "válido".

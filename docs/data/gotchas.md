@@ -35,6 +35,8 @@
 ## 5. gp_history (TLEs) – Particionado y tipos
 
 - **DECAY_DATE activo vacío**: `DECAY_DATE` para activos aparece como **`""`** (cadena vacía), **no `NaN`/null**. Filtrar con `.astype(str).ne("")`. Por diseño, **`DECAY_DATE` está deliberadamente fuera de `DATETIME_COLUMNS`**: parsearlo lo convertiría en `NaT` y `str(NaT) != ""` haría que objetos vivos parezcan decaídos.
+- **HTTP 200 con cuerpo `error` (rango demasiado grande)**: Space-Track responde **200 OK** con un cuerpo de dos líneas (`error` + `"Query range out of bounds..."`) cuando la ventana es grande. Parseado como CSV son filas con **todas las columnas null** salvo `CCSDS_OMM_VERS='error'` → Parquet basura marcado como ventana completa (8 años enteros perdidos en silencio). `QueryRangeError` lo levanta antes de tocar Parquet; como el rechazo es **determinista**, no pasa por retries y el caller **subdivide** de inmediato.
+- **Predicado del filtro de designators**: Space-Track **no tiene `designator`** en `gp_history`; el COSPAR vive en **`object_id`** (`2019-029K`). El manifiestro guarda solo el launch (`2019-029`), así que el filtro usa **prefijo `^`** (`^2019-029`). Pedir un nombre inexistente lanza `TypeError` antes del request y la ventana queda pendiente para siempre.
 - **Particionado por año**: `year=YYYY/part-*.parquet`. Leer por rangos en API/replay.
 - **Gran tamaño**: ~12 GB. Symlink NTFS. **Siempre acotar `--start`**.
 - **TLE histórico para replay**: TLE con **epoch más cercano a `t` dentro de ±7 días** por NORAD ID (ADR-0004).
