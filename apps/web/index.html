@@ -8,7 +8,13 @@
       name="description"
       content="Reconstruccion historica de eyecciones de masa coronal (CME) y su efecto sobre satelites: tormentas geomagneticas, decaimiento orbital y riesgo por satelite."
     />
-    <meta name="theme-color" content="#070b14" />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:title" content="CME Sentinel · Time Machine de clima espacial" />
+    <meta
+      property="og:description"
+      content="Como una eyeccion de masa coronal del Sol llega a Tierra y afecta a los satelites: tormenta geomagnetica, arrastre orbital y riesgo por satelite."
+    />
+    <meta property="og:type" content="website" />
     <link
       rel="icon"
       type="image/svg+xml"
@@ -16,7 +22,13 @@
     />
   </head>
   <body>
+    <a class="skip-link" href="#globe">Saltar al visor</a>
     <div id="app" class="relative h-full"></div>
+    <noscript>
+      <p class="noscript-note">
+        CME Sentinel necesita JavaScript para el globo 3D y la Time Machine.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

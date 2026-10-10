@@ -1,7 +1,16 @@
 import type { CmeEvent, OmniPoint, RiskResponse, SatelliteRisk } from "./api";
+import { renderDirectionRadar } from "./cmeRadar";
 import { RISK_LABELS, RISK_EXPLANATIONS, describeDataQuality, riskClass } from "./risk";
 import { formatUtc } from "./timeMachine";
 import { cmeArrivalWindow, VISUAL_AU_M } from "./geometry";
+import {
+  CONSTELLATION_FILTERS,
+  familyLabel,
+  filterSatellites,
+  riskSummary,
+  speedSeverity,
+  type ConstellationFilter,
+} from "./satellites";
 
 function esc(value: string): string {
   return value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -15,7 +24,7 @@ function thousands(n: number): string {
 /** ADR-0005: la escala comprimida se declara siempre que hay conos. */
 function scaleChip(): string {
   return `
-    <div class="scale-chip text-[10px] text-slate-400 border border-slate-700 rounded px-2 py-1 inline-block leading-tight">
+    <div class="scale-chip chip">
       Escala de distancia comprimida: 1 AU ≈ ${thousands(Math.round(VISUAL_AU_M / 1000))} km
     </div>`;
 }
@@ -32,6 +41,23 @@ function arrivalWindowHtml(event: CmeEvent): string {
     </div>`;
 }
 
+/** Badge de severidad de velocidad: clase del tramo, no pronostico. */
+function speedBadge(event: CmeEvent): string {
+  const speed = event.analysis?.speed_kms ?? null;
+  const severity = speedSeverity(speed);
+  if (!severity || speed === null) return "";
+  const tone =
+    severity === "rapida" ? "badge badge-high" : severity === "media" ? "badge badge-mid" : "badge";
+  return `<span class="${tone}" title="Tramo de velocidad del frente, no pronostico">${severity}</span>`;
+}
+
+/** Badge de direccion a Tierra: derivado de la geometria del cono. */
+function directionBadge(event: CmeEvent): string {
+  return event.earth_directed
+    ? '<span class="badge badge-high" title="El cono cubre la Tierra segun su geometria">a Tierra</span>'
+    : '<span class="badge" title="El cono no cubre la Tierra">fuera</span>';
+}
+
 export function renderCmeList(events: CmeEvent[], selectedId: string | null): string {
   if (events.length === 0) {
     return '<p class="text-slate-400 text-sm">Sin CMEs en la ventana seleccionada.</p>';
@@ -44,23 +70,24 @@ export function renderCmeList(events: CmeEvent[], selectedId: string | null): st
         ? `lat ${analysis?.latitude?.toFixed(0)} lon ${analysis?.longitude?.toFixed(0)}`
         : "sin geometria";
       const speed = analysis?.speed_kms ? `${Math.round(analysis.speed_kms)} km/s` : "sin velocidad";
-      const flag = event.earth_directed
-        ? '<span class="text-orange-400">Earth-directed</span>'
-        : '<span class="text-slate-400">no dirigido</span>';
       const arrival = active ? arrivalWindowHtml(event) : "";
       return `
         <button data-cme="${esc(event.activity_id)}"
-          class="w-full text-left px-3 py-2 rounded hover:bg-slate-800/60 ${active ? "bg-slate-800" : ""}">
-          <div class="flex justify-between items-baseline">
-            <span class="text-sm font-mono">${esc(event.start_time.slice(0, 16).replace("T", " "))}Z</span>
-            ${flag}
+          class="cme-row${active ? " is-active" : ""}"
+          aria-pressed="${active}">
+          ${renderDirectionRadar(analysis)}
+          <div class="cme-row-body">
+            <div class="cme-row-head">
+              <span class="font-mono text-xs">${esc(event.start_time.slice(0, 16).replace("T", " "))}Z</span>
+              <span class="badge-row">${directionBadge(event)}${speedBadge(event)}</span>
+            </div>
+            <div class="text-xs text-slate-400">${esc(where)} · ${esc(speed)}</div>
+            ${arrival}
           </div>
-          <div class="text-xs text-slate-400">${esc(where)} · ${esc(speed)}</div>
-          ${arrival}
         </button>`;
     })
     .join("");
-  return `<div class="space-y-2">${scaleChip()}<div class="space-y-1">${rows}</div></div>`;
+  return `<div class="stack-2">${scaleChip()}<div class="stack-1">${rows}</div></div>`;
 }
 
 export function renderOmniSummary(points: OmniPoint[]): string {
@@ -103,14 +130,22 @@ export function renderOmniSummary(points: OmniPoint[]): string {
     </p>`;
 }
 
+export interface RiskPanelFilter {
+  constellation: ConstellationFilter;
+  query: string;
+}
+
+export const NO_RISK_FILTER: RiskPanelFilter = { constellation: "all", query: "" };
+
 export function renderRiskPanel(
   risk: RiskResponse | null,
   loading: boolean,
   error: string | null,
+  filter: RiskPanelFilter = NO_RISK_FILTER,
 ): string {
   if (loading) {
     return `
-      <div class="space-y-2" role="status" aria-label="Calculando riesgo">
+      <div class="stack-2" role="status" aria-label="Calculando riesgo">
         <div class="skeleton h-3 w-32 mb-3"></div>
         <div class="skeleton h-9 w-full"></div>
         <div class="skeleton h-9 w-full"></div>
@@ -121,7 +156,7 @@ export function renderRiskPanel(
     return `<p class="text-red-400 text-sm flex items-center gap-1.5"><i class="ph ph-warning" aria-hidden="true"></i>${esc(error)}</p>`;
   }
   if (!risk) {
-    return '<p class="text-slate-400 text-sm">Selecciona un CME para evaluar riesgo.</p>';
+    return '<p class="text-slate-400 text-sm">Selecciona una CME para evaluar riesgo.</p>';
   }
 
   const arrivals = `
@@ -158,17 +193,56 @@ export function renderRiskPanel(
       </div>`;
   }
 
-  const rows = risk.satellites
+  return `
+    <div class="space-y-3">
+      ${arrivals}
+      ${context}
+      ${renderSatelliteTable(risk.satellites, filter, risk.disclaimer, risk.sources)}
+    </div>`;
+}
+
+/**
+ * Cabecera numerica. Va aparte de la tabla para que el filtro pueda repintar
+ * los numeros sin volver a montar los controles (y sin perder el foco del
+ * input de busqueda).
+ */
+export function renderRiskCounts(sats: readonly SatelliteRisk[], filter: RiskPanelFilter): string {
+  const summary = riskSummary(sats);
+  const visible = filterSatellites(sats, filter.constellation, filter.query);
+  return `
+    <span class="risk-count"><b class="font-mono-num">${summary.total}</b> satelites</span>
+    <span class="risk-tally">
+      <span class="risk-high"><b class="font-mono-num">${summary.high}</b> alto</span>
+      <span class="risk-medium"><b class="font-mono-num">${summary.medium}</b> medio</span>
+      <span class="risk-low"><b class="font-mono-num">${summary.low}</b> bajo</span>
+      <span class="risk-none"><b class="font-mono-num">${summary.none}</b> sin riesgo</span>
+    </span>
+    <span class="risk-footnote">
+      Muestra <b class="font-mono-num">${visible.length}</b> de
+      <b class="font-mono-num">${summary.total}</b>. Familia y regimen se infieren de
+      NORAD y altitud: no hay catalogo de constelaciones en la respuesta.
+    </span>`;
+}
+
+/** Filas ya filtradas (top 50). `main.ts` la usa para el repintado incremental. */
+export function renderSatelliteRows(
+  sats: readonly SatelliteRisk[],
+  filter: RiskPanelFilter,
+): string {
+  return filterSatellites(sats, filter.constellation, filter.query)
     .slice(0, 50)
     .map((sat: SatelliteRisk) => {
       const trace = sat.tle_trace;
       const tle = trace
         ? `TLE ${trace.tle_epoch.slice(0, 10)} · ${trace.delta_days_to_tle.toFixed(1)} d de diferencia`
         : "sin TLE";
-      const sep = sat.angular_separation_deg !== null ? `${sat.angular_separation_deg.toFixed(0)}° del eje` : "separacion desconocida";
+      const sep = sat.angular_separation_deg !== null
+        ? `${sat.angular_separation_deg.toFixed(0)}° del eje`
+        : "separacion desconocida";
       return `
-        <tr class="border-t border-slate-800">
-          <td class="py-1 pr-2 font-mono">${sat.norad_id}</td>
+        <tr class="risk-row">
+          <td class="py-1 pr-2 font-mono-num">${sat.norad_id}</td>
+          <td class="py-1 pr-2 text-xs text-slate-400">${esc(familyLabel(sat))}</td>
           <td class="py-1 pr-2 ${riskClass(sat.drag.level)}" title="${esc(RISK_EXPLANATIONS[sat.drag.level])}">
             ${esc(RISK_LABELS[sat.drag.level])}
           </td>
@@ -180,28 +254,64 @@ export function renderRiskPanel(
         </tr>`;
     })
     .join("");
+}
+
+/** Resumen numerico + filtros + tabla. Se separa para que el filtro cambie solo
+ *  la parte de datos sin volver a pintar contexto ni disclaimer. */
+function renderSatelliteTable(
+  satellites: readonly SatelliteRisk[],
+  filter: RiskPanelFilter,
+  disclaimer: string,
+  sources: string[],
+): string {
+  const chips = CONSTELLATION_FILTERS.map((option) => {
+    const active = option.id === filter.constellation;
+    return `<button type="button" class="chip${active ? " is-active" : ""}"
+      data-constellation="${option.id}" aria-pressed="${active}"
+      title="${esc(option.hint)}">${esc(option.label)}</button>`;
+  }).join("");
+
+  const head = `
+    <div id="risk-counts" class="risk-head">${renderRiskCounts(satellites, filter)}</div>
+    <div class="risk-controls">
+      <div class="chip-row" role="group" aria-label="Filtrar por familia o regimen">${chips}</div>
+      <label class="search">
+        <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+        <input id="sat-search" type="search" value="${esc(filter.query)}"
+          placeholder="NORAD o familia" autocomplete="off" spellcheck="false"
+          aria-label="Buscar satelite por NORAD o familia" />
+      </label>
+    </div>`;
+
+  const visible = filterSatellites(satellites, filter.constellation, filter.query);
+
+  if (visible.length === 0) {
+    return `
+      ${head}
+      <p class="text-slate-400 text-sm">Ningun satelite coincide con el filtro.</p>
+      <p class="text-xs text-slate-400">${esc(disclaimer)}</p>
+      <p class="text-xs text-slate-400">Fuentes: ${esc(sources.join(", "))}</p>`;
+  }
 
   return `
-    <div class="space-y-3">
-      ${arrivals}
-      ${context}
-      <table class="w-full text-sm">
-        <thead>
-          <tr class="text-xs text-slate-400 text-left">
-            <th class="py-1 pr-2">NORAD</th>
-            <th class="py-1 pr-2">Drag</th>
-            <th class="py-1 pr-2">SEP</th>
-            <th class="py-1 pr-2">Cono</th>
-            <th class="py-1">Trazabilidad</th>
-          </tr>
-        </thead>
-        <tbody>${rows}</tbody>
-      </table>
-      <p class="text-xs text-slate-400">
-        ${esc(risk.disclaimer)}
-      </p>
-      <p class="text-xs text-slate-400">Fuentes: ${esc(risk.sources.join(", "))}</p>
-    </div>`;
+    ${head}
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-xs text-slate-400 text-left">
+          <th class="py-1 pr-2">NORAD</th>
+          <th class="py-1 pr-2">Familia</th>
+          <th class="py-1 pr-2">Drag</th>
+          <th class="py-1 pr-2">SEP</th>
+          <th class="py-1 pr-2">Cono</th>
+          <th class="py-1">Trazabilidad</th>
+        </tr>
+      </thead>
+      <tbody id="risk-rows">${renderSatelliteRows(satellites, filter)}</tbody>
+    </table>
+    <p class="text-xs text-slate-400">
+      ${esc(disclaimer)}
+    </p>
+    <p class="text-xs text-slate-400">Fuentes: ${esc(sources.join(", "))}</p>`;
 }
 
 function fmt(value: number | null, unit: string): string {

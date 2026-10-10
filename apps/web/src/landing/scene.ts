@@ -8,6 +8,7 @@ import {
   Matrix3,
   Matrix4,
   NearFarScalar,
+  PolylineGlowMaterialProperty,
   Transforms,
   UrlTemplateImageryProvider,
   Viewer,
@@ -19,10 +20,13 @@ import {
   cmeConeRings,
   cmeFrontPosition,
   cmeImpactRing,
+  cmeMagnetopauseArc,
+  cmeRingColorRamp,
   cmeSpeedBand,
   coneFrontDistanceAu,
   EARTH_RADIUS_KM,
   isCmeImpacted,
+  magnetopauseNoseRE,
   uncertaintyOpacityRamp,
   type Vec3,
 } from "../geometry";
@@ -33,6 +37,18 @@ const RING_COUNT = 5;
 const IMPACT_RADIUS_M = EARTH_RADIUS_KM * 1000 * 1.25;
 const CONE_COLOR = "#f97316";
 const SATELLITE_COLOR = "#67e8f9";
+
+/** Espacio profundo: mismo negro que la app, para que las dos vistas empaten. */
+const DEEP_SPACE_COLOR = "#02040a";
+
+/** Tono propio de la Tierra: legible contra el vacio, nunca igual a el. */
+const GLOBE_SURFACE_COLOR = "#070b14";
+
+/** Halo claro y fino: separa el punto del limbo sin tapar el nucleo. */
+const SATELLITE_OUTLINE_COLOR = "#e6eaf2";
+
+/** Arco de compresion magnetosferica: cian, para no confundirse con el frente. */
+const MAGNETOPAUSE_COLOR = "#67e8f9";
 
 /** Epoch de referencia para rotar ECI -> tierra-fija (rotacion por GMST). */
 const REFERENCE_UNIX_MS = Date.UTC(2022, 1, 7, 0, 0, 0);
@@ -73,6 +89,7 @@ interface ConeState {
   ringEntities: Toggleable[];
   bandEntities: Toggleable[];
   impactEntity: Toggleable | null;
+  magnetopauseEntity: Toggleable | null;
 }
 
 export interface LandingSceneOptions {
@@ -107,7 +124,16 @@ export function createLandingScene(
       credit: "NASA EOSDIS GIBS",
     }),
   );
-  viewer.scene.globe.baseColor = Color.fromCssColorString("#0b1120");
+  // Espacio profundo para el fondo, pero la Tierra necesita un tono propio:
+  // con `enableLighting` el lado nocturno se apaga y, si `baseColor` igualara
+  // al fondo, el limbo del planeta se fundiria con el vacio. `--cme-surface`.
+  viewer.scene.backgroundColor = Color.fromCssColorString(DEEP_SPACE_COLOR);
+  viewer.scene.globe.baseColor = Color.fromCssColorString(GLOBE_SURFACE_COLOR);
+  // dispersion Rayleigh en el limbo y terminador dia/noche del angulo solar.
+  // `skyAtmosphere` es opcional en los tipos: Cesium lo crea bajo demanda.
+  if (viewer.scene.skyAtmosphere) viewer.scene.skyAtmosphere.show = true;
+  viewer.scene.globe.showGroundAtmosphere = true;
+  viewer.scene.globe.enableLighting = true;
 
   const speedKms = CANNED_CME.speed_kms ?? 1400;
 
@@ -132,9 +158,9 @@ export function createLandingScene(
         return Matrix4.multiplyByPoint(icrfToFixed4, scratch, satPositions[index]);
       }, false),
       point: {
-        pixelSize: 5,
+        pixelSize: 6,
         color: Color.fromCssColorString(SATELLITE_COLOR),
-        outlineColor: Color.fromCssColorString("#0b1120"),
+        outlineColor: Color.fromCssColorString(SATELLITE_OUTLINE_COLOR).withAlpha(0.65),
         outlineWidth: 1,
         disableDepthTestDistance: Number.POSITIVE_INFINITY,
       },
@@ -149,10 +175,13 @@ export function createLandingScene(
     ringEntities: [],
     bandEntities: [],
     impactEntity: null,
+    magnetopauseEntity: null,
   };
 
   const opacityRamp = uncertaintyOpacityRamp(RING_COUNT);
-  const coneColor = Color.fromCssColorString(CONE_COLOR);
+  // Nucleo blanco-caido -> borde en el color de la eyeccion: el frente se lee
+  // como un cuerpo iluminado, no como cinco circulos superpuestos.
+  const ringColors = cmeRingColorRamp(CONE_COLOR, RING_COUNT);
 
   // El Sol: en t=0 el frente esta ahi (`-VISUAL_AU_M * eje`). El primer tramo
   // se titula "El Sol no esta en calma", asi que hace falta verlo.
@@ -173,7 +202,7 @@ export function createLandingScene(
         font: "12px Geist Mono Variable, monospace",
         fillColor: Color.fromCssColorString("#fcd34d"),
         showBackground: true,
-        backgroundColor: Color.fromCssColorString("#0b1120").withAlpha(0.8),
+        backgroundColor: Color.fromCssColorString(DEEP_SPACE_COLOR).withAlpha(0.8),
         pixelOffset: new Cartesian2(14, -10),
         disableDepthTestDistance: Number.POSITIVE_INFINITY,
         scaleByDistance: new NearFarScalar(1.0e5, 1.0, 8.0e7, 0.4),
@@ -188,13 +217,17 @@ export function createLandingScene(
       show: false,
       polyline: {
         positions: new CallbackProperty(() => cone.ringPositions[index] ?? [], false),
-        width: i === 0 ? 3 : 2,
-        material: coneColor.withAlpha(opacityRamp[i] * 0.75),
+        width: i === 0 ? 3 : Math.max(1, 2.4 - i * 0.35),
+        material: new PolylineGlowMaterialProperty({
+          color: Color.fromCssColorString(ringColors[index]).withAlpha(opacityRamp[i] * 0.75),
+          glowPower: 0.32 - i * 0.05,
+        }),
       },
     });
     cone.ringEntities.push(entity);
   }
 
+  const bandColor = Color.fromCssColorString(ringColors[1] ?? CONE_COLOR);
   for (let i = 0; i < 2; i += 1) {
     const index = i;
     const entity = viewer.entities.add({
@@ -203,7 +236,10 @@ export function createLandingScene(
       polyline: {
         positions: new CallbackProperty(() => cone.bandPositions[index] ?? [], false),
         width: 1.5,
-        material: coneColor.withAlpha(0.14),
+        material: new PolylineGlowMaterialProperty({
+          color: bandColor.withAlpha(0.16),
+          glowPower: 0.05,
+        }),
       },
     });
     cone.bandEntities.push(entity);
@@ -218,7 +254,31 @@ export function createLandingScene(
         return cone.axis ? cmeImpactRing(cone.axis, IMPACT_RADIUS_M * scale, 48) : [];
       }, false),
       width: 3,
-      material: coneColor.withAlpha(0.85),
+      material: new PolylineGlowMaterialProperty({
+        color: Color.fromCssColorString(ringColors[0] ?? CONE_COLOR).withAlpha(0.85),
+        glowPower: 0.3,
+      }),
+    },
+  });
+
+  // Compresion magnetosferica: arco diurno con la nariz del lado del Sol
+  // (ADR-0005 pone el Sol en -VISUAL_AU_M * eje) que se abre hacia la cola.
+  // El nariz se achica con la velocidad del frente: 1400 km/s aprieta mas que
+  // una eyeccion lenta.
+  const noseRE = magnetopauseNoseRE(speedKms);
+  cone.magnetopauseEntity = viewer.entities.add({
+    id: "landing-cone-magnetopause",
+    show: false,
+    polyline: {
+      positions: new CallbackProperty(() => {
+        const squash = pulse ? 1 + 0.03 * Math.sin(performance.now() / 700) : 1;
+        return cone.axis ? cmeMagnetopauseArc(cone.axis, noseRE * squash, 64) : [];
+      }, false),
+      width: 2,
+      material: new PolylineGlowMaterialProperty({
+        color: Color.fromCssColorString(MAGNETOPAUSE_COLOR).withAlpha(0.42),
+        glowPower: 0.2,
+      }),
     },
   });
 
@@ -247,6 +307,11 @@ export function createLandingScene(
 
     if (cone.impactEntity) {
       cone.impactEntity.show = isCmeImpacted(CANNED_CME, narrativeMs) && cone.axis !== null;
+    }
+    // El arco acompana al anillo de impacto: antes del choque no hay campo que
+    // comprimir y un arco suelto al lado del cono seria ruido visual.
+    if (cone.magnetopauseEntity) {
+      cone.magnetopauseEntity.show = cone.impactEntity?.show === true;
     }
   }
 

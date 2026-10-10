@@ -106,9 +106,10 @@ export function sampleCamera(keys: readonly CameraKey[], p: number): CameraSampl
 const HOUR_MS = 3600 * 1000;
 
 /**
- * Siete anclas, una por tramo. `narrativeMs` crece de forma estricta: es el
- * tiempo de la historia (frente de CME y posiciones de los satelites), no el
- * reloj UTC real.
+ * Ocho anclas: siete tramos de copy mas la seccion de tagline de B11, que
+ * esta entre `impacto` y `orbital`. `narrativeMs` crece de forma estricta: es
+ * el tiempo de la historia (frente de CME y posiciones de los satelites), no
+ * el reloj UTC real.
  *
  * Las alturas estan en la escala COMPRIMIDA del proyecto: `VISUAL_AU_M` vale
  * 20.000 km, o sea que el Sol esta a -20.000 km y el cono llega hasta la Tierra.
@@ -116,13 +117,18 @@ const HOUR_MS = 3600 * 1000;
  * sub-pixel, asi que el recorrido vive entre 2.200 y 70.000 km.
  * El frente cruza 1 AU a los ~29,7 h con speed_kms = 1400, asi que el tramo
  * `impacto` cae justo despues del choque.
+ *
+ * El tagline no cambia la toma: es el mismo plano de impacto sostenido mientras
+ * el texto se enciende palabra por palabra. Por eso su ancla cae a mitad de
+ * camino entre `impacto` y `orbital`, con el tiempo interpolado.
  */
 export const LANDING_KEYS: readonly CameraKey[] = [
   { scroll: 0, longitudeDeg: 0, latitudeDeg: 88, heightM: 7.0e7, headingDeg: 0, pitchDeg: -90, narrativeMs: 0 },
-  { scroll: 1 / 6, longitudeDeg: 0, latitudeDeg: 88, heightM: 3.5e7, headingDeg: 0, pitchDeg: -88, narrativeMs: 12 * HOUR_MS },
-  { scroll: 2 / 6, longitudeDeg: 0, latitudeDeg: 60, heightM: 1.6e7, headingDeg: 0, pitchDeg: -80, narrativeMs: 30 * HOUR_MS },
-  { scroll: 3 / 6, longitudeDeg: 0, latitudeDeg: 30, heightM: 2.2e6, headingDeg: 20, pitchDeg: -40, narrativeMs: 54 * HOUR_MS },
-  { scroll: 4 / 6, longitudeDeg: 0, latitudeDeg: 40, heightM: 9.0e6, headingDeg: 0, pitchDeg: -70, narrativeMs: 62 * HOUR_MS },
-  { scroll: 5 / 6, longitudeDeg: 0, latitudeDeg: 70, heightM: 2.0e7, headingDeg: 0, pitchDeg: -80, narrativeMs: 68 * HOUR_MS },
-  { scroll: 1, longitudeDeg: 0, latitudeDeg: 85, heightM: 2.8e7, headingDeg: 0, pitchDeg: -78, narrativeMs: 72 * HOUR_MS },
+  { scroll: 1 / 7, longitudeDeg: 0, latitudeDeg: 88, heightM: 3.5e7, headingDeg: 0, pitchDeg: -88, narrativeMs: 12 * HOUR_MS },
+  { scroll: 2 / 7, longitudeDeg: 0, latitudeDeg: 60, heightM: 1.6e7, headingDeg: 0, pitchDeg: -80, narrativeMs: 30 * HOUR_MS },
+  { scroll: 3 / 7, longitudeDeg: 0, latitudeDeg: 30, heightM: 2.2e6, headingDeg: 20, pitchDeg: -40, narrativeMs: 54 * HOUR_MS },
+  { scroll: 4 / 7, longitudeDeg: 0, latitudeDeg: 32, heightM: 5.6e6, headingDeg: 10, pitchDeg: -55, narrativeMs: 58 * HOUR_MS },
+  { scroll: 5 / 7, longitudeDeg: 0, latitudeDeg: 40, heightM: 9.0e6, headingDeg: 0, pitchDeg: -70, narrativeMs: 62 * HOUR_MS },
+  { scroll: 6 / 7, longitudeDeg: 0, latitudeDeg: 70, heightM: 2.0e7, headingDeg: 0, pitchDeg: -80, narrativeMs: 68 * HOUR_MS },
+  { scroll: 7 / 7, longitudeDeg: 0, latitudeDeg: 85, heightM: 2.8e7, headingDeg: 0, pitchDeg: -78, narrativeMs: 72 * HOUR_MS },
 ];

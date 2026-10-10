@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { STOPS } from "./content";
 import {
   LANDING_KEYS,
   clamp01,
@@ -95,6 +96,43 @@ describe("sampleCamera", () => {
     const sample = sampleCamera(LANDING_KEYS, mid);
     expect(sample.heightM).toBeGreaterThan(b.heightM);
     expect(sample.heightM).toBeLessThan(a.heightM);
+  });
+});
+
+describe("LANDING_KEYS", () => {
+  /**
+   * Cada seccion del DOM es un tramo de scroll de altura igual, asi que las
+   * anclas tienen que estar repartidas en multiplos de `1 / (secciones - 1)`.
+   * Si se inserta o saca una seccion (por ejemplo la de tagline de B11) sin
+   * tocar esto, la camara deja de estar alineada con el copy y el desajuste es
+   * invisible a ojo.
+   */
+  const sections = STOPS.length + 1;
+
+  it("has one anchor per rendered section", () => {
+    expect(LANDING_KEYS).toHaveLength(sections);
+    expect(sections).toBe(8);
+  });
+
+  it("spreads the anchors evenly across the scroll", () => {
+    // 8 anclas de 0 a 1 son 7 tramos: el denominador es `sections - 1`.
+    LANDING_KEYS.forEach((key, i) => {
+      expect(key.scroll).toBeCloseTo(i / (sections - 1), 10);
+    });
+  });
+
+  it("starts at zero and ends at one", () => {
+    expect(LANDING_KEYS[0].scroll).toBe(0);
+    expect(LANDING_KEYS[sections - 1].scroll).toBeCloseTo(1, 10);
+  });
+
+  it("keeps every keyframe inside the camera envelope", () => {
+    for (const key of LANDING_KEYS) {
+      expect(key.heightM).toBeGreaterThan(0);
+      expect(key.latitudeDeg).toBeGreaterThanOrEqual(-90);
+      expect(key.latitudeDeg).toBeLessThanOrEqual(90);
+      expect(Number.isFinite(key.narrativeMs)).toBe(true);
+    }
   });
 });
 

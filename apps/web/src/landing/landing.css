@@ -1,11 +1,15 @@
 /* Landing: portada scroll-scrubbed sobre el globo Cesium.
-   Reusa los tokens de styles.css (--cme-*) — sin paleta propia. */
+   Reusa los tokens de styles.css (--cme-*) — sin paleta propia.
+   Sistema visual: SKILL.md Part B (glass flotante, curvas de cinematica,
+   type scale de Tailwind, radios y espaciado de sus tablas). */
 
+/* --- escena ---------------------------------------------------------------- */
 #world {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: radial-gradient(circle at 50% 45%, #0b1120 0%, #070b14 62%, #04060d 100%);
+  /* B4: sin gradientes en fondos. El color plano es `--cme-bg` (#000000). */
+  background: var(--cme-bg);
 }
 
 #world[data-scene="unavailable"]::after {
@@ -14,7 +18,7 @@
   inset: auto 0 2rem 0;
   text-align: center;
   font-family: "Geist Mono Variable", ui-monospace, monospace;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--cme-text-faint);
 }
 
@@ -23,20 +27,319 @@
   z-index: 10;
 }
 
+/* --- B10: skip link ------------------------------------------------------- */
+.landing-skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 40;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--cme-radius-control);
+  background: var(--cme-surface-3);
+  color: var(--cme-text);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform var(--cme-transition);
+}
+
+.landing-skip-link:focus-visible {
+  transform: translateY(0);
+  box-shadow: var(--cme-focus-ring);
+}
+
+/* --- chrome flotante ------------------------------------------------------- */
+/* `pointer-events: none` en el envoltorio y `auto` en cada barra: las franjas
+   transparentes entre las barras no secuestran el scroll del usuario. */
+.landing-chrome {
+  position: relative;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.glass-pill,
+.glass-panel {
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--cme-surface) 82%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 16px 40px -22px rgba(0, 0, 0, 0.75);
+  transition:
+    background var(--cme-transition),
+    border-color var(--cme-transition),
+    color var(--cme-transition);
+}
+
+/* Micro-borde: hairline de 1 px, la unica medida de borde del sistema. */
+.glass-pill {
+  border: 1px solid var(--cme-border);
+  border-radius: 999px;
+}
+
+.glass-panel {
+  border: 1px solid var(--cme-border);
+  border-radius: var(--cme-radius-panel);
+}
+
+/* --- barra superior detached ----------------------------------------------- */
+.landing-topbar {
+  position: fixed;
+  top: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 31;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.landing-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--cme-text);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.landing-brand-mark {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--cme-accent);
+  box-shadow: 0 0 0 3px var(--cme-accent-soft);
+}
+
+/* Durante el recorrido automatico la marca late despacio; con reduced motion
+   la transicion se apaga y queda estatica. */
+.landing-chrome.is-travelling .landing-brand-mark {
+  animation: landing-pulse 2.4s var(--cme-ease) infinite;
+}
+
+@keyframes landing-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px var(--cme-accent-soft);
+  }
+  50% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+/* Chip monocromático: un solo tono, sin acento. El acento se reserva al CTA. */
+.landing-cycle {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cme-surface-3) 88%, transparent);
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--cme-text-muted);
+}
+
+.landing-topbar-link {
+  padding: 0.5rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--cme-border);
+  color: var(--cme-text);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background var(--cme-transition),
+    border-color var(--cme-transition),
+    color var(--cme-transition);
+}
+
+.landing-topbar-link:hover {
+  background: color-mix(in srgb, var(--cme-surface-3) 88%, transparent);
+  border-color: var(--cme-border-strong);
+}
+
+.landing-topbar-link:active {
+  transform: translateY(1px);
+}
+
+.landing-topbar-link:focus-visible,
+.landing-play:focus-visible,
+.landing-speed:focus-visible,
+.landing-skip:focus-visible {
+  outline: none;
+  box-shadow: var(--cme-focus-ring);
+}
+
+/* --- barra de control del recorrido ---------------------------------------- */
+/* `fixed`, no `sticky`: un anclaje sticky de altura 0 con `bottom` ancla una
+   caja vacia y el panel se desborda por debajo del viewport. Ademas asi la
+   barra queda por encima del credit de Cesium en la esquina inferior. */
+.landing-controls-anchor {
+  position: fixed;
+  inset: auto 0 1rem 0;
+  z-index: 31;
+  display: flex;
+  justify-content: center;
+  padding: 0 1rem;
+  pointer-events: none;
+}
+
+.landing-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: max-content;
+  max-width: 100%;
+  padding: 0.5rem;
+}
+
+.landing-controls[data-autoscroll="unavailable"] .landing-skips,
+.landing-controls[data-autoscroll="unavailable"] .landing-speeds {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.landing-play,
+.landing-speed,
+.landing-skip {
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--cme-text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background var(--cme-transition),
+    border-color var(--cme-transition),
+    color var(--cme-transition),
+    transform var(--cme-transition);
+}
+
+.landing-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--cme-text);
+  border-color: var(--cme-border);
+}
+
+.landing-play:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* Icono dibujado con dos pseudo elementos y un `data-*` de estado: play es
+   triangulo, pausa son dos barras. Sin fuente de iconos ni sprite. */
+.landing-play-icon {
+  position: relative;
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: none;
+}
+
+.landing-play-icon[data-autoscroll-icon="play"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-left: 0.625rem solid var(--cme-accent);
+  border-top: 0.375rem solid transparent;
+  border-bottom: 0.375rem solid transparent;
+}
+
+.landing-play-icon[data-autoscroll-icon="pause"]::before,
+.landing-play-icon[data-autoscroll-icon="pause"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0.25rem;
+  background: var(--cme-accent);
+}
+
+.landing-play-icon[data-autoscroll-icon="pause"]::before {
+  left: 0.0625rem;
+}
+
+.landing-play-icon[data-autoscroll-icon="pause"]::after {
+  right: 0.0625rem;
+}
+
+.landing-play:hover:not(:disabled),
+.landing-speed:hover,
+.landing-skip:hover {
+  background: color-mix(in srgb, var(--cme-surface-3) 88%, transparent);
+  border-color: var(--cme-border);
+  color: var(--cme-text);
+}
+
+.landing-play:active:not(:disabled),
+.landing-speed:active,
+.landing-skip:active {
+  transform: translateY(1px);
+}
+
+.landing-speed {
+  padding: 0.5rem 0.75rem;
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+  font-weight: 500;
+}
+
+.landing-speed[aria-pressed="true"],
+.landing-skip.is-current {
+  background: var(--cme-accent-soft);
+  border-color: var(--cme-border-strong);
+  color: var(--cme-text);
+}
+
+.landing-speeds,
+.landing-skips {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--cme-border);
+}
+
+.landing-skip {
+  padding: 0.5rem 0.75rem;
+}
+
+@media (max-width: 860px) {
+  .landing-skips {
+    display: none;
+  }
+
+  .landing-cycle {
+    display: none;
+  }
+}
+
 /* --- chip de escala comprimida (ADR-0005) -------------------------------- */
 .landing-chip {
   position: fixed;
   left: 50%;
-  bottom: 1.25rem;
+  /* Por encima de la barra de control, que vive a 1rem del borde. */
+  bottom: 5rem;
   transform: translateX(-50%);
   z-index: 20;
-  padding: 0.3rem 0.7rem;
+  padding: 0.25rem 0.75rem;
   border: 1px solid var(--cme-border);
-  border-radius: var(--cme-radius-control);
+  border-radius: 999px;
   background: color-mix(in srgb, var(--cme-surface) 88%, transparent);
   backdrop-filter: blur(8px);
   font-family: "Geist Mono Variable", ui-monospace, monospace;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
   color: var(--cme-text-muted);
   pointer-events: none;
 }
@@ -45,7 +348,7 @@
 .landing-stop {
   display: flex;
   align-items: flex-start;
-  padding: 0 1.25rem;
+  padding: 0 1.5rem;
 }
 
 .landing-copy {
@@ -54,12 +357,12 @@
   width: min(34rem, 100%);
   max-height: 56vh;
   overflow: hidden;
-  padding: 1.25rem 1.4rem;
+  padding: 1.5rem;
   opacity: 0;
-  transform: translateY(1.25rem);
+  transform: translateY(1rem);
   transition:
-    opacity var(--cme-transition),
-    transform var(--cme-transition);
+    opacity var(--cme-transition-reveal),
+    transform var(--cme-transition-reveal);
 }
 
 /* El IntersectionObserver observa la SECCION, asi que la clase va ahi:
@@ -70,56 +373,61 @@
 }
 
 .landing-eyebrow {
-  margin: 0 0 0.4rem;
-  font-size: 0.6875rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: none;
+  letter-spacing: 0.06em;
   color: var(--cme-accent);
 }
 
 .landing-title {
-  margin: 0 0 0.6rem;
-  font-size: clamp(1.35rem, 3.4vw, 2.1rem);
+  margin: 0 0 0.75rem;
+  font-size: 1.875rem;
+  line-height: 2.25rem;
   font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   color: var(--cme-text);
+  text-wrap: balance;
 }
 
 .landing-body {
   margin: 0;
-  font-size: 0.9375rem;
-  line-height: 1.6;
+  font-size: 1rem;
+  line-height: 1.5rem;
   color: var(--cme-text-muted);
+  text-wrap: pretty;
 }
 
 .landing-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.9rem;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
 }
 
+/* Chips monocromaticos: un solo tono, sin relleno de color. */
 .landing-tag {
-  padding: 0.15rem 0.5rem;
+  padding: 0.25rem 0.5rem;
   border: 1px solid var(--cme-border);
   border-radius: 999px;
   font-family: "Geist Mono Variable", ui-monospace, monospace;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
   color: var(--cme-text-faint);
 }
 
 .landing-cta {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  margin-top: 1.1rem;
-  padding: 0.55rem 1rem;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
   border-radius: var(--cme-radius-control);
   background: var(--cme-accent);
   color: #1a1005;
-  font-size: 0.875rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
   font-weight: 600;
   text-decoration: none;
   transition: filter var(--cme-transition);
@@ -130,8 +438,51 @@
   filter: brightness(1.08);
 }
 
+/* --- B11: tagline reveal --------------------------------------------------- */
+.landing-stop--tagline {
+  align-items: center;
+  justify-content: center;
+}
+
+.landing-tagline {
+  width: min(45rem, 100%);
+  padding: 0 1.5rem;
+}
+
+.landing-tagline-text {
+  margin: 0;
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--cme-text);
+  text-wrap: balance;
+}
+
+/* Cada palabra arranca tenue y se enciende sola al cruzar la linea de disparo.
+   El retardo escalonado por indice es lo que produce la lectura en orden. */
+.reveal-word {
+  opacity: var(--reveal-word-opacity, 0.28);
+  transition:
+    opacity var(--cme-transition-reveal),
+    filter var(--cme-transition-reveal);
+}
+
+.reveal-word.is-lit {
+  opacity: 1;
+}
+
+/* Sin observer (o con reduced motion) todas las palabras quedan encendidas y
+   el observer de main.ts las marca igual, asi que el estado final no depende de
+   que las transiciones corran. */
 @media (prefers-reduced-motion: reduce) {
-  .landing-copy {
+  .landing-copy,
+  .reveal-word {
     transition: none;
+    transition-delay: 0ms;
+  }
+
+  .landing-chrome.is-travelling .landing-brand-mark {
+    animation: none;
   }
 }

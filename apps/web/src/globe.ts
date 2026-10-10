@@ -7,6 +7,9 @@ import {
   ConstantPositionProperty,
   DistanceDisplayCondition,
   Entity,
+  LabelGraphics,
+  PointGraphics,
+  PolylineGlowMaterialProperty,
   UrlTemplateImageryProvider,
   Viewer,
 } from "cesium";
@@ -17,21 +20,58 @@ import {
   cmeAxisVector,
   cmeConeRings,
   cmeImpactRing,
+  cmeMagnetopauseArc,
+  cmeRingColorRamp,
   cmeSpeedBand,
   coneFrontDistanceAu,
   EARTH_RADIUS_KM,
   isEarthDirected,
+  magnetopauseNoseRE,
   uncertaintyOpacityRamp,
   type Vec3,
 } from "./geometry";
 import type { PositionEntry, TleItem } from "./orbit/propagator";
-import { RISK_COLORS } from "./risk";
 import { formatUtc } from "./timeMachine";
 
 const RING_COUNT = 5;
 const SATELLITE_ALTITUDE_M = 550_000;
 const LABEL_DISTANCE_M = 5_000_000;
 const IMPACT_RADIUS_M = EARTH_RADIUS_KM * 1000 * 1.25;
+
+/** Espacio profundo: el negro real, sin niebla ni estrellas falsas. */
+const DEEP_SPACE_COLOR = "#02040a";
+
+/**
+ * Tono de la Tierra cuando no hay imagen o cuando `enableLighting` apaga la
+ * cara nocturna. Tiene que quedar por encima del fondo: si igualara a
+ * `DEEP_SPACE_COLOR`, el limbo del planeta se fundiria con el vacio.
+ */
+const GLOBE_SURFACE_COLOR = "#070b14";
+
+/**
+ * `RISK_COLORS` esta calibrado para TEXTO sobre superficie. Como punto de 8 px
+ * sobre `#02040a` el gris del nivel 0 se pierde, asi que el punto usa una
+ * paleta propia, un escalon mas clara en cada nivel. Mismo orden, mismos
+ * tonos, mas contraste contra el fondo.
+ */
+const POINT_RISK_COLORS: Record<RiskLevel, string> = {
+  0: "#94a3b8",
+  1: "#60a5fa",
+  2: "#fbbf24",
+  3: "#f87171",
+};
+
+/** Halo del punto: claro y finito, para separarlo del limbo terrestre. */
+const POINT_OUTLINE_COLOR = "#e6eaf2";
+
+export interface GlobeOptions {
+  /**
+   * Pulsos continuos de `performance.now()` (anillo de impacto, arco de
+   * magnetosfera). `false` bajo `prefers-reduced-motion`. Por defecto se lee
+   * la preferencia del sistema.
+   */
+  pulse?: boolean;
+}
 
 interface CmeRenderState {
   analysis: CmeAnalysis;
@@ -45,18 +85,25 @@ interface CmeRenderState {
   ringEntities: Entity[];
   bandEntities: Entity[];
   impactEntity: Entity | null;
+  magnetopauseEntity: Entity | null;
   labelEntity: Entity | null;
 }
 
 export class Globe {
   private readonly viewer: Viewer;
+  private readonly pulse: boolean;
   private cmeStates: CmeRenderState[] = [];
   private cmeKey = "";
   private satelliteEntities: Entity[] = [];
   private satelliteByNorad = new Map<number, Entity>();
   private riskByNorad = new Map<number, RiskLevel>();
 
-  constructor(container: HTMLElement) {
+  constructor(container: HTMLElement, options: GlobeOptions = {}) {
+    this.pulse =
+      options.pulse ??
+      !(typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
     this.viewer = new Viewer(container, {
       animation: false,
       timeline: false,
@@ -78,7 +125,16 @@ export class Globe {
         credit: "NASA EOSDIS GIBS",
       }),
     );
-    this.viewer.scene.globe.baseColor = Color.fromCssColorString("#0b1220");
+
+    const scene = this.viewer.scene;
+    // Atmosfera con fisica real: dispersion de Rayleigh en el limbo y
+    // terminador dia/noche que sale del angulo solar, no de una textura.
+    // `skyAtmosphere` es opcional en los tipos: Cesium lo crea bajo demanda.
+    if (scene.skyAtmosphere) scene.skyAtmosphere.show = true;
+    scene.globe.showGroundAtmosphere = true;
+    scene.globe.enableLighting = true;
+    scene.globe.baseColor = Color.fromCssColorString(GLOBE_SURFACE_COLOR);
+    scene.backgroundColor = Color.fromCssColorString(DEEP_SPACE_COLOR);
   }
 
   setRiskLevels(levels: Map<number, RiskLevel>): void {
@@ -104,6 +160,7 @@ export class Globe {
         this.viewer.entities.remove(entity);
       }
       if (state.impactEntity) this.viewer.entities.remove(state.impactEntity);
+      if (state.magnetopauseEntity) this.viewer.entities.remove(state.magnetopauseEntity);
       if (state.labelEntity) this.viewer.entities.remove(state.labelEntity);
     }
     this.cmeStates = [];
@@ -116,6 +173,7 @@ export class Globe {
       if (!analysis || !axis || !speedKms) continue;
 
       const color = isEarthDirected(analysis) ? "#f97316" : "#64748b";
+      const colors = cmeRingColorRamp(color, RING_COUNT);
       const selected = event.activity_id === selectedId;
       const alpha = selected ? 0.95 : 0.6;
       const base = `cme-${event.activity_id}`;
@@ -132,9 +190,13 @@ export class Globe {
         ringEntities: [],
         bandEntities: [],
         impactEntity: null,
+        magnetopauseEntity: null,
         labelEntity: null,
       };
 
+      // El frente se dibuja con glow: el nucleo blanco-caido marca la parte
+      // densa y el ultimo anillo se pierde en el borde, con la misma caida de
+      // opacidad (mismo exponente) para que color y luz bajen juntos.
       const ringEntities: Entity[] = [];
       for (let i = 0; i < RING_COUNT; i += 1) {
         const index = i;
@@ -144,14 +206,21 @@ export class Globe {
             show: false,
             polyline: {
               positions: new CallbackProperty(() => state.ringPositions[index] ?? [], false),
-              width: i === 0 ? (selected ? 4 : 3) : 2,
-              material: Color.fromCssColorString(color).withAlpha(ramp[i] * alpha),
+              width: i === 0 ? (selected ? 4 : 3) : Math.max(1, 2.4 - i * 0.35),
+              material: new PolylineGlowMaterialProperty({
+                color: Color.fromCssColorString(colors[index]).withAlpha(ramp[i] * alpha),
+                // Nucleo mas cerrado que el borde: el halo se abre hacia afuera.
+                glowPower: 0.32 - i * 0.05,
+              }),
             },
           }),
         );
       }
       state.ringEntities = ringEntities;
 
+      // Bandas de velocidad: misma materia, casi sin luz. Marcan el
+      // incertidumbre del tiempo de llegada, no el frente.
+      const bandColor = Color.fromCssColorString(colors[1] ?? color);
       const bandEntities: Entity[] = [];
       for (let i = 0; i < 2; i += 1) {
         const index = i;
@@ -162,23 +231,50 @@ export class Globe {
             polyline: {
               positions: new CallbackProperty(() => state.bandPositions[index] ?? [], false),
               width: 1.5,
-              material: Color.fromCssColorString(color).withAlpha(0.14),
+              material: new PolylineGlowMaterialProperty({
+                color: bandColor.withAlpha(0.16),
+                glowPower: 0.05,
+              }),
             },
           }),
         );
       }
       state.bandEntities = bandEntities;
 
+      const impactColor = Color.fromCssColorString(colors[0] ?? color);
       state.impactEntity = this.viewer.entities.add({
         id: `${base}-impact`,
         show: false,
         polyline: {
           positions: new CallbackProperty(() => {
-            const pulse = 1 + 0.1 * Math.sin(performance.now() / 500);
+            const pulse = this.pulse ? 1 + 0.1 * Math.sin(performance.now() / 500) : 1;
             return cmeImpactRing(state.axis, IMPACT_RADIUS_M * pulse, 48);
           }, false),
           width: 3,
-          material: Color.fromCssColorString(color).withAlpha(0.85),
+          material: new PolylineGlowMaterialProperty({
+            color: impactColor.withAlpha(0.85),
+            glowPower: 0.3,
+          }),
+        },
+      });
+
+      // Compresion magnetosferica: arco diurno que nace en la nariz subsolar
+      // del lado del Sol y se abre hacia la cola. El lado de llegada es -eje
+      // (el Sol esta en -VISUAL_AU_M * eje, ADR-0005).
+      const noseRE = magnetopauseNoseRE(speedKms);
+      state.magnetopauseEntity = this.viewer.entities.add({
+        id: `${base}-magnetopause`,
+        show: false,
+        polyline: {
+          positions: new CallbackProperty(() => {
+            const squash = this.pulse ? 1 + 0.03 * Math.sin(performance.now() / 700) : 1;
+            return cmeMagnetopauseArc(state.axis, noseRE * squash, 64);
+          }, false),
+          width: 2,
+          material: new PolylineGlowMaterialProperty({
+            color: Color.fromCssColorString("#67e8f9").withAlpha(selected ? 0.5 : 0.28),
+            glowPower: 0.2,
+          }),
         },
       });
 
@@ -195,7 +291,7 @@ export class Globe {
             font: "12px sans-serif",
             fillColor: Color.WHITE,
             showBackground: true,
-            backgroundColor: Color.fromCssColorString("#0b1020").withAlpha(0.8),
+            backgroundColor: Color.fromCssColorString(DEEP_SPACE_COLOR).withAlpha(0.8),
             pixelOffset: new Cartesian2(12, -12),
             disableDepthTestDistance: Number.POSITIVE_INFINITY,
           },
@@ -236,6 +332,11 @@ export class Globe {
       for (const entity of state.ringEntities) entity.show = show;
       for (const entity of state.bandEntities) entity.show = show;
       if (state.impactEntity) state.impactEntity.show = show && state.impactVisible;
+      // El arco de magnetosfera aparece con el impacto: antes no hay nada que
+      // comprimir, y un arco flotando al lado del cono seria ruido.
+      if (state.magnetopauseEntity) {
+        state.magnetopauseEntity.show = show && state.impactVisible;
+      }
     }
   }
 
@@ -254,24 +355,8 @@ export class Globe {
           lat,
           (position.altitude_km ?? SATELLITE_ALTITUDE_M / 1000) * 1000,
         ),
-        point: {
-          pixelSize: 7,
-          color: Color.fromCssColorString(RISK_COLORS[level]),
-          outlineColor: Color.WHITE,
-          outlineWidth: 1,
-          disableDepthTestDistance: Number.POSITIVE_INFINITY,
-        },
-        label: {
-          text: `NORAD ${position.norad_id}`,
-          font: "11px sans-serif",
-          fillColor: Color.WHITE,
-          showBackground: true,
-          backgroundColor: Color.fromCssColorString("#0b1020").withAlpha(0.7),
-          pixelOffset: new Cartesian2(8, 0),
-          scale: 0.8,
-          disableDepthTestDistance: Number.POSITIVE_INFINITY,
-          distanceDisplayCondition: new DistanceDisplayCondition(0, LABEL_DISTANCE_M),
-        },
+        point: this._pointGraphics(level),
+        label: this._labelGraphics(position.norad_id),
       });
       this.satelliteEntities.push(entity);
       this.satelliteByNorad.set(position.norad_id, entity);
@@ -297,24 +382,8 @@ export class Globe {
       const level = this.riskByNorad.get(item.norad) ?? 0;
       const entity = this.viewer.entities.add({
         id: `sat-${item.norad}`,
-        point: {
-          pixelSize: 7,
-          color: Color.fromCssColorString(RISK_COLORS[level]),
-          outlineColor: Color.WHITE,
-          outlineWidth: 1,
-          disableDepthTestDistance: Number.POSITIVE_INFINITY,
-        },
-        label: {
-          text: `NORAD ${item.norad}`,
-          font: "11px sans-serif",
-          fillColor: Color.WHITE,
-          showBackground: true,
-          backgroundColor: Color.fromCssColorString("#0b1020").withAlpha(0.7),
-          pixelOffset: new Cartesian2(8, 0),
-          scale: 0.8,
-          disableDepthTestDistance: Number.POSITIVE_INFINITY,
-          distanceDisplayCondition: new DistanceDisplayCondition(0, LABEL_DISTANCE_M),
-        },
+        point: this._pointGraphics(level),
+        label: this._labelGraphics(item.norad),
       });
       this.satelliteEntities.push(entity);
       this.satelliteByNorad.set(item.norad, entity);
@@ -357,7 +426,38 @@ export class Globe {
 
   private _recolor(entity: Entity, level: RiskLevel | undefined): void {
     if (!entity.point) return;
-    entity.point.color = new ColorMaterialProperty(Color.fromCssColorString(RISK_COLORS[level ?? 0]));
+    entity.point.color = new ColorMaterialProperty(
+      Color.fromCssColorString(POINT_RISK_COLORS[level ?? 0]),
+    );
+  }
+
+  /**
+   * Punto del satelite. Nucleo de 8 px con la paleta calibrada contra el fondo
+   * `#02040a` y un halo claro de 1 px: sin halo el punto se pegaria al limbo
+   * iluminado, con halo de 2 px pasaria a ser un disco blanco.
+   */
+  private _pointGraphics(level: RiskLevel): PointGraphics {
+    return new PointGraphics({
+      pixelSize: 8,
+      color: Color.fromCssColorString(POINT_RISK_COLORS[level]),
+      outlineColor: Color.fromCssColorString(POINT_OUTLINE_COLOR).withAlpha(0.65),
+      outlineWidth: 1,
+      disableDepthTestDistance: Number.POSITIVE_INFINITY,
+    });
+  }
+
+  private _labelGraphics(norad: number): LabelGraphics {
+    return new LabelGraphics({
+      text: `NORAD ${norad}`,
+      font: "11px sans-serif",
+      fillColor: Color.WHITE,
+      showBackground: true,
+      backgroundColor: Color.fromCssColorString(DEEP_SPACE_COLOR).withAlpha(0.7),
+      pixelOffset: new Cartesian2(8, 0),
+      scale: 0.8,
+      disableDepthTestDistance: Number.POSITIVE_INFINITY,
+      distanceDisplayCondition: new DistanceDisplayCondition(0, LABEL_DISTANCE_M),
+    });
   }
 
   private clearSatellites(): void {

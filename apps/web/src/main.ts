@@ -3,7 +3,7 @@ import "@phosphor-icons/web/regular";
 import "./styles.css";
 
 import "./cesiumWindow";
-import { api, ApiError, type CmeEvent, type Mode, type OmniPoint, type RiskLevel } from "./api";
+import { api, ApiError, type CmeEvent, type Mode, type OmniPoint, type RiskLevel, type RiskResponse } from "./api";
 import { Globe } from "./globe";
 import {
   ClientPropagator,
@@ -11,8 +11,10 @@ import {
   shouldRefetchSnapshot,
   type PositionEntry,
 } from "./orbit/propagator";
-import { renderCmeList, renderOmniSummary, renderRiskPanel } from "./panels";
+import { renderCmeList, renderOmniSummary, renderRiskCounts, renderRiskPanel, renderSatelliteRows } from "./panels";
 import { createRefreshQueue } from "./refreshQueue";
+import { CONSTELLATION_FILTERS, type ConstellationFilter } from "./satellites";
+import { renderStormSparkline, stormSparklineCaption } from "./stormSparkline";
 import { SPEEDS, SPEED_LABELS, formatUtc, fromIsoInput, progressFraction, toIsoInput } from "./timeMachine";
 
 const app = document.getElementById("app")!;
@@ -21,16 +23,22 @@ app.innerHTML = `
   <div class="h-full flex flex-col">
     <div id="globe" class="absolute inset-0"></div>
 
-    <header class="z-30 flex items-center justify-between gap-3 px-4 py-2 cme-panel m-3">
-      <div class="flex items-center gap-3 min-w-0">
+    <header class="hud-capsule z-30 mt-3 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
         <span class="brand-mark" aria-hidden="true"><i class="ph ph-sun"></i></span>
         <div class="min-w-0">
-          <h1 class="text-sm font-semibold tracking-wide text-slate-100">CME Sentinel</h1>
-          <p class="text-xs text-slate-400 truncate">Time Machine de clima espacial · reconstruccion historica</p>
+          <h1 class="text-sm font-semibold tracking-wide text-slate-100 truncate">CME Sentinel</h1>
+          <p class="hud-hint truncate" id="status">Time Machine de clima espacial</p>
         </div>
       </div>
-      <div class="flex items-center gap-3 text-xs shrink-0">
-        <span id="status" class="text-slate-400"></span>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="/" class="btn btn-secondary text-xs" title="Volver a la narrativa">
+          <i class="ph ph-compass" aria-hidden="true"></i><span>Narrativa</span>
+        </a>
+        <button id="immersive-toggle" class="btn btn-secondary" aria-pressed="false"
+          title="Modo inmersivo (atajo: i)">
+          <i class="ph ph-corners-in" aria-hidden="true"></i><span>Inmersivo</span>
+        </button>
         <button id="panels-toggle" class="btn btn-secondary" aria-expanded="false">
           <i class="ph ph-sliders-horizontal" aria-hidden="true"></i><span>Paneles</span>
         </button>
@@ -44,12 +52,12 @@ app.innerHTML = `
       </div>
     </header>
 
-    <aside class="side-panel absolute top-20 left-3 z-20 w-80 max-h-[62vh] overflow-y-auto cme-panel p-3 space-y-4">
+    <aside class="side-panel absolute top-20 left-3 z-20 w-80 max-h-[62vh] overflow-y-auto glass-panel p-3 stack-2">
       <section>
         <h2 class="panel-title">Ventana temporal (UTC)</h2>
         <div class="flex gap-2 text-xs">
-          <label class="flex-1">Desde<input id="start" type="datetime-local" class="ctl w-full mt-1" /></label>
-          <label class="flex-1">Hasta<input id="end" type="datetime-local" class="ctl w-full mt-1" /></label>
+          <label class="flex-1 min-w-0">Desde<input id="start" type="datetime-local" class="ctl w-full mt-1" /></label>
+          <label class="flex-1 min-w-0">Hasta<input id="end" type="datetime-local" class="ctl w-full mt-1" /></label>
         </div>
         <button id="reload" class="btn btn-secondary mt-2 w-full">
           <i class="ph ph-arrows-clockwise" aria-hidden="true"></i> Recargar datos
@@ -67,26 +75,33 @@ app.innerHTML = `
       </section>
     </aside>
 
-    <aside class="side-panel absolute top-20 right-3 z-20 w-96 max-h-[65vh] overflow-y-auto cme-panel p-3">
+    <aside class="side-panel side-panel-right absolute top-20 right-3 z-20 w-96 max-h-[65vh] overflow-y-auto glass-panel p-3">
       <h2 class="panel-title">Riesgo por satelite</h2>
       <div id="risk"></div>
     </aside>
 
-    <footer class="z-30 mt-auto cme-panel m-3 p-3 space-y-2">
-      <div class="flex items-center gap-3 text-xs">
-        <button id="play" class="btn btn-primary shrink-0"><i class="ph ph-play" aria-hidden="true"></i><span>Reproducir</span></button>
-        <input id="scrub" type="range" class="scrub flex-1" min="0" max="1000" value="0" />
-        <span id="clock" class="clock font-mono-num"></span>
-        <select id="speed" class="ctl">
-          ${SPEEDS.map((s) => `<option value="${s}">${SPEED_LABELS[s]}</option>`).join("")}
-        </select>
+    <footer class="hud-capsule mt-auto mb-3 shrink-0">
+      <button id="play" class="btn btn-primary shrink-0" aria-pressed="false"
+        title="Reproducir o pausar (atajo: espacio)">
+        <i class="ph ph-play" aria-hidden="true"></i><span>Reproducir</span>
+      </button>
+      <div class="scrub-wrap">
+        <div id="storm-spark" class="scrub-spark" aria-hidden="true"></div>
+        <input id="scrub" type="range" class="scrub" min="0" max="1000" value="0"
+          aria-label="Instante de la ventana temporal" />
       </div>
-      <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
-        <span>© Gunter Dirk Krebs 1996–2026, Gunter's Space Page</span>
-        <span>Datos: NOAA SWPC DONKI · OMNI (NASA GSFC) · Space-Track</span>
-        <span class="text-slate-400">Riesgo probabilistico, no es un pronostico</span>
-      </div>
+      <span id="clock" class="clock font-mono-num"></span>
+      <select id="speed" class="ctl" aria-label="Velocidad de reproduccion">
+        ${SPEEDS.map((s) => `<option value="${s}">${SPEED_LABELS[s]}</option>`).join("")}
+      </select>
     </footer>
+
+    <p class="hud-hint z-30 shrink-0 text-center px-3 pb-2">
+      Riesgo probabilistico, no es un pronostico ·
+      Reconstruccion historica, sin datos en tiempo real ·
+      <span>© Gunter Dirk Krebs 1996–2026, Gunter's Space Page</span> ·
+      Datos: NOAA SWPC DONKI · OMNI (NASA GSFC) · Space-Track
+    </p>
   </div>
 `;
 
@@ -104,8 +119,11 @@ const state = {
   cmes: [] as CmeEvent[],
   omni: [] as OmniPoint[],
   selectedCme: null as string | null,
+  risk: null as RiskResponse | null,
   riskError: null as string | null,
   riskLoading: false,
+  immersive: false,
+  riskFilter: { constellation: "all" as ConstellationFilter, query: "" },
 };
 
 const el = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -118,8 +136,10 @@ const status = el<HTMLSpanElement>("status");
 const cmeList = el<HTMLDivElement>("cme-list");
 const omniBox = el<HTMLDivElement>("omni");
 const riskBox = el<HTMLDivElement>("risk");
+const sparkBox = el<HTMLDivElement>("storm-spark");
 const playButton = el<HTMLButtonElement>("play");
 const speedSelect = el<HTMLSelectElement>("speed");
+const immersiveToggle = el<HTMLButtonElement>("immersive-toggle");
 
 startInput.value = toIsoInput(state.window.start);
 endInput.value = toIsoInput(state.window.end);
@@ -143,9 +163,26 @@ function setPlayLabel(playing: boolean): void {
   playButton.setAttribute("aria-pressed", String(playing));
 }
 
+/**
+ * Pinta el mapa de tormentas sobre la pista del scrubber. Comparte el eje X
+ * con el range porque usa la misma ventana: columna i y posicion i/1000 del
+ * pulgar son el mismo instante. Se repinta solo al cambiar los datos, no por
+ * frame: el pulgar de la barra ya marca el instante actual.
+ */
+function renderSparkline(): void {
+  sparkBox.innerHTML = renderStormSparkline(state.omni, {
+    start: state.window.start,
+    end: state.window.end,
+  });
+  const caption = stormSparklineCaption(state.omni);
+  sparkBox.setAttribute("aria-label", caption);
+  scrub.setAttribute("aria-description", caption);
+}
+
 function renderAll(): void {
   cmeList.innerHTML = renderCmeList(state.cmes, state.selectedCme);
   omniBox.innerHTML = renderOmniSummary(state.omni);
+  renderSparkline();
   renderClock();
   globe.setCmes(state.cmes, state.selectedCme);
   globe.updateCmes(state.now);
@@ -226,12 +263,14 @@ async function selectCme(activityId: string): Promise<void> {
 
   try {
     const risk = await api.risk(activityId, state.mode);
+    state.risk = risk;
     const levels = new Map<number, RiskLevel>();
     for (const sat of risk.satellites) levels.set(sat.norad_id, sat.level);
     globe.setRiskLevels(levels);
-    riskBox.innerHTML = renderRiskPanel(risk, false, null);
+    riskBox.innerHTML = renderRiskPanel(risk, false, null, state.riskFilter);
   } catch (error) {
     state.riskError = describeError(error);
+    state.risk = null;
     riskBox.innerHTML = renderRiskPanel(null, false, state.riskError);
   } finally {
     state.riskLoading = false;
@@ -248,6 +287,26 @@ cmeList.addEventListener("click", (event) => {
   const target = (event.target as HTMLElement).closest("[data-cme]");
   const id = target?.getAttribute("data-cme");
   if (id) void selectCme(id);
+});
+
+riskBox.addEventListener("click", (event) => {
+  const target = (event.target as HTMLElement).closest("[data-constellation]");
+  const id = target?.getAttribute("data-constellation") as ConstellationFilter | null;
+  if (!id || !CONSTELLATION_FILTERS.some((o) => o.id === id)) return;
+  state.riskFilter.constellation = id;
+  for (const chip of riskBox.querySelectorAll("[data-constellation]")) {
+    const active = chip.getAttribute("data-constellation") === id;
+    chip.classList.toggle("is-active", active);
+    chip.setAttribute("aria-pressed", String(active));
+  }
+  paintRiskFilter();
+});
+
+riskBox.addEventListener("input", (event) => {
+  const input = event.target as HTMLInputElement;
+  if (input.id !== "sat-search") return;
+  state.riskFilter.query = input.value;
+  paintRiskFilter();
 });
 
 el<HTMLButtonElement>("reload").addEventListener("click", () => void loadData());
@@ -316,10 +375,56 @@ playButton.addEventListener("click", () => {
   }
 });
 
+/* --- Modo inmersivo ------------------------------------------------------- */
+
+function setImmersive(on: boolean): void {
+  state.immersive = on;
+  document.body.classList.toggle("immersive", on);
+  immersiveToggle.setAttribute("aria-pressed", String(on));
+  immersiveToggle.querySelector("span")!.textContent = on ? "Salir" : "Inmersivo";
+}
+
+immersiveToggle.addEventListener("click", () => setImmersive(!state.immersive));
+
+/* --- Filtros del panel de riesgo ------------------------------------------ */
+
+/**
+ * Repinta solo filas y contadores. NO se vuelve a montar el panel entero:
+ * eso recrearia el input de busqueda y perderia el foco en cada tecla.
+ * Los ids (`#risk-counts`, `#risk-rows`) los emite `panels.ts`.
+ */
+function paintRiskFilter(): void {
+  const risk = state.risk;
+  if (!risk || risk.satellites.length === 0) return;
+  const counts = riskBox.querySelector("#risk-counts");
+  if (counts) counts.innerHTML = renderRiskCounts(risk.satellites, state.riskFilter);
+  const rows = riskBox.querySelector("#risk-rows");
+  if (rows) rows.innerHTML = renderSatelliteRows(risk.satellites, state.riskFilter);
+}
+
 window.addEventListener("keydown", (event) => {
   if (event.code === "Space") {
     event.preventDefault();
     playButton.click();
+    return;
+  }
+
+  const target = event.target as HTMLElement | null;
+  const typing =
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement ||
+    target?.isContentEditable === true;
+
+  if (event.key === "i" && !typing) {
+    setImmersive(!state.immersive);
+    return;
+  }
+  // Tab tambien alterna, pero no mientras se escribe: secuestrarlo rompe la
+  // navegacion por teclado de los propios paneles.
+  if (event.code === "Tab" && !typing) {
+    event.preventDefault();
+    setImmersive(!state.immersive);
   }
 });
 

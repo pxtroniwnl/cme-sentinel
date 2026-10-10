@@ -11,6 +11,38 @@ export interface Stop {
 export const APP_HREF = "/app";
 export const SCROLL_VH_PER_STOP = 140;
 
+/** Etiqueta del producto en la barra superior. */
+export const BRAND = "CME Sentinel";
+
+/**
+ * Badge del ciclo solar. El 25 empezo en diciembre de 2019, asi que en 2026 va
+ * por su septimo ano. Cifra organica y verificable, no un numero redondo.
+ */
+export const SOLAR_CYCLE_BADGE = "Ciclo solar 25 · año 7";
+
+/**
+ * Seccion obligatoria de B11: el tagline como momento propio de la pagina, no
+ * un encabezado mas. Va entre `impacto` y `orbital`, o sea en el medio del
+ * argumento y no pegado al hero.
+ */
+export const TAGLINE =
+  "El Sol respira plasma. La Tierra sostiene satélites. CME Sentinel une la física con el riesgo orbital.";
+
+/** Parada despues de la cual se intercala la seccion de tagline. */
+export const TAGLINE_AFTER_STOP = "impacto";
+
+/** Opacidad inicial de cada palabra del tagline (B11: 25 a 35 %). */
+export const REVEAL_WORD_OPACITY = 0.28;
+
+/** Margen del observer: banda central que dispara el encendido de cada palabra. */
+export const REVEAL_ROOT_MARGIN = "-18% 0px -18% 0px";
+
+export const SPEED_LABELS: Readonly<Record<1 | 1.5 | 2, string>> = {
+  1: "1×",
+  1.5: "1.5×",
+  2: "2×",
+};
+
 /**
  * Copy derivado de docs/physics/*. No promete tiempo real ni features
  * pendientes (Celestrak y el modo "Ahora" siguen sin implementarse).
@@ -68,30 +100,112 @@ export const STOPS: readonly Stop[] = [
   },
 ];
 
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function escapeAttr(value: string): string {
+  return escapeHtml(value).replace(/'/g, "&#39;");
+}
+
 /**
  * Markup de los tramos como string, igual que `panels.ts`. El copy vive en el
  * DOM y no depende de Cesium: si la escena falla, el texto sigue legible.
+ *
+ * La seccion de tagline se intercala como `<section>` propia con el mismo
+ * presupuesto de scroll, de modo que el progreso global sigue siendo uniforme
+ * entre secciones y las anclas de camara siguen alineadas con las paradas.
  */
 export function renderStopsHtml(stops: readonly Stop[] = STOPS): string {
   const sections = stops.map((stop) => {
     const tags = (stop.tags ?? [])
-      .map((tag) => `<span class="landing-tag">${tag}</span>`)
+      .map((tag) => `<span class="landing-tag">${escapeHtml(tag)}</span>`)
       .join("");
     const cta = stop.cta
-      ? `<a class="landing-cta" href="${stop.cta.href}">${stop.cta.label}</a>`
+      ? `<a class="landing-cta" href="${escapeAttr(stop.cta.href)}">${escapeHtml(stop.cta.label)}</a>`
       : "";
-    return [
-      `<section id="stop-${stop.id}" data-stop="${stop.id}" class="landing-stop" style="min-height:${SCROLL_VH_PER_STOP}vh">`,
+    const markup = [
+      `<section id="stop-${escapeAttr(stop.id)}" data-stop="${escapeAttr(stop.id)}" class="landing-stop" style="min-height:${SCROLL_VH_PER_STOP}vh">`,
       '<div class="landing-copy cme-panel">',
-      `<p class="landing-eyebrow">${stop.eyebrow}</p>`,
-      `<h2 class="landing-title">${stop.title}</h2>`,
-      `<p class="landing-body">${stop.body}</p>`,
+      `<p class="landing-eyebrow">${escapeHtml(stop.eyebrow)}</p>`,
+      `<h2 class="landing-title">${escapeHtml(stop.title)}</h2>`,
+      `<p class="landing-body">${escapeHtml(stop.body)}</p>`,
       tags ? `<div class="landing-tags">${tags}</div>` : "",
       cta,
       "</div>",
       "</section>",
     ].join("");
+    return stop.id === TAGLINE_AFTER_STOP ? markup + renderTaglineHtml() : markup;
   });
 
   return sections.join("");
+}
+
+/**
+ * B11: cada palabra en su propio `span` con `data-idx`, para que el observer
+ * las encienda una a una y en orden de lectura. El texto completo se mantiene
+ * como texto plano del nodo (los spans son continuos, sin saltos extra).
+ */
+export function renderTaglineHtml(text: string = TAGLINE): string {
+  const words = text.trim().split(/\s+/).filter((word) => word.length > 0);
+  const spans = words
+    .map((word, idx) => `<span class="reveal-word" data-idx="${idx}">${escapeHtml(word)}</span>`)
+    .join(" ");
+  return [
+    `<section id="stop-tagline" data-stop="tagline" class="landing-stop landing-stop--tagline" style="min-height:${SCROLL_VH_PER_STOP}vh">`,
+    '<div class="landing-tagline">',
+    `<p class="landing-tagline-text" aria-label="${escapeAttr(text)}">${spans}</p>`,
+    "</div>",
+    "</section>",
+  ].join("");
+}
+
+/** Barra superior detached tipo capsula (B7). */
+export function renderTopBarHtml(): string {
+  return [
+    '<header class="landing-topbar glass-pill">',
+    '<span class="landing-brand">',
+    '<span class="landing-brand-mark" aria-hidden="true"></span>',
+    escapeHtml(BRAND),
+    "</span>",
+    `<span class="landing-cycle" role="status">${escapeHtml(SOLAR_CYCLE_BADGE)}</span>`,
+    `<a class="landing-topbar-link" href="${escapeAttr(APP_HREF)}">Abrir la Time Machine</a>`,
+    "</header>",
+  ].join("");
+}
+
+/**
+ * Barra de control del recorrido: play/pause, velocidad y salto a parada. Los
+ * botones de salto llevan el id de la parada, no un indice, para que `main.ts`
+ * resuelva el indice del DOM despues de medir (la seccion de tagline corre el
+ * conteo).
+ */
+export function renderControlsHtml(stops: readonly Stop[] = STOPS): string {
+  const jumpButtons = stops
+    .map(
+      (stop) =>
+        `<button type="button" class="landing-skip" data-jump-stop="${escapeAttr(stop.id)}">${escapeHtml(stop.eyebrow)}</button>`,
+    )
+    .join("");
+  const speedButtons = ([1, 1.5, 2] as const)
+    .map(
+      (factor) =>
+        `<button type="button" class="landing-speed" data-speed="${factor}" aria-pressed="${factor === 1}">${SPEED_LABELS[factor]}</button>`,
+    )
+    .join("");
+
+  return [
+    '<div class="landing-controls glass-panel" role="group" aria-label="Controles del recorrido cinemático">',
+    '<button type="button" class="landing-play" data-autoscroll="toggle" aria-pressed="false">',
+    '<span class="landing-play-icon" data-autoscroll-icon="play" aria-hidden="true"></span>',
+    '<span data-autoscroll-label>Reproducir recorrido</span>',
+    "</button>",
+    `<span class="landing-speeds" role="group" aria-label="Velocidad del recorrido">${speedButtons}</span>`,
+    `<span class="landing-skips">${jumpButtons}</span>`,
+    "</div>",
+  ].join("");
 }

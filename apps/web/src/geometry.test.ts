@@ -6,6 +6,8 @@ import {
   cmeAxisVector,
   cmeConeRings,
   cmeFrontPosition,
+  cmeMagnetopauseArc,
+  cmeRingColorRamp,
   compressedAuToMeters,
   coneFrontDistanceAu,
   coneRing,
@@ -13,6 +15,9 @@ import {
   isEarthDirected,
   cmeImpactRing,
   latLonToVector,
+  magnetopauseNoseRE,
+  MAGNETOPAUSE_NOSE_R_E,
+  CME_CORE_COLOR,
   uncertaintyOpacityRamp,
   VISUAL_AU_M,
 } from "./geometry";
@@ -317,6 +322,102 @@ describe("cmeImpactRing", () => {
       expect(Math.abs(proj)).toBeLessThan(1e-3);
       expect(Math.hypot(p.x, p.y, p.z)).toBeCloseTo(7_000_000, 0);
     }
+  });
+});
+
+describe("magnetopausa comprimida", () => {
+  const EARTH_M = 6371.0 * 1000;
+
+  it("la nariz es el punto mas cercano al Sol y queda en el lado diurno", () => {
+    // El Sol esta en -VISUAL_AU_M * eje, asi que el lado diurno es -eje.
+    const axis = latLonToVector(0, 0); // +x
+    const arc = cmeMagnetopauseArc(axis, 1.7, 16);
+    expect(arc).toHaveLength(17);
+
+    const radii = arc.map((p) => Math.hypot(p.x, p.y, p.z));
+    const noseIndex = radii.indexOf(Math.min(...radii));
+    expect(noseIndex).toBe(0);
+    expect(arc[0].x).toBeCloseTo(-1.7 * EARTH_M, 0);
+    expect(Math.abs(arc[0].y)).toBeLessThan(1);
+    expect(Math.abs(arc[0].z)).toBeLessThan(1);
+  });
+
+  it("el arco se abre hacia la cola (alejandose del Sol)", () => {
+    const axis = latLonToVector(0, 0);
+    const arc = cmeMagnetopauseArc(axis, 1.7, 24);
+    const radii = arc.map((p) => Math.hypot(p.x, p.y, p.z));
+    for (let i = 1; i < radii.length; i += 1) {
+      expect(radii[i]).toBeGreaterThanOrEqual(radii[i - 1] - 1);
+    }
+    expect(radii[radii.length - 1]).toBeGreaterThan(radii[0] * 1.2);
+  });
+
+  it("nunca envuelve al Sol: el extremo remoto queda antes de 1 AU visual", () => {
+    // ADR-0005: el Sol esta a VISUAL_AU_M. Si el arco lo alcanzara, el frame
+    // quedaria mal (Tierra y Sol del mismo lado de una superficie cerrada).
+    for (const speed of [400, 800, 1400, 3000]) {
+      const arc = cmeMagnetopauseArc(latLonToVector(0, 0), magnetopauseNoseRE(speed), 64);
+      const maxRadius = Math.max(...arc.map((p) => Math.hypot(p.x, p.y, p.z)));
+      expect(maxRadius).toBeLessThan(VISUAL_AU_M);
+    }
+  });
+
+  it("funciona con ejes arbitrarios: el arco queda entero en el hemisferio solar", () => {
+    const axis = latLonToVector(-70, 120);
+    const arc = cmeMagnetopauseArc(axis, 1.5, 12);
+    expect(arc).toHaveLength(13);
+    const sunward = { x: -axis.x, y: -axis.y, z: -axis.z };
+    for (const p of arc) {
+      // Toda la curva mira al Sol: es el arco diurno, no un anillo cerrado.
+      expect(p.x * sunward.x + p.y * sunward.y + p.z * sunward.z).toBeGreaterThan(0);
+      expect(Math.hypot(p.x, p.y, p.z)).toBeGreaterThanOrEqual(1.5 * EARTH_M - 1);
+    }
+    const radii = arc.map((p) => Math.hypot(p.x, p.y, p.z));
+    expect(radii[0]).toBeCloseTo(1.5 * EARTH_M, 0);
+    for (let i = 1; i < radii.length; i += 1) {
+      expect(radii[i]).toBeGreaterThanOrEqual(radii[i - 1] - 1);
+    }
+  });
+
+  it("entrada invalida no lanza ni dibuja una superficie rota", () => {
+    expect(cmeMagnetopauseArc(latLonToVector(0, 0), 0, 16)).toEqual([]);
+    expect(cmeMagnetopauseArc(latLonToVector(0, 0), 1.7, 0)).toEqual([]);
+    expect(cmeMagnetopauseArc({ x: 0, y: 0, z: 0 }, 1.7, 16)).toEqual([]);
+  });
+});
+
+describe("magnetopauseNoseRE", () => {
+  it("comprime con la velocidad del frente, dentro del rango acotado", () => {
+    expect(magnetopauseNoseRE(0)).toBeCloseTo(MAGNETOPAUSE_NOSE_R_E, 6);
+    expect(magnetopauseNoseRE(400)).toBeCloseTo(MAGNETOPAUSE_NOSE_R_E, 6);
+    expect(magnetopauseNoseRE(3000)).toBeLessThan(magnetopauseNoseRE(800));
+    expect(magnetopauseNoseRE(3000)).toBeGreaterThan(1.25); // fuera del anillo de impacto
+    expect(magnetopauseNoseRE(Number.NaN)).toBeCloseTo(MAGNETOPAUSE_NOSE_R_E, 6);
+  });
+});
+
+describe("cmeRingColorRamp", () => {
+  it("el frente tiende al blanco caliente y el borde al color base", () => {
+    const ramp = cmeRingColorRamp("#f97316", 5);
+    expect(ramp).toHaveLength(5);
+    expect(ramp[0]).toBe(CME_CORE_COLOR);
+    expect(ramp[4]).toBe("#f97316");
+  });
+
+  it("un solo anillo devuelve el nucleo", () => {
+    expect(cmeRingColorRamp("#f97316", 1)).toEqual([CME_CORE_COLOR]);
+    expect(cmeRingColorRamp("#f97316", 0)).toEqual([]);
+  });
+
+  it("tambien funciona con la paleta no earth-directed", () => {
+    const ramp = cmeRingColorRamp("#64748b", 3);
+    expect(ramp).toHaveLength(3);
+    for (const hex of ramp) expect(hex).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(ramp[2]).toBe("#64748b");
+  });
+
+  it("hex invalido cae al nucleo en vez de romper el render", () => {
+    expect(cmeRingColorRamp("no-es-hex", 1)).toEqual([CME_CORE_COLOR]);
   });
 });
 

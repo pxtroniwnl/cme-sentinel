@@ -210,6 +210,96 @@ export function cmeImpactRing(axis: Vec3, radiusM: number, segments = 48): Vec3[
   return points;
 }
 
+/* --- compresion magnetosferica (ADR-0005) ---------------------------------- */
+
+/**
+ * Nariz subsolar de la magnetosfera, en radios terrestres.
+ *
+ * La magnetopausa real esta a ~10 R_E, pero el mundo de ADR-0005 comprime 1 AU
+ * a `VISUAL_AU_M` (20.000 km) mientras la Tierra sigue midiendo su radio real
+ * (6.371 km). A 10 R_E el arco quedaria tres veces mas lejos que el Sol y se
+ * comeria el frame. El valor es entonces una escala comprimida, no una
+ * medida: 1.7 R_E deja el arco fuera del anillo de impacto (1.25 R_E) y dentro
+ * de la escala del proyecto.
+ */
+export const MAGNETOPAUSE_NOSE_R_E = 1.7;
+
+/**
+ * Cuanto se comprime la nariz con la velocidad del frente. El rango
+ * acotado (1.35 a 1.7 R_E) mantiene el arco siempre por fuera del anillo de
+ * impacto de 1.25 R_E: si se cruzaran, las dos señales se confundirian.
+ */
+export function magnetopauseNoseRE(speedKms: number): number {
+  const t = clamp01((speedKms - 400) / 1000);
+  return MAGNETOPAUSE_NOSE_R_E - 0.35 * t;
+}
+
+/**
+ * Arco diurno de la magnetosfera comprimida: nace en la nariz subsolar y se
+ * abre hacia la cola, en el lado de llegada del cono.
+ *
+ * Forma `r(psi) = 2 r0 / (1 + cos psi)` (magnetopausa parabolica): vale `r0`
+ * en la nariz (`psi = 0`) y crece hacia la cola. El Sol esta en
+ * `-VISUAL_AU_M * eje`, asi que el lado diurno es `-eje` y no `+eje`.
+ *
+ * `maxPsiDeg` esta acotado a proposito: con el arco completo la punta pasaria
+ * de `VISUAL_AU_M` y el Sol quedaria dentro de la magnetosfera, contradiciendo
+ * el frame de ADR-0005. A 80 grados el extremo remoto queda en ~18.4e6 m,
+ * dentro de los 20e6 m del Sol.
+ */
+export function cmeMagnetopauseArc(
+  axis: Vec3,
+  noseRE: number,
+  segments = 48,
+  maxPsiDeg = 80,
+): Vec3[] {
+  if (noseRE <= 0 || segments <= 0) return [];
+  const sunward = normalize(scale(axis, -1));
+  if (sunward.x === 0 && sunward.y === 0 && sunward.z === 0) return [];
+  const { u } = perpendicularBasis(sunward);
+  const noseM = noseRE * EARTH_RADIUS_KM * 1000;
+  const maxPsi = (maxPsiDeg * Math.PI) / 180;
+
+  const points: Vec3[] = [];
+  for (let i = 0; i <= segments; i += 1) {
+    const psi = (i / segments) * maxPsi;
+    const radius = (2 * noseM) / (1 + Math.cos(psi));
+    const dir = add(scale(sunward, Math.cos(psi)), scale(u, Math.sin(psi)));
+    points.push(scale(dir, radius));
+  }
+  return points;
+}
+
+/* --- rampa cromatica del frente (ADR-0005) --------------------------------- */
+
+/** Nucleo caliente del frente: casi blanco, es la parte mas densa. */
+export const CME_CORE_COLOR = "#fff1e2";
+
+/**
+ * Rampa de color de los anillos: el indice 0 (frente, mas opaco) tiende al
+ * blanco caliente y el ultimo (borde difuminado) al color base de la eyeccion.
+ * Usa el mismo exponente que `uncertaintyOpacityRamp` para que opacidad y
+ * color caigan juntos y el frente se lea como un cuerpo, no como anillos sueltos.
+ */
+export function cmeRingColorRamp(baseHex: string, rings: number): string[] {
+  if (rings <= 0) return [];
+  const base = parseHexColor(baseHex);
+  const core = parseHexColor(CME_CORE_COLOR);
+  const out: string[] = [];
+  for (let i = 0; i < rings; i += 1) {
+    const t = rings === 1 ? 0 : i / (rings - 1);
+    const k = Math.pow(1 - t, 1.6);
+    out.push(
+      toHexColor([
+        mix(base[0], core[0], k),
+        mix(base[1], core[1], k),
+        mix(base[2], core[2], k),
+      ]),
+    );
+  }
+  return out;
+}
+
 /** Banda de velocidad del frente con incertidumbre (+-20 a 40 %). */
 export function cmeSpeedBand(
   speedKms: number,
@@ -276,3 +366,25 @@ function vectorToLatLon(v: Vec3): RingPoint {
 }
 
 export { dot };
+
+function clamp01(v: number): number {
+  if (Number.isNaN(v)) return 0;
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
+function parseHexColor(hex: string): [number, number, number] {
+  const clean = hex.replace("#", "");
+  const full = clean.length === 3 ? clean.replace(/./g, (c) => c + c) : clean;
+  const value = Number.parseInt(full, 16);
+  if (Number.isNaN(value) || full.length !== 6) return [255, 255, 255];
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+}
+
+function toHexColor([r, g, b]: [number, number, number]): string {
+  const part = (v: number) => Math.round(clamp01(v / 255) * 255).toString(16).padStart(2, "0");
+  return `#${part(r)}${part(g)}${part(b)}`;
+}
+
+function mix(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
