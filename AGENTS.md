@@ -299,3 +299,21 @@ DONKI/OMNI ni lo uses en el análisis causal.
 - USSPACECOM permite redistribución de datos SSA básicos citando
   `USSPACECOM/18 SDS`.
 - Todos los timestamps son **UTC**.
+
+## Agent skills
+
+### Issue tracker
+
+Los issues y specs viven como GitHub issues en `pxtroniwnl/cme-sentinel`,
+gestionados con la CLI `gh`. Ver `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Cinco estados de triage, todos bajo el prefijo `status:` (`status:needs-triage`,
+`status:needs-info`, `status:ready-for-agent`, `status:ready-for-human`,
+`status:wontfix`). Ver `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: un glosario (`docs/glossary.md`) y un set de ADRs
+(`docs/architecture/decisions/`). Ver `docs/agents/domain.md`.
