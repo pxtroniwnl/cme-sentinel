@@ -1,0 +1,72 @@
+{
+  "metadata": {
+    "title": "CME Sentinel — Solar ejections and satellite risk",
+    "description": "We reconstruct historical geomagnetic storms and compute per-satellite risk: orbital decay from drag and electronic failures from radiation."
+  },
+  "layout": {
+    "tagline": "Space weather time machine · historical reconstruction",
+    "switchTo": "Español",
+    "footerAttribution": "© Gunter Dirk Krebs 1996–2026, Gunter's Space Page",
+    "footerData": "Data: NOAA SWPC DONKI · OMNI (NASA GSFC) · Space-Track",
+    "footerDisclaimer": "Probabilistic risk, not a forecast"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "CME → satellite effects research",
+      "title": "Solar ejections, satellites at risk",
+      "body": "A coronal mass ejection (CME) can drag satellites down to reentry and damage their electronics with radiation. CME Sentinel reconstructs real storms and computes per-satellite risk in two separate layers, with visible uncertainty.",
+      "cta": "How it works"
+    },
+    "stops": [
+      {
+        "id": "sol",
+        "eyebrow": "The origin",
+        "title": "The Sun is not at rest",
+        "body": "A coronal mass ejection (CME) is plasma and magnetic field the Sun hurls into space. It is not a bomb: it is an ejection whose direction and speed are measured before it leaves the Sun.",
+        "tags": ["plasma", "magnetic field", "heliocentric"]
+      },
+      {
+        "id": "viaje",
+        "eyebrow": "The journey",
+        "title": "From the Sun to Earth in one to three days",
+        "body": "The cloud travels toward Earth at hundreds of kilometers per second. Only Earth-directed CMEs matter to us: that is decided by the cone's geometry, not by a flag in the data.",
+        "tags": ["cone", "1 AU ≈ 20,000 km", "impact or not"]
+      },
+      {
+        "id": "impacto",
+        "eyebrow": "Storm",
+        "title": "The geomagnetic storm",
+        "body": "On arrival, the solar wind compresses the magnetosphere. The SYM-H index drops and AE rises: with SYM-H ≤ −50 nT or AE ≥ 1000 nT there is already a storm. It lasts hours, and the solar wind keeps blowing for days.",
+        "tags": ["SYM-H", "AE", "magnetosphere"]
+      },
+      {
+        "id": "orbital",
+        "eyebrow": "Orbital pathway",
+        "title": "Dragged down by the air",
+        "body": "The storm heats and expands the thermosphere: the air becomes less dense at altitude and each satellite's drag grows. The result is orbital decay and reentry. In February 2022, one CME drove about 40 Starlink satellites to reenter.",
+        "tags": ["drag", "decay", "reentry"]
+      },
+      {
+        "id": "electronica",
+        "eyebrow": "Electronic pathway",
+        "title": "Particles that leave no trace in TLEs",
+        "body": "The other pathway is invisible in the catalogues: energetic protons (SEP) hit electronics and cause bit flips and errors. That is why satellite risk is split into two independent layers: orbital and electronic.",
+        "tags": ["SEP", "upsets", "dose"]
+      },
+      {
+        "id": "tierra",
+        "eyebrow": "Us",
+        "title": "What it does to us on Earth",
+        "body": "The same storm degrades GNSS positioning and its accuracy, degrades HF radio and low-frequency communications, can induce currents in power grids, exposes polar aviation to radiation, and draws auroras farther south.",
+        "tags": ["GNSS", "HF", "power grids", "aviation", "auroras"]
+      },
+      {
+        "id": "proyecto",
+        "eyebrow": "The project",
+        "title": "We rebuild what happened, and add the risk",
+        "body": "CME Sentinel reconstructs real storms and computes per-satellite risk in two separate layers, with visible uncertainty. It is not a real-time service: it is a way to understand, and to prepare for, real time.",
+        "tags": ["historical replay", "probabilistic risk"]
+      }
+    ]
+  }
+}

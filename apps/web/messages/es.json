@@ -1,0 +1,72 @@
+{
+  "metadata": {
+    "title": "CME Sentinel — Eyecciones solares y riesgo satelital",
+    "description": "Reconstruimos tormentas geomagnéticas históricas y calculamos el riesgo para cada satélite: decaimiento orbital por drag y fallas electrónicas por radiación."
+  },
+  "layout": {
+    "tagline": "Time Machine de clima espacial · reconstrucción histórica",
+    "switchTo": "English",
+    "footerAttribution": "© Gunter Dirk Krebs 1996–2026, Gunter's Space Page",
+    "footerData": "Datos: NOAA SWPC DONKI · OMNI (NASA GSFC) · Space-Track",
+    "footerDisclaimer": "Riesgo probabilístico, no es un pronóstico"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Investigación CME → efecto satelital",
+      "title": "Eyecciones solares, satélites en riesgo",
+      "body": "Una eyección de masa coronal (CME) puede arrastrar satélites hacia la reentrada y dañar su electrónica con radiación. CME Sentinel reconstruye tormentas reales y calcula el riesgo por satélite en dos capas separadas, con incertidumbre visible.",
+      "cta": "Cómo funciona"
+    },
+    "stops": [
+      {
+        "id": "sol",
+        "eyebrow": "El origen",
+        "title": "El Sol no está en calma",
+        "body": "Una eyección de masa coronal (CME) es plasma y campo magnético que el Sol lanza al espacio. No es una bomba: es una eyección cuya dirección y velocidad se miden antes de que salga del Sol.",
+        "tags": ["plasma", "campo magnético", "heliocéntrico"]
+      },
+      {
+        "id": "viaje",
+        "eyebrow": "El viaje",
+        "title": "De Sol a Tierra en uno a tres días",
+        "body": "La nube viaja hacia la Tierra a cientos de kilómetros por segundo. Solo las CMEs dirigidas a nosotros importan: eso lo decide la geometría del cono, no una bandera en los datos.",
+        "tags": ["cono", "1 AU ≈ 20.000 km", "impacto o no"]
+      },
+      {
+        "id": "impacto",
+        "eyebrow": "Tormenta",
+        "title": "La tormenta geomagnética",
+        "body": "Al llegar, el viento solar comprime la magnetósfera. El índice SYM-H baja y el AE sube: con SYM-H ≤ −50 nT o AE ≥ 1000 nT ya hay tormenta. Dura horas, y el viento solar sigue soplando días.",
+        "tags": ["SYM-H", "AE", "magnetósfera"]
+      },
+      {
+        "id": "orbital",
+        "eyebrow": "Vía orbital",
+        "title": "Arrastrados por el aire",
+        "body": "La tormenta calienta la termosfera y la expande: el aire se vuelve menos denso en altura y el arrastre de cada satélite crece. El resultado es decaimiento orbital y reentrada. En febrero de 2022, una CME llevó a reingresar a unos 40 satélites Starlink.",
+        "tags": ["drag", "decaimiento", "reentrada"]
+      },
+      {
+        "id": "electronica",
+        "eyebrow": "Vía electrónica",
+        "title": "Partículas que no dejan rastro en los TLE",
+        "body": "La otra vía es invisible en los catálogos: protones energéticos (SEP) golpean la electrónica y producen cambios de estado y errores. Por eso el riesgo satelital se separa en dos capas independientes: la orbital y la electrónica.",
+        "tags": ["SEP", "upsets", "dosis"]
+      },
+      {
+        "id": "tierra",
+        "eyebrow": "Nosotros",
+        "title": "Qué nos toca en la Tierra",
+        "body": "La misma tormenta afecta el posicionamiento GNSS y su precisión, degrada la radio HF y las comunicaciones de baja frecuencia, puede inducir corrientes en las redes eléctricas, expone a la aviación polar a radiación y dibuja auroras más al sur.",
+        "tags": ["GNSS", "HF", "redes", "aviación", "auroras"]
+      },
+      {
+        "id": "proyecto",
+        "eyebrow": "El proyecto",
+        "title": "Reconstruimos lo que pasó, y sumamos el riesgo",
+        "body": "CME Sentinel reconstruye tormentas reales y calcula el riesgo por satélite en dos capas separadas, con incertidumbre visible. No es un servicio de tiempo real: es la forma de entender, y de preparar, un tiempo real.",
+        "tags": ["replay histórico", "riesgo probabilístico"]
+      }
+    ]
+  }
+}
