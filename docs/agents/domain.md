@@ -13,7 +13,7 @@ Si alguno de estos archivos no existe, **continuá en silencio**. No señales su
 
 Repo single-context:
 
-```
+```text
 /
 ├── docs/
 │   ├── glossary.md                      ← glosario único
