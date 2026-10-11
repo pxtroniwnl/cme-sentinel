@@ -61,13 +61,29 @@ services:
       context: .
       dockerfile: Dockerfile.web
     restart: unless-stopped
+    # No published port: the nginx edge proxies here on port 80.
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 4s
+      retries: 3
+
+  nginx:
+    build:
+      context: .
+      dockerfile: Dockerfile.nginx
+    restart: unless-stopped
     ports:
       - "8080:80"
     depends_on:
+      web:
+        condition: service_healthy
       api:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
       interval: 30s
       timeout: 4s
       retries: 3
