@@ -1,0 +1,8 @@
+.env
+/data/
+/data
+.venv/
+__pycache__/
+*.pyc
+*.parquet
+.ipynb_checkpoints/
