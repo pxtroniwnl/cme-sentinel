@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "CME Sentinel — Eyecciones solares y riesgo satelital",
-    "description": "Reconstruimos tormentas geomagnéticas históricas y calculamos el riesgo para cada satélite: decaimiento orbital por drag y fallas electrónicas por radiación."
+    "description": "Reconstruimos tormentas geomagnéticas históricas y calculamos el riesgo para cada satélite: decaimiento orbital por arrastre y fallas electrónicas por radiación."
   },
   "layout": {
     "tagline": "Time Machine de clima espacial · reconstrucción histórica",
@@ -14,8 +14,8 @@
     "hero": {
       "eyebrow": "Investigación CME → efecto satelital",
       "title": "Eyecciones solares, satélites en riesgo",
-      "body": "Una eyección de masa coronal (CME) puede arrastrar satélites hacia la reentrada y dañar su electrónica con radiación. CME Sentinel reconstruye tormentas reales y calcula el riesgo por satélite en dos capas separadas, con incertidumbre visible.",
-      "cta": "Cómo funciona"
+      "body": "Una eyección de masa coronal (CME) puede arrastrar satélites hasta la reentrada y dañar su electrónica con radiación. CME Sentinel reconstruye tormentas reales y calcula el riesgo satélite por satélite en dos capas separadas, con la incertidumbre a la vista.",
+      "cta": "Entrar a la app"
     },
     "stops": [
       {
@@ -29,44 +29,69 @@
         "id": "viaje",
         "eyebrow": "El viaje",
         "title": "De Sol a Tierra en uno a tres días",
-        "body": "La nube viaja hacia la Tierra a cientos de kilómetros por segundo. Solo las CMEs dirigidas a nosotros importan: eso lo decide la geometría del cono, no una bandera en los datos.",
-        "tags": ["cono", "1 AU ≈ 20.000 km", "impacto o no"]
+        "body": "La nube viaja hacia nosotros a cientos de kilómetros por segundo, pero no todas llegan: solo importan las CMEs dirigidas a la Tierra, y eso lo decide la geometría del cono, no una bandera en los datos.",
+        "tags": ["cono", "1–3 días", "impacto o no"]
       },
       {
         "id": "impacto",
         "eyebrow": "Tormenta",
         "title": "La tormenta geomagnética",
-        "body": "Al llegar, el viento solar comprime la magnetósfera. El índice SYM-H baja y el AE sube: con SYM-H ≤ −50 nT o AE ≥ 1000 nT ya hay tormenta. Dura horas, y el viento solar sigue soplando días.",
+        "body": "Al llegar, el viento solar comprime la magnetósfera. El índice SYM-H cae y el AE sube: con SYM-H ≤ −50 nT o AE ≥ 1000 nT ya hay tormenta. Dura horas, y el viento solar sigue soplando días.",
         "tags": ["SYM-H", "AE", "magnetósfera"]
       },
       {
         "id": "orbital",
         "eyebrow": "Vía orbital",
         "title": "Arrastrados por el aire",
-        "body": "La tormenta calienta la termosfera y la expande: el aire se vuelve menos denso en altura y el arrastre de cada satélite crece. El resultado es decaimiento orbital y reentrada. En febrero de 2022, una CME llevó a reingresar a unos 40 satélites Starlink.",
+        "body": "La tormenta calienta y expande la termosfera: a altura fija hay más densidad, el arrastre de cada satélite crece y la órbita decae. En febrero de 2022, una CME llevó a reingresar a unos 40 satélites Starlink.",
         "tags": ["drag", "decaimiento", "reentrada"]
       },
       {
         "id": "electronica",
         "eyebrow": "Vía electrónica",
         "title": "Partículas que no dejan rastro en los TLE",
-        "body": "La otra vía es invisible en los catálogos: protones energéticos (SEP) golpean la electrónica y producen cambios de estado y errores. Por eso el riesgo satelital se separa en dos capas independientes: la orbital y la electrónica.",
+        "body": "La otra vía es invisible en los catálogos: los protones energéticos (SEP) golpean la electrónica y provocan cambios de estado y errores. Por eso el riesgo satelital se separa en dos capas independientes.",
         "tags": ["SEP", "upsets", "dosis"]
       },
       {
         "id": "tierra",
         "eyebrow": "Nosotros",
         "title": "Qué nos toca en la Tierra",
-        "body": "La misma tormenta afecta el posicionamiento GNSS y su precisión, degrada la radio HF y las comunicaciones de baja frecuencia, puede inducir corrientes en las redes eléctricas, expone a la aviación polar a radiación y dibuja auroras más al sur.",
+        "body": "La misma tormenta degrada el posicionamiento GNSS, la radio HF y las comunicaciones de baja frecuencia, puede inducir corrientes en las redes eléctricas, expone a la aviación polar a radiación y corre las auroras hacia el sur.",
         "tags": ["GNSS", "HF", "redes", "aviación", "auroras"]
       },
       {
         "id": "proyecto",
         "eyebrow": "El proyecto",
         "title": "Reconstruimos lo que pasó, y sumamos el riesgo",
-        "body": "CME Sentinel reconstruye tormentas reales y calcula el riesgo por satélite en dos capas separadas, con incertidumbre visible. No es un servicio de tiempo real: es la forma de entender, y de preparar, un tiempo real.",
+        "body": "CME Sentinel cruza el registro histórico de tormentas con el catálogo orbital para revisar, evento por evento, qué pasó con cada satélite. No es un servicio en tiempo real: es la forma de entender, y de preparar, un tiempo real.",
         "tags": ["replay histórico", "riesgo probabilístico"]
       }
-    ]
+    ],
+    "risk": {
+      "eyebrow": "La capa de riesgo",
+      "title": "Dos caminos, una misma tormenta",
+      "body": "Cada tormenta se lee en dos escalas de tiempo y con evidencia distinta. Las capas se calculan por separado y nunca se funden en un único número: un satélite puede estar en riesgo orbital y no electrónico, o al revés.",
+      "layers": [
+        {
+          "id": "orbital",
+          "name": "Vía orbital",
+          "note": "Arrastre y decaimiento. Efecto retardado de horas a días: se ve en MEAN_MOTION, PERIAPSIS y DECAY_DATE."
+        },
+        {
+          "id": "electronica",
+          "name": "Vía electrónica",
+          "note": "Radiación y SEP. Efecto inmediato a horas: no aparece en los TLE y necesita telemetría."
+        }
+      ],
+      "uncertainty": "Ninguna capa entrega daño confirmado. Todo riesgo es probabilístico y viaja con su ventana: cono suave, llegada mínima y máxima, y calidad del dato cuando los protones vienen con nulos."
+    }
+  },
+  "app": {
+    "eyebrow": "Time Machine",
+    "title": "La app se está construyendo",
+    "body": "Este espacio alojará el globo 3D con los satélites propagados y los conos CME viajando del Sol a la Tierra, sobre el registro histórico de tormentas. Mientras tanto, la landing explica de punta a punta la física del proyecto.",
+    "route": "Ruta prevista: /[locale]/app · issue #107",
+    "back": "Volver a la landing"
   }
 }

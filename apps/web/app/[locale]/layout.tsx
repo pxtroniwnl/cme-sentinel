@@ -7,6 +7,7 @@ import "@phosphor-icons/web/regular";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { routing } from "@/i18n/routing";
 import { geistMono, geistSans } from "@/fonts";
+import { SITE_NAME, SITE_URL } from "@/site";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -22,8 +23,10 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "metadata" });
 
   return {
+    metadataBase: new URL(SITE_URL),
     title: t("title"),
     description: t("description"),
+    applicationName: SITE_NAME,
   };
 }
 

@@ -14,8 +14,8 @@
     "hero": {
       "eyebrow": "CME → satellite effects research",
       "title": "Solar ejections, satellites at risk",
-      "body": "A coronal mass ejection (CME) can drag satellites down to reentry and damage their electronics with radiation. CME Sentinel reconstructs real storms and computes per-satellite risk in two separate layers, with visible uncertainty.",
-      "cta": "How it works"
+      "body": "A coronal mass ejection (CME) can drag satellites down to reentry and damage their electronics with radiation. CME Sentinel reconstructs real storms and computes risk satellite by satellite in two separate layers, with the uncertainty kept in view.",
+      "cta": "Enter the app"
     },
     "stops": [
       {
@@ -29,8 +29,8 @@
         "id": "viaje",
         "eyebrow": "The journey",
         "title": "From the Sun to Earth in one to three days",
-        "body": "The cloud travels toward Earth at hundreds of kilometers per second. Only Earth-directed CMEs matter to us: that is decided by the cone's geometry, not by a flag in the data.",
-        "tags": ["cone", "1 AU ≈ 20,000 km", "impact or not"]
+        "body": "The cloud travels toward us at hundreds of kilometers per second, but not all of them arrive: only Earth-directed CMEs matter, and that is decided by the cone's geometry, not by a flag in the data.",
+        "tags": ["cone", "1–3 days", "impact or not"]
       },
       {
         "id": "impacto",
@@ -43,30 +43,55 @@
         "id": "orbital",
         "eyebrow": "Orbital pathway",
         "title": "Dragged down by the air",
-        "body": "The storm heats and expands the thermosphere: the air becomes less dense at altitude and each satellite's drag grows. The result is orbital decay and reentry. In February 2022, one CME drove about 40 Starlink satellites to reenter.",
+        "body": "The storm heats and expands the thermosphere: at a fixed altitude there is more density, each satellite's drag grows, and the orbit decays. In February 2022, one CME drove about 40 Starlink satellites to reenter.",
         "tags": ["drag", "decay", "reentry"]
       },
       {
         "id": "electronica",
         "eyebrow": "Electronic pathway",
         "title": "Particles that leave no trace in TLEs",
-        "body": "The other pathway is invisible in the catalogues: energetic protons (SEP) hit electronics and cause bit flips and errors. That is why satellite risk is split into two independent layers: orbital and electronic.",
+        "body": "The other pathway is invisible in the catalogues: energetic protons (SEP) strike electronics and cause state changes and errors. That is why satellite risk is split into two independent layers.",
         "tags": ["SEP", "upsets", "dose"]
       },
       {
         "id": "tierra",
         "eyebrow": "Us",
         "title": "What it does to us on Earth",
-        "body": "The same storm degrades GNSS positioning and its accuracy, degrades HF radio and low-frequency communications, can induce currents in power grids, exposes polar aviation to radiation, and draws auroras farther south.",
+        "body": "The same storm degrades GNSS positioning, HF radio and low-frequency communications, can induce currents in power grids, exposes polar aviation to radiation, and pushes auroras farther south.",
         "tags": ["GNSS", "HF", "power grids", "aviation", "auroras"]
       },
       {
         "id": "proyecto",
         "eyebrow": "The project",
         "title": "We rebuild what happened, and add the risk",
-        "body": "CME Sentinel reconstructs real storms and computes per-satellite risk in two separate layers, with visible uncertainty. It is not a real-time service: it is a way to understand, and to prepare for, real time.",
+        "body": "CME Sentinel crosses the historical storm record with the orbital catalogue to review, event by event, what happened to each satellite. It is not a real-time service: it is a way to understand, and to prepare for, real time.",
         "tags": ["historical replay", "probabilistic risk"]
       }
-    ]
+    ],
+    "risk": {
+      "eyebrow": "The risk layer",
+      "title": "Two pathways, one storm",
+      "body": "Each storm is read on two different time scales and with different evidence. The layers are computed separately and never merged into a single number: a satellite can be at orbital risk and not electronic risk, or the other way around.",
+      "layers": [
+        {
+          "id": "orbital",
+          "name": "Orbital pathway",
+          "note": "Drag and decay. Delayed effect, hours to days: visible in MEAN_MOTION, PERIAPSIS and DECAY_DATE."
+        },
+        {
+          "id": "electronica",
+          "name": "Electronic pathway",
+          "note": "Radiation and SEP. Immediate effect, within hours: absent from TLEs and in need of telemetry."
+        }
+      ],
+      "uncertainty": "Neither layer delivers confirmed damage. Every risk is probabilistic and travels with its window: a soft cone, minimum and maximum arrival, and data quality when the proton channels come with nulls."
+    }
+  },
+  "app": {
+    "eyebrow": "Time Machine",
+    "title": "The app is being built",
+    "body": "This space will host the 3D globe with propagated satellites and CME cones travelling from the Sun to the Earth, over the historical storm record. In the meantime, the landing explains the project's physics end to end.",
+    "route": "Planned route: /[locale]/app · issue #107",
+    "back": "Back to the landing"
   }
 }
