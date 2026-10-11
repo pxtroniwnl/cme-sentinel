@@ -145,7 +145,7 @@ export interface RiskResponse {
   sources: string[];
 }
 
-const BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:8000";
+const BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
 export type Mode = "divulgativo" | "investigacion";
 
