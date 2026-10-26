@@ -10,6 +10,10 @@
       "maxDuration": 30
     }
   },
+  "rewrites": [
+    { "source": "/visor", "destination": "/index.html" },
+    { "source": "/visor/:path*", "destination": "/index.html" }
+  ],
   "crons": [{ "path": "/api/refresh", "schedule": "0 6 * * *" }],
   "headers": [
     {

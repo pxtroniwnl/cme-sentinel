@@ -74,3 +74,25 @@ export interface SpaceWeatherPayload {
   generated_at: string;
   sources: Record<"swpc_wind" | "swpc_mag" | "swpc_kp" | "swpc_protons", SourceStatus>;
 }
+
+export interface CmeEvent {
+  id: string;
+  start: string;
+  speed: number | null;
+  earth_directed: boolean;
+  earth_arrival: string | null;
+}
+
+export interface CmePayload {
+  source: SourceStatus;
+  cmes: CmeEvent[];
+}
+
+export interface FeaturedCase {
+  id: string;
+  title_es: string;
+  title_en: string;
+  summary_es: string;
+  summary_en: string;
+  focus?: string;
+}
