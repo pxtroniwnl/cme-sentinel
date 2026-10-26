@@ -1,0 +1,422 @@
+[
+ {
+  "time_tag": "2026-10-26T18:26:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 9.29,
+  "bz_gsm": 5.64
+ },
+ {
+  "time_tag": "2026-10-26T18:25:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 9.29,
+  "bz_gsm": 5.31
+ },
+ {
+  "time_tag": "2026-10-26T18:25:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.31,
+  "bz_gsm": 4.9
+ },
+ {
+  "time_tag": "2026-10-26T18:24:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 9.41,
+  "bz_gsm": 5.16
+ },
+ {
+  "time_tag": "2026-10-26T18:24:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.42,
+  "bz_gsm": 4.86
+ },
+ {
+  "time_tag": "2026-10-26T18:23:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 9.53,
+  "bz_gsm": 4.88
+ },
+ {
+  "time_tag": "2026-10-26T18:22:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 9.59,
+  "bz_gsm": 5.11
+ },
+ {
+  "time_tag": "2026-10-26T18:22:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.59,
+  "bz_gsm": 4.98
+ },
+ {
+  "time_tag": "2026-10-26T18:21:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 9.69,
+  "bz_gsm": 4.56
+ },
+ {
+  "time_tag": "2026-10-26T18:21:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.73,
+  "bz_gsm": 5.13
+ },
+ {
+  "time_tag": "2026-10-26T18:19:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.53,
+  "bz_gsm": 5.18
+ },
+ {
+  "time_tag": "2026-10-26T18:19:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 9.78,
+  "bz_gsm": 4.42
+ },
+ {
+  "time_tag": "2026-10-26T18:18:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.55,
+  "bz_gsm": 5.27
+ },
+ {
+  "time_tag": "2026-10-26T18:18:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 9.88,
+  "bz_gsm": 4.35
+ },
+ {
+  "time_tag": "2026-10-26T18:17:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 9.85,
+  "bz_gsm": 4.19
+ },
+ {
+  "time_tag": "2026-10-26T18:17:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.54,
+  "bz_gsm": 5.25
+ },
+ {
+  "time_tag": "2026-10-26T18:16:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 9.84,
+  "bz_gsm": 4.07
+ },
+ {
+  "time_tag": "2026-10-26T18:15:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 9.8,
+  "bz_gsm": 4.07
+ },
+ {
+  "time_tag": "2026-10-26T18:15:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.54,
+  "bz_gsm": 5.03
+ },
+ {
+  "time_tag": "2026-10-26T18:14:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 9.65,
+  "bz_gsm": 3.93
+ },
+ {
+  "time_tag": "2026-10-26T18:14:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.61,
+  "bz_gsm": 4.99
+ },
+ {
+  "time_tag": "2026-10-26T18:13:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 9.65,
+  "bz_gsm": 3.77
+ },
+ {
+  "time_tag": "2026-10-26T18:12:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 10.02,
+  "bz_gsm": 5.26
+ },
+ {
+  "time_tag": "2026-10-26T18:11:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 10.21,
+  "bz_gsm": 5.56
+ },
+ {
+  "time_tag": "2026-10-26T18:11:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.89,
+  "bz_gsm": 5.38
+ },
+ {
+  "time_tag": "2026-10-26T18:10:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 10.33,
+  "bz_gsm": 5.71
+ },
+ {
+  "time_tag": "2026-10-26T18:10:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.88,
+  "bz_gsm": 5.52
+ },
+ {
+  "time_tag": "2026-10-26T18:09:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 10.27,
+  "bz_gsm": 5.68
+ },
+ {
+  "time_tag": "2026-10-26T18:08:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.86,
+  "bz_gsm": 5.41
+ },
+ {
+  "time_tag": "2026-10-26T18:08:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 10.28,
+  "bz_gsm": 5.71
+ },
+ {
+  "time_tag": "2026-10-26T18:07:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 10.36,
+  "bz_gsm": 5.77
+ },
+ {
+  "time_tag": "2026-10-26T18:07:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.89,
+  "bz_gsm": 5.48
+ },
+ {
+  "time_tag": "2026-10-26T18:06:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 10.35,
+  "bz_gsm": 5.72
+ },
+ {
+  "time_tag": "2026-10-26T18:05:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 10.37,
+  "bz_gsm": 5.78
+ },
+ {
+  "time_tag": "2026-10-26T18:05:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.95,
+  "bz_gsm": 5.55
+ },
+ {
+  "time_tag": "2026-10-26T18:04:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 10.47,
+  "bz_gsm": 5.98
+ },
+ {
+  "time_tag": "2026-10-26T18:04:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 10.01,
+  "bz_gsm": 5.61
+ },
+ {
+  "time_tag": "2026-10-26T18:03:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.96,
+  "bz_gsm": 5.62
+ },
+ {
+  "time_tag": "2026-10-26T18:02:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 10.47,
+  "bz_gsm": 5.8
+ },
+ {
+  "time_tag": "2026-10-26T18:01:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 10.45,
+  "bz_gsm": 5.83
+ },
+ {
+  "time_tag": "2026-10-26T18:01:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.88,
+  "bz_gsm": 5.61
+ },
+ {
+  "time_tag": "2026-10-26T18:00:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 10.41,
+  "bz_gsm": 5.75
+ },
+ {
+  "time_tag": "2026-10-26T18:00:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.61,
+  "bz_gsm": 5.51
+ },
+ {
+  "time_tag": "2026-10-26T17:59:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 10.37,
+  "bz_gsm": 5.72
+ },
+ {
+  "time_tag": "2026-10-26T17:58:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 10.35,
+  "bz_gsm": 5.69
+ },
+ {
+  "time_tag": "2026-10-26T17:57:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.71,
+  "bz_gsm": 5.66
+ },
+ {
+  "time_tag": "2026-10-26T17:57:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 10.33,
+  "bz_gsm": 5.65
+ },
+ {
+  "time_tag": "2026-10-26T17:56:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.8,
+  "bz_gsm": 5.85
+ },
+ {
+  "time_tag": "2026-10-26T17:55:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 10.39,
+  "bz_gsm": 5.91
+ },
+ {
+  "time_tag": "2026-10-26T17:54:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 10.29,
+  "bz_gsm": 5.94
+ },
+ {
+  "time_tag": "2026-10-26T17:54:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.79,
+  "bz_gsm": 5.93
+ },
+ {
+  "time_tag": "2026-10-26T17:53:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 10.04,
+  "bz_gsm": 5.65
+ },
+ {
+  "time_tag": "2026-10-26T17:53:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.85,
+  "bz_gsm": 5.99
+ },
+ {
+  "time_tag": "2026-10-26T17:52:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 10.0,
+  "bz_gsm": 5.6
+ },
+ {
+  "time_tag": "2026-10-26T17:52:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.8,
+  "bz_gsm": 5.97
+ },
+ {
+  "time_tag": "2026-10-26T17:51:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 9.89,
+  "bz_gsm": 5.43
+ },
+ {
+  "time_tag": "2026-10-26T17:51:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.67,
+  "bz_gsm": 5.89
+ },
+ {
+  "time_tag": "2026-10-26T17:50:00",
+  "active": true,
+  "source": "SOLAR1",
+  "bt": 9.36,
+  "bz_gsm": 5.22
+ },
+ {
+  "time_tag": "2026-10-26T17:50:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.62,
+  "bz_gsm": 5.9
+ },
+ {
+  "time_tag": "2026-10-26T17:48:00",
+  "active": false,
+  "source": "ACE",
+  "bt": 9.62,
+  "bz_gsm": 5.86
+ }
+]

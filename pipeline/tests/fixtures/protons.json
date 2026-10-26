@@ -1,0 +1,578 @@
+[
+ {
+  "time_tag": "2026-10-26T17:25:00Z",
+  "satellite": 18,
+  "flux": 9.033258438110352,
+  "energy": ">=1 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:25:00Z",
+  "satellite": 18,
+  "flux": 0.2390620857477188,
+  "energy": ">=10 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:25:00Z",
+  "satellite": 18,
+  "flux": 0.2097146213054657,
+  "energy": ">=100 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:25:00Z",
+  "satellite": 18,
+  "flux": 0.2192653864622116,
+  "energy": ">=30 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:25:00Z",
+  "satellite": 18,
+  "flux": 0.2781619727611542,
+  "energy": ">=5 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:25:00Z",
+  "satellite": 18,
+  "flux": 0.21296326816082,
+  "energy": ">=50 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:25:00Z",
+  "satellite": 18,
+  "flux": 0.2053612768650055,
+  "energy": ">=500 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:25:00Z",
+  "satellite": 18,
+  "flux": 0.21237149834632874,
+  "energy": ">=60 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:30:00Z",
+  "satellite": 18,
+  "flux": 14.854890823364258,
+  "energy": ">=1 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:30:00Z",
+  "satellite": 18,
+  "flux": 0.1962425857782364,
+  "energy": ">=10 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:30:00Z",
+  "satellite": 18,
+  "flux": 0.18565739691257477,
+  "energy": ">=100 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:30:00Z",
+  "satellite": 18,
+  "flux": 0.18860065937042236,
+  "energy": ">=30 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:30:00Z",
+  "satellite": 18,
+  "flux": 0.20037758350372314,
+  "energy": ">=5 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:30:00Z",
+  "satellite": 18,
+  "flux": 0.18744735419750214,
+  "energy": ">=50 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:30:00Z",
+  "satellite": 18,
+  "flux": 0.18135736882686615,
+  "energy": ">=500 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:30:00Z",
+  "satellite": 18,
+  "flux": 0.18696221709251404,
+  "energy": ">=60 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:35:00Z",
+  "satellite": 18,
+  "flux": 13.775960922241211,
+  "energy": ">=1 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:35:00Z",
+  "satellite": 18,
+  "flux": 0.23757775127887726,
+  "energy": ">=10 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:35:00Z",
+  "satellite": 18,
+  "flux": 0.22699297964572906,
+  "energy": ">=100 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:35:00Z",
+  "satellite": 18,
+  "flux": 0.2299361526966095,
+  "energy": ">=30 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:35:00Z",
+  "satellite": 18,
+  "flux": 0.2417125403881073,
+  "energy": ">=5 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:35:00Z",
+  "satellite": 18,
+  "flux": 0.22878289222717285,
+  "energy": ">=50 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:35:00Z",
+  "satellite": 18,
+  "flux": 0.22269307076931,
+  "energy": ">=500 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:35:00Z",
+  "satellite": 18,
+  "flux": 0.22829775512218475,
+  "energy": ">=60 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:40:00Z",
+  "satellite": 18,
+  "flux": 10.544502258300781,
+  "energy": ">=1 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:40:00Z",
+  "satellite": 18,
+  "flux": 0.18848957121372223,
+  "energy": ">=10 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:40:00Z",
+  "satellite": 18,
+  "flux": 0.17786553502082825,
+  "energy": ">=100 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:40:00Z",
+  "satellite": 18,
+  "flux": 0.18084833025932312,
+  "energy": ">=30 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:40:00Z",
+  "satellite": 18,
+  "flux": 0.1926432102918625,
+  "energy": ">=5 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:40:00Z",
+  "satellite": 18,
+  "flux": 0.17969509959220886,
+  "energy": ">=50 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:40:00Z",
+  "satellite": 18,
+  "flux": 0.17335623502731323,
+  "energy": ">=500 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:40:00Z",
+  "satellite": 18,
+  "flux": 0.17920994758605957,
+  "energy": ">=60 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:45:00Z",
+  "satellite": 18,
+  "flux": 10.033823013305664,
+  "energy": ">=1 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:45:00Z",
+  "satellite": 18,
+  "flux": 0.2096405327320099,
+  "energy": ">=10 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:45:00Z",
+  "satellite": 18,
+  "flux": 0.19905652105808258,
+  "energy": ">=100 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:45:00Z",
+  "satellite": 18,
+  "flux": 0.2019994705915451,
+  "energy": ">=30 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:45:00Z",
+  "satellite": 18,
+  "flux": 0.2137749046087265,
+  "energy": ">=5 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:45:00Z",
+  "satellite": 18,
+  "flux": 0.20084629952907562,
+  "energy": ">=50 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:45:00Z",
+  "satellite": 18,
+  "flux": 0.19469410181045532,
+  "energy": ">=500 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:45:00Z",
+  "satellite": 18,
+  "flux": 0.20036117732524872,
+  "energy": ">=60 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:50:00Z",
+  "satellite": 18,
+  "flux": 9.037129402160645,
+  "energy": ">=1 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:50:00Z",
+  "satellite": 18,
+  "flux": 0.23637636005878448,
+  "energy": ">=10 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:50:00Z",
+  "satellite": 18,
+  "flux": 0.21801292896270752,
+  "energy": ">=100 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:50:00Z",
+  "satellite": 18,
+  "flux": 0.22113166749477386,
+  "energy": ">=30 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:50:00Z",
+  "satellite": 18,
+  "flux": 0.2929595708847046,
+  "energy": ">=5 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:50:00Z",
+  "satellite": 18,
+  "flux": 0.21980826556682587,
+  "energy": ">=50 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:50:00Z",
+  "satellite": 18,
+  "flux": 0.1986941397190094,
+  "energy": ">=500 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:50:00Z",
+  "satellite": 18,
+  "flux": 0.21931573748588562,
+  "energy": ">=60 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:55:00Z",
+  "satellite": 18,
+  "flux": 10.615156173706055,
+  "energy": ">=1 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:55:00Z",
+  "satellite": 18,
+  "flux": 0.254204124212265,
+  "energy": ">=10 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:55:00Z",
+  "satellite": 18,
+  "flux": 0.2163289189338684,
+  "energy": ">=100 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:55:00Z",
+  "satellite": 18,
+  "flux": 0.21926911175251007,
+  "energy": ">=30 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:55:00Z",
+  "satellite": 18,
+  "flux": 0.26273781061172485,
+  "energy": ">=5 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:55:00Z",
+  "satellite": 18,
+  "flux": 0.21811853349208832,
+  "energy": ">=50 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:55:00Z",
+  "satellite": 18,
+  "flux": 0.21202921867370605,
+  "energy": ">=500 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T17:55:00Z",
+  "satellite": 18,
+  "flux": 0.21763361990451813,
+  "energy": ">=60 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:00:00Z",
+  "satellite": 18,
+  "flux": 10.85229778289795,
+  "energy": ">=1 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:00:00Z",
+  "satellite": 18,
+  "flux": 0.21415187418460846,
+  "energy": ">=10 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:00:00Z",
+  "satellite": 18,
+  "flux": 0.19499324262142181,
+  "energy": ">=100 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:00:00Z",
+  "satellite": 18,
+  "flux": 0.19811560213565826,
+  "energy": ">=30 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:00:00Z",
+  "satellite": 18,
+  "flux": 0.24672219157218933,
+  "energy": ">=5 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:00:00Z",
+  "satellite": 18,
+  "flux": 0.19678862392902374,
+  "energy": ">=50 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:00:00Z",
+  "satellite": 18,
+  "flux": 0.1906936764717102,
+  "energy": ">=500 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:00:00Z",
+  "satellite": 18,
+  "flux": 0.19629599153995514,
+  "energy": ">=60 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:05:00Z",
+  "satellite": 18,
+  "flux": 13.963773727416992,
+  "energy": ">=1 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:05:00Z",
+  "satellite": 18,
+  "flux": 0.19786427915096283,
+  "energy": ">=10 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:05:00Z",
+  "satellite": 18,
+  "flux": 0.18565896153450012,
+  "energy": ">=100 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:05:00Z",
+  "satellite": 18,
+  "flux": 0.18878164887428284,
+  "energy": ">=30 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:05:00Z",
+  "satellite": 18,
+  "flux": 0.20457778871059418,
+  "energy": ">=5 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:05:00Z",
+  "satellite": 18,
+  "flux": 0.18745429813861847,
+  "energy": ">=50 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:05:00Z",
+  "satellite": 18,
+  "flux": 0.18135948479175568,
+  "energy": ">=500 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:05:00Z",
+  "satellite": 18,
+  "flux": 0.18696166574954987,
+  "energy": ">=60 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:10:00Z",
+  "satellite": 18,
+  "flux": 11.36594295501709,
+  "energy": ">=1 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:10:00Z",
+  "satellite": 18,
+  "flux": 0.1980171799659729,
+  "energy": ">=10 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:10:00Z",
+  "satellite": 18,
+  "flux": 0.18699057400226593,
+  "energy": ">=100 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:10:00Z",
+  "satellite": 18,
+  "flux": 0.19010844826698303,
+  "energy": ">=30 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:10:00Z",
+  "satellite": 18,
+  "flux": 0.21192395687103271,
+  "energy": ">=5 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:10:00Z",
+  "satellite": 18,
+  "flux": 0.18878573179244995,
+  "energy": ">=50 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:10:00Z",
+  "satellite": 18,
+  "flux": 0.18269120156764984,
+  "energy": ">=500 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:10:00Z",
+  "satellite": 18,
+  "flux": 0.18829329311847687,
+  "energy": ">=60 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:15:00Z",
+  "satellite": 18,
+  "flux": 6.7708611488342285,
+  "energy": ">=1 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:15:00Z",
+  "satellite": 18,
+  "flux": 0.22023998200893402,
+  "energy": ">=10 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:15:00Z",
+  "satellite": 18,
+  "flux": 0.20966017246246338,
+  "energy": ">=100 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:15:00Z",
+  "satellite": 18,
+  "flux": 0.21260279417037964,
+  "energy": ">=30 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:15:00Z",
+  "satellite": 18,
+  "flux": 0.22520862519741058,
+  "energy": ">=5 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:15:00Z",
+  "satellite": 18,
+  "flux": 0.2114497423171997,
+  "energy": ">=50 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:15:00Z",
+  "satellite": 18,
+  "flux": 0.20536088943481445,
+  "energy": ">=500 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:15:00Z",
+  "satellite": 18,
+  "flux": 0.21096469461917877,
+  "energy": ">=60 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:20:00Z",
+  "satellite": 18,
+  "flux": 8.471030235290527,
+  "energy": ">=1 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:20:00Z",
+  "satellite": 18,
+  "flux": 0.20157170295715332,
+  "energy": ">=10 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:20:00Z",
+  "satellite": 18,
+  "flux": 0.19099216163158417,
+  "energy": ">=100 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:20:00Z",
+  "satellite": 18,
+  "flux": 0.19393473863601685,
+  "energy": ">=30 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:20:00Z",
+  "satellite": 18,
+  "flux": 0.20653602480888367,
+  "energy": ">=5 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:20:00Z",
+  "satellite": 18,
+  "flux": 0.1927817314863205,
+  "energy": ">=50 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:20:00Z",
+  "satellite": 18,
+  "flux": 0.1866929978132248,
+  "energy": ">=500 MeV"
+ },
+ {
+  "time_tag": "2026-10-26T18:20:00Z",
+  "satellite": 18,
+  "flux": 0.19229668378829956,
+  "energy": ">=60 MeV"
+ }
+]

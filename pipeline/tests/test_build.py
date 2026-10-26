@@ -1,0 +1,88 @@
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+
+from sentinel import build
+from sentinel.__main__ import main
+from sentinel.http import SourceError
+
+FIX = Path(__file__).parent / "fixtures"
+NOW = datetime(2026, 10, 26, 12, 0, tzinfo=timezone.utc)
+
+BY_URL = {
+    build.GP_URL: json.loads((FIX / "gp_active.json").read_text()),
+    build.SATCAT_URL: (FIX / "satcat.csv").read_text(),
+    build.SWPC["swpc_wind"]: json.loads((FIX / "rtsw_wind_1m.json").read_text()),
+    build.SWPC["swpc_mag"]: json.loads((FIX / "rtsw_mag_1m.json").read_text()),
+    build.SWPC["swpc_kp"]: json.loads((FIX / "kp.json").read_text()),
+    build.SWPC["swpc_protons"]: json.loads((FIX / "protons.json").read_text()),
+}
+
+
+def fake(down=()):
+    def fetch(url):
+        if url in down:
+            raise SourceError(f"{url}: caído")
+        return BY_URL[url]
+    return fetch
+
+
+def test_write_catalog(tmp_path):
+    r = build.write_catalog(tmp_path / "a" / "b", fake(), lambda: NOW)
+    saved = json.loads((tmp_path / "a" / "b" / "catalog.json").read_text())
+    assert saved == r
+    assert r["source"]["ok"] and len(r["objects"]) == 3
+    assert r["source"]["latest_sample"].endswith("Z")
+    assert r["generated_at"] == "2026-10-26T12:00:00Z"
+    assert not list(tmp_path.rglob("*.tmp"))
+
+
+def test_catalog_down_exits_nonzero(tmp_path, monkeypatch):
+    monkeypatch.setattr(build.write_catalog, "__defaults__", (fake(down=(build.GP_URL,)), build.utcnow))
+    assert main(["catalog", "--out", str(tmp_path)]) == 1
+    assert not (tmp_path / "catalog.json").exists()
+
+
+def test_catalog_down_raises(tmp_path):
+    with pytest.raises(SourceError):
+        build.write_catalog(tmp_path, fake(down=(build.SATCAT_URL,)), lambda: NOW)
+    assert not (tmp_path / "catalog.json").exists()
+
+
+def test_all_sources_ok():
+    p = build.spaceweather_payload(fake(), lambda: NOW)
+    assert all(s["ok"] and s["latest_sample"].endswith("Z") for s in p["sources"].values())
+    assert set(p["sources"]) == set(build.SWPC)
+    assert p["generated_at"] == "2026-10-26T12:00:00Z"
+
+
+def test_one_source_down_keeps_others():
+    p = build.spaceweather_payload(fake(down=(build.SWPC["swpc_kp"],)), lambda: NOW)
+    assert p["sources"]["swpc_kp"]["ok"] is False
+    assert p["sources"]["swpc_kp"]["error"]
+    assert all(p["sources"][k]["ok"] for k in ("swpc_wind", "swpc_mag", "swpc_protons"))
+    assert p["latest"]["kp"] is None
+
+
+def test_default_fetch_dispatch(monkeypatch):
+    monkeypatch.setattr(build, "get_text", lambda u: "text")
+    monkeypatch.setattr(build, "get_json", lambda u: "json")
+    assert build.default_fetch("x.csv") == "text"
+    assert build.default_fetch("x.json") == "json"
+
+
+@pytest.mark.parametrize("bad", [{"time_tag": "garbage", "Kp": 3}, {"Kp": 3}, "x"])
+def test_malformed_feed_marks_source_down(bad):
+    kp = build.SWPC["swpc_kp"]
+    base = fake()
+
+    def fetch(url):
+        return BY_URL[kp] + [bad] if url == kp else base(url)
+
+    p = build.spaceweather_payload(fetch, lambda: NOW)
+    assert p["sources"]["swpc_kp"]["ok"] is False
+    assert p["sources"]["swpc_kp"]["error"]
+    assert all(p["sources"][k]["ok"] for k in ("swpc_wind", "swpc_mag", "swpc_protons"))
+    assert p["latest"]["kp"] is None

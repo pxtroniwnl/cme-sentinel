@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "PYTHONPATH=pipeline/src python3 -m sentinel catalog --out web/public/data && cd web && npm ci && npm run build",
+  "outputDirectory": "web/dist",
+  "functions": {
+    "api/*.py": {
+      "excludeFiles": "{web/**,notebooks/**,docs/**,pipeline/tests/**}",
+      "maxDuration": 30
+    }
+  },
+  "crons": [{ "path": "/api/refresh", "schedule": "0 6 * * *" }],
+  "headers": [
+    {
+      "source": "/data/catalog.json",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
+    }
+  ]
+}
