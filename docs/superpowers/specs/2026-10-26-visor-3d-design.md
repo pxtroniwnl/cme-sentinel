@@ -89,13 +89,17 @@ Definición de tormenta heredada del notebook 03 §4.2: `SYM_H ≤ −50 nT` **o
   publicación de **artefactos estáticos** (JSON/binario compacto) versionados
   con timestamp de generación. El navegador nunca llama directo a
   NASA/NOAA/Space-Track.
-- **Despliegue (presupuesto gratis / casi gratis, decidido)**: frontend
-  estático (p. ej. Vercel) + jobs programados (p. ej. GitHub Actions cron)
-  que corren el pipeline y publican los artefactos. "En vivo" = refresco cada
-  ~10–15 min para clima espacial/DONKI y diario para el catálogo; la UI
-  muestra la edad de cada dato. Replays: se generan una vez y quedan
-  estáticos. Sin servidor siempre encendido; si hiciera falta una API mínima,
-  serverless.
+- **Despliegue (decidido: Vercel, plan Hobby gratuito)**. Hobby limita los
+  cron a 1/día y los deploys a 100/día, así que los datos se separan por
+  ritmo:
+  - Clima espacial (y en el Plan 2, DONKI): funciones Python serverless en
+    `api/` que consultan la fuente bajo demanda, con caché CDN
+    (`s-maxage=300`), lo que da como mucho ~1 consulta a la fuente cada 5 min.
+  - Catálogo: se genera en el build como estático. Un cron diario de Vercel
+    dispara un Deploy Hook. Si la fuente falla, falla el build y queda el
+    deploy anterior.
+  - Replays: estáticos, generados una vez.
+  - La UI muestra la edad de cada dato. GitHub Actions solo corre los tests.
 - **Dispositivos (decidido)**: escritorio primero. En móvil/tablet funciona
   degradado (menos satélites/etiquetas, UI simplificada), sin pulido propio.
 

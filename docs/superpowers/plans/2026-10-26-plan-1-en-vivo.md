@@ -4,17 +4,20 @@
 
 **Goal:** Web pública con la Tierra en 3D, todo el catálogo de satélites
 activos en su posición real, filtros, buscador, ficha de satélite y panel de
-clima espacial en vivo (NOAA), refrescada automáticamente cada 15 min.
+clima espacial en vivo (NOAA), desplegada en Vercel (plan Hobby).
 
-**Architecture:** Un pipeline Python (`pipeline/`) descarga CelesTrak y NOAA
-SWPC, normaliza y escribe artefactos JSON estáticos. Un frontend React +
-CesiumJS (`web/`) los lee y propaga las órbitas con satellite.js en un Web
-Worker. GitHub Actions corre el pipeline cada 15 min, construye el frontend
-y lo publica en GitHub Pages junto con los datos.
+**Architecture:** Un paquete Python stdlib (`pipeline/`) sabe descargar y
+normalizar CelesTrak y NOAA SWPC. En el build de Vercel genera el estático
+`/data/catalog.json`, que se refresca con un deploy diario disparado por un
+cron. La función serverless `api/spaceweather.py` sirve el clima espacial
+bajo demanda con caché CDN de 5 min. Un frontend React + CesiumJS (`web/`)
+lee ambos y propaga las órbitas con satellite.js en un Web Worker. GitHub
+Actions solo corre los tests.
 
 **Tech Stack:** Python 3.12+ (solo stdlib + pytest, gestionado con uv);
 Node 22, Vite + React (la versión que traiga la plantilla), TypeScript, CesiumJS 1.146, satellite.js 7.1,
-vitest; GitHub Actions + GitHub Pages.
+vitest; Vercel (estático + funciones Python + cron + Deploy Hook); GitHub
+Actions solo para CI.
 
 **Spec:** `docs/superpowers/specs/2026-10-26-visor-3d-design.md`
 
@@ -28,7 +31,7 @@ Este es el primero de cuatro planes. Los siguientes, que no entran aquí, son:
 - Todos los timestamps se guardan y se muestran en **UTC** en ISO 8601 con `Z`.
 - **Sin comentarios en el código** (AGENTS.md).
 - Credenciales solo en `.env` o en los secretos de CI. Este plan no usa ninguna.
-- El navegador nunca llama directo a NASA/NOAA/CelesTrak: solo lee `data/*.json`.
+- El navegador nunca llama directo a NASA/NOAA/CelesTrak: solo lee `/data/catalog.json` y `/api/spaceweather`.
 - La UI tiene todo el texto en español e inglés. Ningún literal visible queda fuera de `web/src/i18n/`.
 - No se toca `README.md` (no debe explicar el cómo).
 - Pipeline: solo stdlib en runtime (`urllib.request`, `json`, `csv`); pytest como dev.
@@ -55,7 +58,11 @@ Este es el primero de cuatro planes. Los siguientes, que no entran aquí, son:
   - protones: 45 min
   - Kp: 6 h
   - catálogo: 48 h
-- **Despliegue**: GitHub Pages, en una sola publicación que incluye el sitio y los datos, con `base` de Vite en `/cme-sentinel/`. Requiere que el repo sea público, o tener GitHub Pro.
+- **Despliegue**: Vercel Hobby, con estos límites verificados: cron como mucho 1 vez al día, 100 deploys al día y 4.5 MB por respuesta de función.
+  - `base` de Vite en `/` y `CESIUM_BASE_URL` en `/cesium`.
+  - El catálogo es estático y se regenera en cada build. Un cron diario (`0 6 * * *`) dispara `/api/refresh`, que hace POST al Deploy Hook.
+  - El clima espacial lo sirve la función `/api/spaceweather` con `Cache-Control: public, s-maxage=300, stale-while-revalidate=600`.
+  - El repo puede quedar privado.
 
 ## Endpoints verificados (2026-10-26)
 
@@ -71,8 +78,8 @@ Este es el primero de cuatro planes. Los siguientes, que no entran aquí, son:
 ## Review Focus
 
 1. **Un satélite cuya propagación falla** (decaído o con elementos corruptos) no debe romper el lote. Su posición queda `NaN` y el punto se oculta. Lo cubre la Task 6.
-2. **Una fuente de NOAA caída o devolviendo HTML** no debe tumbar el pipeline. Esa fuente se marca `ok: false` en el manifest, se conserva el resto, y la UI la muestra como "sin dato". Lo cubren las Tasks 3 y 4.
-3. **Datos viejos**: si el cron se atrasa, la UI marca cada fuente vencida y no dice "en vivo". Lo cubren las Tasks 4 y 9.
+2. **Una fuente de NOAA caída o devolviendo HTML** no debe tumbar el servicio. `/api/spaceweather` responde 200 con esa fuente en `ok: false`, conserva el resto, y la UI la muestra como "sin dato". Lo cubren las Tasks 3, 4 y 11.
+3. **Datos viejos**: si NOAA deja de actualizar o el deploy diario falla, la UI marca cada fuente vencida y no dice "en vivo". Lo cubren las Tasks 4 y 9.
 4. **Valores `null` y huecos** en el viento solar no deben promediarse como cero. Lo cubre la Task 3.
 5. **Búsqueda sin resultados, o filtros que ocultan todo**: el globo sigue usable y se muestra "0 objetos". Lo cubre la Task 8.
 
@@ -184,7 +191,7 @@ def test_protons_only_10mev(): ...
 - [ ] **Step 4:** Correr los tests. Deben pasar (PASS).
 - [ ] **Step 5:** Hacer commit: `feat(pipeline): clima espacial NOAA en vivo`.
 
-### Task 4: Pipeline: comando `build` y manifest
+### Task 4: Pipeline: comando `catalog` y payload de clima espacial
 
 **Files:**
 - Create: `pipeline/src/sentinel/__main__.py`, `pipeline/src/sentinel/build.py`
@@ -193,19 +200,20 @@ def test_protons_only_10mev(): ...
 **Interfaces:**
 - Consumes: Tasks 2 y 3.
 - Produces:
-  - Comando `uv run python -m sentinel build --out <dir>`. Escribe `<dir>/catalog.json` (`{generated_at, objects}`), `<dir>/spaceweather.json` (salida de `build_spaceweather` más `generated_at`) y `<dir>/manifest.json`.
-  - El manifest tiene esta forma: `{generated_at, sources: {celestrak|swpc_wind|swpc_mag|swpc_kp|swpc_protons: {ok: bool, fetched_at, latest_sample: str | null, error: str | null}}}`.
-  - Función `build.run(out_dir: Path, fetch: Callable[[str], object] = default_fetch, now: Callable[[], datetime] = utcnow) -> dict`, que devuelve el manifest.
+  - `SourceStatus` = `{ok: bool, fetched_at: str, latest_sample: str | null, error: str | null}`.
+  - `build.write_catalog(out_dir: Path, fetch: Callable[[str], object] = default_fetch, now: Callable[[], datetime] = utcnow) -> dict`. Escribe `<out_dir>/catalog.json` = `{generated_at, source: SourceStatus, objects}` de forma atómica (`.tmp` + `os.replace`, `separators=(",", ":")`). Si CelesTrak o el SATCAT fallan, lanza `SourceError` y no escribe nada.
+  - CLI: `python -m sentinel catalog --out <dir>`. Sale con código 0 si todo va bien y con 1 si se produce un `SourceError`, imprimiendo el error en stderr.
+  - `build.spaceweather_payload(fetch=default_fetch, now=utcnow) -> dict`. Devuelve la salida de `build_spaceweather` más `generated_at` y `sources: {swpc_wind, swpc_mag, swpc_kp, swpc_protons: SourceStatus}`. Si una fuente falla, queda `ok: false` con `error`, y en `build_spaceweather` sus datos se tratan como lista vacía. Nunca lanza por una fuente caída.
 
 - [ ] **Step 1: Test que falla**
-  - `test_run_writes_three_files`: `fetch` falso, servido desde fixtures. Comprueba que existen los tres archivos y que `manifest["sources"]["celestrak"]["ok"]`.
-  - `test_one_source_down_keeps_others`: el `fetch` falso lanza `SourceError` para la URL de Kp. Se espera `ok: false` con `error` lleno para `swpc_kp`, el resto en `ok: true`, `spaceweather.json` escrito con `latest.kp is None` y código de salida 0.
-  - `test_catalog_down_keeps_previous_catalog`: si CelesTrak falla y ya existe un `catalog.json` previo en `out_dir`, ese archivo se conserva sin cambios.
+  - `test_write_catalog`: `fetch` falso servido desde fixtures. Se espera `catalog.json` escrito con `source.ok` y 3 objetos.
+  - `test_catalog_down_exits_nonzero`: `fetch` lanza `SourceError` para la URL de CelesTrak. Se espera que `main(["catalog", "--out", d])` devuelva 1 y que no exista `catalog.json`.
+  - `test_one_source_down_keeps_others`: `fetch` lanza para la URL de Kp. Se espera `sources.swpc_kp.ok is False`, con `error` lleno, el resto en `ok`, y `latest.kp is None`.
 - [ ] **Step 2:** Correr los tests. Deben fallar (FAIL).
-- [ ] **Step 3:** Implementar. Escritura atómica: se escribe en `.tmp` y luego se hace `os.replace`. Usar `json.dumps(..., separators=(",", ":"))`.
+- [ ] **Step 3:** Implementar `build.py` y `__main__.py` (argparse con el subcomando `catalog`; `main(argv) -> int`).
 - [ ] **Step 4:** Correr los tests. Deben pasar (PASS).
-- [ ] **Step 5: Smoke real:** `cd pipeline && uv run python -m sentinel build --out ../web/public/data`. Se espera más de 10000 objetos en `catalog.json` y las 5 fuentes con `ok: true`.
-- [ ] **Step 6:** Hacer commit: `feat(pipeline): comando build y manifest`.
+- [ ] **Step 5: Smoke real:** `cd pipeline && uv run python -m sentinel catalog --out ../web/public/data` debe dar más de 10000 objetos. `uv run python -c "from sentinel.build import spaceweather_payload as p; import json; print(json.dumps(p()['sources'], indent=1))"` debe mostrar las 4 fuentes con `ok: true`.
+- [ ] **Step 6:** Hacer commit: `feat(pipeline): comando catalog y payload de clima espacial`.
 
 ### Task 5: Web: esqueleto + globo realista
 
@@ -217,9 +225,9 @@ def test_protons_only_10mev(): ...
 
 - [ ] **Step 1:** Crear el proyecto con `npm create vite@latest web -- --template react-ts` y luego `npm i cesium@1.146 satellite.js@7.1` y `npm i -D vite-plugin-static-copy vitest`.
 - [ ] **Step 2:** Configurar `vite.config.ts`:
-  - `base: "/cme-sentinel/"`.
+  - `base: "/"`.
   - `viteStaticCopy` copia `node_modules/cesium/Build/Cesium/{Workers,ThirdParty,Assets,Widgets}` a `cesium/`.
-  - `define: { CESIUM_BASE_URL: JSON.stringify("/cme-sentinel/cesium") }`.
+  - `define: { CESIUM_BASE_URL: JSON.stringify("/cesium") }`.
   - Importar `cesium/Build/Cesium/Widgets/widgets.css`.
 - [ ] **Step 3:** Texturas de 4096×2048 en dominio público:
   - Día: NASA Blue Marble Next Generation (topo + bathy).
@@ -243,7 +251,7 @@ def test_protons_only_10mev(): ...
 
 **Interfaces:**
 - Produces:
-  - `types.ts`: `Regime`, `CatalogObject` (es el espejo de las claves de la Task 2), `Catalog`, `SpaceWeather`, `Manifest` y `SourceStatus`, que reflejan la Task 4.
+  - `types.ts`: `Regime`, `CatalogObject` (es el espejo de las claves de la Task 2), `Catalog` (`{generated_at, source: SourceStatus, objects}`), `SpaceWeatherPayload` (salida de `spaceweather_payload`, con `sources: Record<"swpc_wind"|"swpc_mag"|"swpc_kp"|"swpc_protons", SourceStatus>`) y `SourceStatus`, que reflejan la Task 4.
   - `buildSatrecs(objs: CatalogObject[]): (SatRec | null)[]`. Usa `json2satrec(obj.omm)` y devuelve `null` si lanza.
   - `positionsEcf(satrecs: (SatRec | null)[], date: Date, out: Float64Array): number`. Escribe en `out` las posiciones xyz en **metros** ECF (3 por objeto), pone `NaN` donde falla y devuelve cuántos fallaron.
   - Mensajes del worker:
@@ -267,7 +275,7 @@ def test_protons_only_10mev(): ...
 **Interfaces:**
 - Consumes: `createViewer`, el worker de la Task 6 y los tipos.
 - Produces:
-  - `loadJson<T>(name: "catalog" | "spaceweather" | "manifest"): Promise<T>`. Usa `import.meta.env.BASE_URL + "data/" + name + ".json"` con `cache: "no-store"`.
+  - `loadCatalog(): Promise<Catalog>` lee `/data/catalog.json`. `loadSpaceWeather(): Promise<SpaceWeatherPayload>` lee `/api/spaceweather`. Ambas lanzan si el status no es OK. En `npm run dev`, Vite hace proxy de `/api` a `vercel dev` (puerto 3000) si está corriendo; si no, el panel muestra "sin dato".
   - `class SatelliteLayer`, con:
     - `constructor(viewer, objs)`.
     - `setPositions(buf: Float64Array)`: oculta los puntos `NaN`.
@@ -324,7 +332,7 @@ def test_protons_only_10mev(): ...
 - Test: `web/src/lib/freshness.test.ts`
 
 **Interfaces:**
-- Consumes: `loadJson`, `SpaceWeather`, `Manifest`.
+- Consumes: `loadSpaceWeather`, `SpaceWeatherPayload`, `Catalog.source`.
 - Produces:
   - `STALE_MINUTES = { swpc_wind: 45, swpc_mag: 45, swpc_protons: 45, swpc_kp: 360, celestrak: 2880 }`.
   - `freshness(src: SourceStatus, maxMin: number, now: Date): "live" | "stale" | "missing"`. Da `missing` si `ok` es false o si `latest_sample` es null.
@@ -342,7 +350,7 @@ def test_protons_only_10mev(): ...
   - Chips G y S con los colores NOAA, y un sparkline SVG de 24 h para la velocidad, Bz y Kp.
   - Cada valor lleva su `FreshnessBadge`, con la hora UTC de la muestra y el estado.
   - El encabezado dice "En vivo" solo si todas las fuentes de SWPC están en `live`. Si no, dice "Datos parciales".
-  - Se vuelve a pedir `spaceweather.json` y `manifest.json` cada 5 min.
+  - Se vuelve a pedir `/api/spaceweather` cada 5 min. La frescura del catálogo (`catalog.source`, umbral `celestrak`) se muestra en el pie o en la ficha.
 - [ ] **Step 6:** Hacer commit: `feat(web): panel de clima espacial con frescura`.
 
 ### Task 10: Web: i18n español/inglés
@@ -368,40 +376,56 @@ def test_protons_only_10mev(): ...
 - [ ] **Step 5:** Hacer `grep -rnE '>[A-Za-zÁ-ú][^<{]*<' web/src/ui`. No debe quedar texto visible fuera del i18n.
 - [ ] **Step 6:** Hacer commit: `feat(web): interfaz es/en`.
 
-### Task 11: Despliegue automático en GitHub Pages
+### Task 11: Despliegue en Vercel
 
 **Files:**
-- Create: `.github/workflows/live.yml`
-- Modify: `AGENTS.md` (sección "Estado actual": el repo ahora contiene `pipeline/`, `web/` y `docs/superpowers/`; el replanteo quedó definido en el spec)
+- Create: `api/spaceweather.py`, `api/refresh.py`, `vercel.json`, `.github/workflows/ci.yml`
+- Test: `pipeline/tests/test_api.py`
+- Modify: `AGENTS.md` (sección "Estado actual": el repo ahora contiene `api/`, `pipeline/`, `web/` y `docs/superpowers/`; el replanteo quedó definido en el spec)
 
 **Interfaces:**
-- Consumes: el comando `sentinel build` y `npm run build`.
+- Consumes: `build.spaceweather_payload`, el CLI `sentinel catalog` y `npm run build`.
+- Produces:
+  - `GET /api/spaceweather`: `class handler(BaseHTTPRequestHandler)`. Agrega `pipeline/src` a `sys.path` (calculado desde `__file__`) y responde 200 con `spaceweather_payload()`, `Content-Type: application/json` y `Cache-Control: public, s-maxage=300, stale-while-revalidate=600`. Responde 200 incluso con fuentes caídas.
+  - `GET /api/refresh`: si el header `Authorization` no es `Bearer $CRON_SECRET`, o si falta `CRON_SECRET`, responde 401. Si coincide, hace POST a `$DEPLOY_HOOK_URL` y responde 200 con `{"triggered": true}`, o 502 si el hook falla. Siempre con `Cache-Control: no-store`.
+  - Para testear sin red, cada módulo expone su lógica pura: `spaceweather.respond(fetch, now) -> tuple[int, dict[str, str], bytes]` y `refresh.respond(auth_header: str | None, env: Mapping[str, str], post: Callable[[str], int]) -> tuple[int, dict[str, str], bytes]`. El `handler` solo los llama.
 
-- [ ] **Step 1:** Configurar el workflow:
-  - Disparadores: `schedule: "*/15 * * * *"`, `workflow_dispatch` y `push` a `main`.
-  - `concurrency: pages` con `cancel-in-progress: false`.
-  - Pasos:
-    1. `astral-sh/setup-uv`.
-    2. `uv run python -m sentinel build --out ../web/public/data`, con `working-directory: pipeline`.
-    3. `setup-node@v4` (Node 22).
-    4. `npm ci && npx vitest run && npm run build` en `web`.
-    5. `actions/upload-pages-artifact` con `web/dist`.
-    6. `actions/deploy-pages`.
-  - Antes del build, correr también `uv run pytest`.
-  - Si el pipeline falla del todo, el job falla y queda publicada la versión anterior.
-- [ ] **Step 2:** Actualizar `AGENTS.md`.
-- [ ] **Step 3:** Hacer commit: `ci: despliegue en vivo a GitHub Pages`.
-- [ ] **Step 4 (usuario):** Hacer público el repo o usar Pro, y activar Pages con "GitHub Actions" como fuente. Luego hacer merge a `main` y disparar el workflow con `workflow_dispatch`.
-- [ ] **Step 5:** Verificar que `https://pxtroniwnl.github.io/cme-sentinel/` carga el globo con el catálogo, y que `data/manifest.json` tiene `generated_at` de menos de 20 min tras dos corridas del cron.
+- [ ] **Step 1: Test que falla** (`pipeline/tests/test_api.py`, que importa `api/*.py` con `importlib` por ruta)
+  - `test_spaceweather_cache_header_and_partial_ok`: `fetch` falla para Kp. Se espera status 200, `s-maxage=300` en `Cache-Control` y `sources.swpc_kp.ok is False` en el body.
+  - `test_refresh_rejects_without_secret`: devuelve 401 con `None`, con `"Bearer x"` cuando el secreto es `"y"`, y cuando `CRON_SECRET` falta en el env, aunque el header venga.
+  - `test_refresh_triggers_hook`: con el header correcto, `post` se llama una vez con `DEPLOY_HOOK_URL` y se espera 200.
+- [ ] **Step 2:** `cd pipeline && uv run pytest tests/test_api.py -v`. Debe fallar (FAIL).
+- [ ] **Step 3:** Implementar los dos handlers con stdlib (`urllib.request` para el POST).
+- [ ] **Step 4:** Correr los tests. Deben pasar (PASS).
+- [ ] **Step 5:** Escribir `vercel.json` con:
+  - `"buildCommand": "PYTHONPATH=pipeline/src python3 -m sentinel catalog --out web/public/data && cd web && npm ci && npm run build"`
+  - `"outputDirectory": "web/dist"`
+  - `"functions": {"api/*.py": {"excludeFiles": "{web/**,notebooks/**,docs/**,pipeline/tests/**}"}}`
+  - `"crons": [{"path": "/api/refresh", "schedule": "0 6 * * *"}]`
+  - `"headers"` para `/data/catalog.json` con `Cache-Control: public, max-age=3600`
+- [ ] **Step 6:** Escribir `.github/workflows/ci.yml`. Se dispara en `push` y `pull_request`. Usa `astral-sh/setup-uv` y `cd pipeline && uv run pytest`; después `setup-node@v4` (Node 22) y `cd web && npm ci && npx vitest run && npm run build`. No despliega.
+- [ ] **Step 7:** Actualizar `AGENTS.md`.
+- [ ] **Step 8:** Hacer commit: `feat: despliegue en Vercel (función clima espacial, cron diario, CI)`.
+- [ ] **Step 9 (con confirmación del usuario):**
+  1. Crear el proyecto en Vercel ligado al repo GitHub, con Root Directory en la raíz.
+  2. Crear un Deploy Hook para `main`.
+  3. Definir `DEPLOY_HOOK_URL` y `CRON_SECRET` (aleatorio de 32 bytes) en Production.
+- [ ] **Step 10:** Push de la rama, lo que genera un preview deploy. Verificar:
+  - El build termina bien. Esto valida el riesgo de que la imagen de build tenga `python3`; si no lo tiene, parar y reportar.
+  - `curl -sI <preview>/api/spaceweather` devuelve 200 con `s-maxage=300`.
+  - `curl -s -o /dev/null -w '%{http_code}' <preview>/api/refresh` devuelve `401`.
+  - `curl -s <preview>/data/catalog.json | python3 -c "import json,sys; print(len(json.load(sys.stdin)['objects']))"` devuelve más de 10000.
+  - El globo carga en el navegador.
 
 ## Verificación end-to-end
 
-- `cd pipeline && uv run pytest` y `cd web && npx vitest run` deben pasar en verde.
-- Hacer el smoke real de la Task 4, en el que las 5 fuentes deben dar `ok`.
-- Desde `npm run dev`, recorrer este flujo:
+- `cd pipeline && uv run pytest` y `cd web && npx vitest run` pasan en verde, y también en CI.
+- Smoke real de la Task 4: el catálogo tiene más de 10000 objetos y las 4 fuentes SWPC están en `ok`.
+- En el preview de Vercel:
   1. Buscar "ISS" y comprobar que la cámara vuela y se abre la ficha.
   2. Filtrar solo GEO y comprobar que queda el anillo.
   3. Poner la velocidad en ×100.
   4. Cambiar a inglés.
-  5. Cortar la red y recargar los datos: los badges deben pasar a stale/missing.
-- Comprobar unos 60 fps con el catálogo completo, medido con DevTools.
+  5. Comprobar que el panel dice "En vivo" y que las fechas son UTC.
+- Unos 60 fps con el catálogo completo, medido con DevTools.
+- `/api/refresh` sin el secreto devuelve 401.
