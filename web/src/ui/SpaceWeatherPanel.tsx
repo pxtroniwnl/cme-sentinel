@@ -111,9 +111,11 @@ export default function SpaceWeatherPanel({ catalog, compact }: Props) {
       </div>
     </div>
   );
-  const sparkOf = (rows: { t: string; v: number | null }[], label: string, zero?: boolean) => (
-    <Spark pts={rows.map((r) => ({ x: ts(r.t), y: r.v }))} label={`${label}, ${t("wxHours24")}`} zero={zero} />
-  );
+  const sparkOf = (rows: { t: string; v: number | null }[], label: string, zero?: boolean) => {
+    const pts = rows.map((r) => ({ x: ts(r.t), y: r.v }));
+    const end = pts.length ? pts[pts.length - 1].x : 0;
+    return <Spark pts={pts.filter((p) => p.x >= end - 864e5)} label={`${label}, ${t("wxHours24")}`} zero={zero} />;
+  };
   const view = (level: number | undefined, key: "swpc_kp" | "swpc_protons") =>
     sw && src ? scaleView(level ?? 0, freshness(src[key], STALE_MINUTES[key], now)) : { level: null, stale: false };
   const chip = (prefix: string, key: "swpc_kp" | "swpc_protons", level: number | undefined, label: string) => {
