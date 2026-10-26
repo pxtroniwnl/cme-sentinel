@@ -35,6 +35,11 @@ describe("filters", () => {
     expect(search(objs, "zzzz")).toEqual([]);
   });
 
+  it("query filters the mask by name", () => {
+    expect(Array.from(applyFilters(objs, { ...empty(), query: "iss" }))).toEqual([1, 0, 0]);
+    expect(Array.from(applyFilters(objs, { ...empty(), query: "ISS" }))).toEqual([1, 0, 0]);
+  });
+
   it('search "25544" finds ISS', () => {
     expect(search(objs, "25544")).toEqual([0]);
   });

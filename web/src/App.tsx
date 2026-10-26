@@ -134,6 +134,7 @@ export default function App() {
     () => (selected === null ? null : (layerRef.current?.positionOf(selected) ?? null)),
     [selected],
   );
+  const setQuery = useCallback((query: string) => setFilters((f) => (f.query === query ? f : { ...f, query })), []);
   const close = useCallback(() => select(null), [select]);
 
   return (
@@ -142,7 +143,7 @@ export default function App() {
       {failed && <div id="catalog-error" />}
       {cat && facets && (
         <div className="hud">
-          <SearchBox objs={cat.objects} onSelect={select} />
+          <SearchBox objs={cat.objects} onSelect={select} onQuery={setQuery} />
           <FilterPanel filters={filters} onChange={setFilters} count={count} {...facets} />
           {selected !== null && (
             <SatelliteCard obj={cat.objects[selected]} positionOf={positionOf} onClose={close} />

@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import type { CatalogObject } from "../data/types";
 import { search } from "../lib/filters";
 
@@ -8,14 +8,19 @@ const T = {
   none: "Sin resultados",
 };
 
-type Props = { objs: CatalogObject[]; onSelect: (i: number) => void };
+type Props = { objs: CatalogObject[]; onSelect: (i: number) => void; onQuery: (q: string) => void };
 
-export default function SearchBox({ objs, onSelect }: Props) {
+export default function SearchBox({ objs, onSelect, onQuery }: Props) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [cursor, setCursor] = useState(0);
   const listId = useId();
   const results = useMemo(() => search(objs, q), [objs, q]);
+
+  useEffect(() => {
+    const id = setTimeout(() => onQuery(q), 150);
+    return () => clearTimeout(id);
+  }, [q, onQuery]);
 
   const pick = (i: number) => {
     setOpen(false);
