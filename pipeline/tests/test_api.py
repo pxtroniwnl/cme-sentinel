@@ -1,0 +1,58 @@
+import importlib.util
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(f"api_{name}", ROOT / "api" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_spaceweather_cache_header_and_partial_ok():
+    sw = load("spaceweather")
+
+    def fetch(url):
+        if "k-index" in url:
+            raise sw.SourceError("caido")
+        return []
+
+    status, headers, body = sw.respond(fetch, lambda: datetime(2026, 10, 26, tzinfo=timezone.utc))
+    assert status == 200
+    assert "s-maxage=300" in headers["Cache-Control"]
+    assert json.loads(body)["sources"]["swpc_kp"]["ok"] is False
+
+
+def test_refresh_rejects_without_secret():
+    rf = load("refresh")
+    env = {"CRON_SECRET": "y", "DEPLOY_HOOK_URL": "http://h"}
+    post = lambda url: 200
+    assert rf.respond(None, env, post)[0] == 401
+    assert rf.respond("Bearer x", env, post)[0] == 401
+    assert rf.respond("Bearer y", {"DEPLOY_HOOK_URL": "http://h"}, post)[0] == 401
+    assert rf.respond("Bearer ", {"CRON_SECRET": "", "DEPLOY_HOOK_URL": "http://h"}, post)[0] == 401
+
+
+def test_refresh_triggers_hook():
+    rf = load("refresh")
+    calls = []
+    env = {"CRON_SECRET": "y", "DEPLOY_HOOK_URL": "http://h"}
+    status, headers, body = rf.respond("Bearer y", env, lambda u: calls.append(u) or 201)
+    assert status == 200 and calls == ["http://h"]
+    assert json.loads(body) == {"triggered": True}
+    assert headers["Cache-Control"] == "no-store"
+
+
+def test_refresh_hook_failure_is_502():
+    rf = load("refresh")
+    env = {"CRON_SECRET": "y", "DEPLOY_HOOK_URL": "http://h"}
+
+    def post(u):
+        raise OSError("http://h secreto")
+
+    status, _, body = rf.respond("Bearer y", env, post)
+    assert status == 502 and b"http://h" not in body

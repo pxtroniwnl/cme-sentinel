@@ -12,10 +12,13 @@ eyecciones de masa coronal del Sol afectan a los satélites en órbita. El
 
 ## Estado actual
 
-El proyecto **se está replanteando desde cero**. A propósito, el repo solo
-contiene:
+El replanteo quedó definido en el spec (`docs/superpowers/`). El repo contiene:
 
 - `README.md` — describe **únicamente el problema** (no la solución).
+- `api/` — funciones Python de Vercel (`spaceweather`, `refresh`).
+- `pipeline/` — catálogo y clima espacial (solo stdlib en runtime).
+- `web/` — visor 3D.
+- `docs/superpowers/` — spec y planes.
 - `notebooks/` — exploración y validación previas, se conservan como
   referencia.
 - `AGENTS.md` — este archivo.
