@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { loadSpaceWeather } from "../data/load";
 import type { Catalog, SpaceWeatherPayload } from "../data/types";
-import { STALE_MINUTES, freshness } from "../lib/freshness";
+import { STALE_MINUTES, freshness, formatSample, scaleView } from "../lib/freshness";
 import FreshnessBadge from "./FreshnessBadge";
 
 const T = {
@@ -17,6 +17,7 @@ const T = {
   g: "Tormenta geomagnética",
   s: "Radiación solar",
   none: "sin dato",
+  stale: "Dato viejo",
   hours24: "Últimas 24 h",
   catalog: "Catálogo orbital",
 };
@@ -69,9 +70,9 @@ const num = (v: number | null | undefined, digits = 0) =>
 
 const t = (s: string) => new Date(/Z|[+-]\d\d:?\d\d$/.test(s) ? s : `${s}Z`).getTime();
 
-type Props = { catalog: Catalog };
+type Props = { catalog: Catalog; compact?: boolean };
 
-export default function SpaceWeatherPanel({ catalog }: Props) {
+export default function SpaceWeatherPanel({ catalog, compact }: Props) {
   const [sw, setSw] = useState<SpaceWeatherPayload | null>(null);
   const [now, setNow] = useState(() => new Date());
 
@@ -111,7 +112,7 @@ export default function SpaceWeatherPanel({ catalog }: Props) {
     spark?: React.ReactNode,
     neg?: boolean,
   ) => (
-    <div className="wx-row" key={name}>
+    <div className={`wx-row${name === T.density || name === T.bt ? " extra" : ""}`} key={name}>
       <div className="wx-head">
         <span>{name}</span>
         <FreshnessBadge src={src?.[key]} maxMin={STALE_MINUTES[key]} now={now} />
@@ -126,28 +127,39 @@ export default function SpaceWeatherPanel({ catalog }: Props) {
   const sparkOf = (rows: { t: string; v: number | null }[], label: string, zero?: boolean) => (
     <Spark pts={rows.map((r) => ({ x: t(r.t), y: r.v }))} label={`${label}, ${T.hours24}`} zero={zero} />
   );
-  const g = sw && src && freshness(src.swpc_kp, STALE_MINUTES.swpc_kp, now) !== "missing" ? sw.status.g : null;
-  const s = sw && src && freshness(src.swpc_protons, STALE_MINUTES.swpc_protons, now) !== "missing" ? sw.status.s : null;
-  const chip = (prefix: string, level: number | null, label: string) => (
-    <span
-      className="scale"
-      style={{ background: level === null ? "transparent" : NOAA[level], color: level && level < 3 ? "#111" : "#fff" }}
-      title={label}
-    >
-      {prefix}
-      {level ?? "–"}
-    </span>
-  );
+  const view = (level: number | undefined, key: "swpc_kp" | "swpc_protons") =>
+    sw && src ? scaleView(level ?? 0, freshness(src[key], STALE_MINUTES[key], now)) : { level: null, stale: false };
+  const chip = (prefix: string, key: "swpc_kp" | "swpc_protons", level: number | undefined, label: string) => {
+    const v = view(level, key);
+    const sample = src?.[key].latest_sample;
+    return (
+      <span className="scale-wrap">
+        <span
+          className={`scale${v.stale ? " stale" : ""}`}
+          style={{ background: v.level === null ? "transparent" : NOAA[v.level], color: v.level && v.level < 3 ? "#111" : "#fff" }}
+          title={label}
+        >
+          {prefix}
+          {v.level ?? "–"}
+        </span>
+        {v.stale && sample && (
+          <small className="fresh stale">
+            {T.stale} · {formatSample(sample, now)}
+          </small>
+        )}
+      </span>
+    );
+  };
 
   return (
-    <aside className="panel weather" aria-label={T.title}>
+    <aside className={`panel weather${compact ? " compact" : ""}`} aria-label={T.title}>
       <header>
         <h2>{T.title}</h2>
         <span className={`state ${allLive ? "live" : "partial"}`}>{allLive ? T.live : T.partial}</span>
       </header>
       <div className="scales">
-        {chip("G", g, T.g)}
-        {chip("S", s, T.s)}
+        {chip("G", "swpc_kp", sw?.status.g, T.g)}
+        {chip("S", "swpc_protons", sw?.status.s, T.s)}
       </div>
       {row(T.speed, num(L?.speed), "km/s", "swpc_wind", sparkOf(wind.map((w) => ({ t: w.t, v: w.speed })), T.speed))}
       {row(T.density, num(L?.density, 1), "p/cm³", "swpc_wind")}
@@ -170,7 +182,7 @@ export default function SpaceWeatherPanel({ catalog }: Props) {
       {row(T.protons, num(L?.protons10, 2), "pfu", "swpc_protons")}
       <footer>
         <span>{T.catalog}</span>
-        <FreshnessBadge src={catalog.source} maxMin={STALE_MINUTES.celestrak} now={now} />
+        <FreshnessBadge catalog src={catalog.source} maxMin={STALE_MINUTES.celestrak} now={now} />
       </footer>
     </aside>
   );

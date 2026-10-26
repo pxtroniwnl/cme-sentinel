@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SourceStatus } from "../data/types";
-import { STALE_MINUTES, freshness } from "./freshness";
+import { STALE_MINUTES, formatSample, freshness, scaleView } from "./freshness";
 
 const now = new Date("2026-10-26T12:00:00Z");
 const src = (latest_sample: string | null, ok = true): SourceStatus => ({
@@ -27,5 +27,20 @@ describe("freshness", () => {
   });
   it("umbrales", () => {
     expect(STALE_MINUTES).toEqual({ swpc_wind: 45, swpc_mag: 45, swpc_protons: 45, swpc_kp: 360, celestrak: 2880 });
+  });
+});
+
+describe("scaleView", () => {
+  it("oculta si falta, marca viejo si es stale", () => {
+    expect(scaleView(3, "missing")).toEqual({ level: null, stale: false });
+    expect(scaleView(3, "stale")).toEqual({ level: 3, stale: true });
+    expect(scaleView(0, "live")).toEqual({ level: 0, stale: false });
+  });
+});
+
+describe("formatSample", () => {
+  it("solo hora si es reciente, con fecha si pasa de 24 h", () => {
+    expect(formatSample("2026-10-26T11:50:00Z", now)).toBe("11:50 UTC");
+    expect(formatSample("2026-10-25T11:50:00Z", now)).toBe("25 oct 11:50 UTC");
   });
 });

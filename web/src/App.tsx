@@ -146,10 +146,12 @@ export default function App() {
         <div className="hud">
           <SearchBox objs={cat.objects} onSelect={select} onQuery={setQuery} />
           <FilterPanel filters={filters} onChange={setFilters} count={count} {...facets} />
-          <SpaceWeatherPanel catalog={cat} />
-          {selected !== null && (
-            <SatelliteCard obj={cat.objects[selected]} positionOf={positionOf} onClose={close} />
-          )}
+          <div className="side">
+            {selected !== null && (
+              <SatelliteCard obj={cat.objects[selected]} positionOf={positionOf} onClose={close} />
+            )}
+            <SpaceWeatherPanel catalog={cat} compact={selected !== null} />
+          </div>
         </div>
       )}
     </>

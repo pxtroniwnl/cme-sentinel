@@ -18,3 +18,17 @@ export function freshness(src: SourceStatus, maxMin: number, now: Date): Freshne
   if (Number.isNaN(t)) return "missing";
   return (now.getTime() - t) / 60000 <= maxMin ? "live" : "stale";
 }
+
+export function scaleView(level: number, f: Freshness): { level: number | null; stale: boolean } {
+  return f === "missing" ? { level: null, stale: false } : { level, stale: f === "stale" };
+}
+
+const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+export function formatSample(s: string, now: Date, withDateAfterH = 24): string {
+  const d = parseUtc(s);
+  const iso = d.toISOString();
+  const time = `${iso.slice(11, 16)} UTC`;
+  if ((now.getTime() - d.getTime()) / 3.6e6 <= withDateAfterH) return time;
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${time}`;
+}
