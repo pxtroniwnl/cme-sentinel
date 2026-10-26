@@ -6,3 +6,6 @@ __pycache__/
 *.pyc
 *.parquet
 .ipynb_checkpoints/
+node_modules/
+web/dist/
+web/public/data/
