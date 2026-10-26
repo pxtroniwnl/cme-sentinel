@@ -38,6 +38,7 @@ The research question is whether historical data can show that CMEs really affec
 - **The browser never calls NASA or NOAA directly.** Everything goes through the backend, either as a static artifact or as a cached function.
 - **Fast data** (space weather, CMEs) comes from serverless functions that call the source on demand. The CDN caches the responses, so each source is queried at most a few times an hour no matter how many visitors there are.
 - **Slow data** (the satellite catalog, about 17k objects) is generated during the build. A daily Vercel cron calls `api/refresh.py`, which fires a deploy hook and rebuilds the catalog. If CelesTrak is down, the build fails and the previous deployment keeps serving.
+- **Curated cases** (Gannon 2024, Starlink 2022 and others) are fetched once from DONKI with `python -m sentinel cases --out backend/data/cases.json`, committed, and copied into `frontend/public/data/` at build time.
 - **Freshness is visible.** Every source reports `ok`, `fetched_at` and `latest_sample`, and the UI marks stale data instead of calling it "live".
 - **Science rules:**
   - Estimated risk and measured effect are never mixed.
@@ -50,7 +51,8 @@ The research question is whether historical data can show that CMEs really affec
 api/            Vercel function entry points (thin: they only import backend/).
                 Vercel requires Python functions to live in a root-level api/.
 backend/        Python package `sentinel` (src layout, stdlib only at runtime)
-  src/sentinel/ catalog, orbital regime, space weather, DONKI CMEs, CLI
+  src/sentinel/ catalog, orbital regime, space weather, DONKI CMEs, curated cases, CLI
+  data/         cases.json: curated CME cases, committed so they work when DONKI is down
   tests/        pytest suite with recorded fixtures
 frontend/       Vite + React + TypeScript + CesiumJS
   src/globe/    Cesium viewer, satellite layer, CME rendering
@@ -83,6 +85,8 @@ The site deploys to Vercel on the Hobby plan. A push to `main` deploys to produc
 
 - `CRON_SECRET`: Vercel sends it as a bearer token on the daily cron call.
 - `DEPLOY_HOOK_URL`: the deploy hook that rebuilds the catalog.
+
+`NASA_API_KEY` is optional: `api/cme.py` uses it only when the primary DONKI endpoint fails and it falls back to `api.nasa.gov` (otherwise `DEMO_KEY`).
 
 GitHub Actions only runs the tests and the build.
 

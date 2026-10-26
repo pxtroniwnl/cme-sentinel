@@ -29,6 +29,37 @@ def test_spaceweather_cache_header_and_partial_ok():
     assert json.loads(body)["sources"]["swpc_kp"]["ok"] is False
 
 
+def test_cme_status_codes_and_headers():
+    cme = load("cme")
+    now = lambda: datetime(2026, 10, 26, 12, tzinfo=timezone.utc)
+    urls = []
+
+    def fetch(url):
+        urls.append(url)
+        return []
+
+    status, headers, body = cme.respond("", fetch, now)
+    assert status == 200
+    assert headers["Cache-Control"] == "public, s-maxage=1800, stale-while-revalidate=3600"
+    p = json.loads(body)
+    assert (p["start"], p["end"]) == ("2026-09-26", "2026-10-26")
+    assert "startDate=2026-09-26&endDate=2026-10-26" in urls[0]
+
+    status, _, body = cme.respond("start=2024-05-08&end=2024-05-12", fetch, now)
+    assert status == 200 and json.loads(body)["start"] == "2024-05-08"
+
+    for q in ("start=2024-01-01&end=2024-03-01", "start=abc", "start=2009-01-01&end=2009-01-02"):
+        status, headers, body = cme.respond(q, fetch, now)
+        assert status == 400 and headers["Cache-Control"] == "no-store" and "error" in json.loads(body)
+
+    def down(url):
+        raise SourceError("caido")
+
+    status, headers, body = cme.respond("start=2024-05-08&end=2024-05-12", down, now)
+    assert status == 200 and json.loads(body)["source"]["ok"] is False
+    assert headers["Cache-Control"] == "public, s-maxage=60"
+
+
 def test_refresh_rejects_without_secret():
     rf = load("refresh")
     env = {"CRON_SECRET": "y", "DEPLOY_HOOK_URL": "http://h"}

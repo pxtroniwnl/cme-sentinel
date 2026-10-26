@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import datetime, timezone
+import re
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Callable
 
 from sentinel.catalog import build_catalog
+from sentinel.donki import normalize_cmes, normalize_storms
 from sentinel.http import SourceError, get_json, get_text
 from sentinel.spaceweather import (
     _iso, _parse, aggregate_wind, build_spaceweather, kp_series, protons10_series,
@@ -20,6 +23,12 @@ SWPC = {
     "swpc_kp": "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json",
     "swpc_protons": "https://services.swpc.noaa.gov/json/goes/primary/integral-protons-1-day.json",
 }
+
+
+DONKI_PRIMARY = "https://ccmc.gsfc.nasa.gov/DONKI/WS/get/{kind}?startDate={start}&endDate={end}"
+DONKI_FALLBACK = "https://api.nasa.gov/DONKI/{kind}?startDate={start}&endDate={end}&api_key={key}"
+DONKI_FIRST = date(2010, 1, 1)
+DONKI_MAX_DAYS = 31
 
 
 def default_fetch(url: str):
@@ -86,3 +95,64 @@ def spaceweather_payload(fetch: Callable[[str], object] = default_fetch,
     out["generated_at"] = _iso(t)
     out["sources"] = sources
     return out
+
+
+def donki_fetch(url: str, timeout: float = 60):
+    text = get_text(url, timeout)
+    try:
+        return json.loads(text) if text.strip() else []
+    except ValueError as e:
+        raise SourceError(f"{url}: respuesta no es JSON") from e
+
+
+def check_window(start: str, end: str) -> tuple[date, date]:
+    try:
+        if not (re.fullmatch(r"\d{4}-\d{2}-\d{2}", start) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", end)):
+            raise ValueError
+        s, e = date.fromisoformat(start), date.fromisoformat(end)
+    except (TypeError, ValueError):
+        raise ValueError("start y end deben ser YYYY-MM-DD") from None
+    if s < DONKI_FIRST:
+        raise ValueError(f"start debe ser >= {DONKI_FIRST.isoformat()}")
+    if e < s:
+        raise ValueError("end debe ser >= start")
+    if (e - s).days > DONKI_MAX_DAYS:
+        raise ValueError(f"la ventana no puede superar {DONKI_MAX_DAYS} días")
+    return s, e
+
+
+def _donki(fetch, kind, normalize, start, end, t):
+    key = os.environ.get("NASA_API_KEY") or "DEMO_KEY"
+    errors = []
+    for tpl in (DONKI_PRIMARY, DONKI_FALLBACK):
+        url = tpl.format(kind=kind, start=start, end=end, key=key)
+        try:
+            rows = fetch(url)
+            if not isinstance(rows, list):
+                raise SourceError(f"{url}: respuesta no es una lista")
+            items = normalize(rows)
+            starts = [i["start"] for i in items if i["start"]]
+            return items, _status(t, True, max(starts, default=None))
+        except (SourceError, ValueError, TypeError, KeyError, AttributeError) as e:
+            errors.append(str(e).replace(key, "***"))
+    return [], _status(t, False, error="; ".join(errors))
+
+
+def cme_payload(fetch: Callable[[str], object], start: str, end: str,
+                now: Callable[[], datetime] = utcnow) -> dict:
+    s, e = check_window(start, end)
+    t = now()
+    with ThreadPoolExecutor(2) as ex:
+        cmes = ex.submit(_donki, fetch, "CME", normalize_cmes, s.isoformat(), e.isoformat(), t)
+        storms = ex.submit(_donki, fetch, "GST", normalize_storms, s.isoformat(), e.isoformat(), t)
+        cmes, source = cmes.result()
+        storms, storms_source = storms.result()
+    return {
+        "generated_at": _iso(t),
+        "start": s.isoformat(),
+        "end": e.isoformat(),
+        "source": source,
+        "cmes": cmes,
+        "storms_source": storms_source,
+        "storms": storms,
+    }
