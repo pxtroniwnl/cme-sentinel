@@ -105,7 +105,7 @@ def donki_fetch(url: str, timeout: float = 60):
         raise SourceError(f"{url}: respuesta no es JSON") from e
 
 
-def check_window(start: str, end: str) -> tuple[date, date]:
+def check_window(start: str, end: str, today: date) -> tuple[date, date]:
     try:
         if not (re.fullmatch(r"\d{4}-\d{2}-\d{2}", start) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", end)):
             raise ValueError
@@ -114,6 +114,8 @@ def check_window(start: str, end: str) -> tuple[date, date]:
         raise ValueError("start y end deben ser YYYY-MM-DD") from None
     if s < DONKI_FIRST:
         raise ValueError(f"start debe ser >= {DONKI_FIRST.isoformat()}")
+    if s > today:
+        raise ValueError("start no puede ser posterior a hoy (UTC)")
     if e < s:
         raise ValueError("end debe ser >= start")
     if (e - s).days > DONKI_MAX_DAYS:
@@ -140,8 +142,8 @@ def _donki(fetch, kind, normalize, start, end, t):
 
 def cme_payload(fetch: Callable[[str], object], start: str, end: str,
                 now: Callable[[], datetime] = utcnow) -> dict:
-    s, e = check_window(start, end)
     t = now()
+    s, e = check_window(start, end, t.date())
     with ThreadPoolExecutor(2) as ex:
         cmes = ex.submit(_donki, fetch, "CME", normalize_cmes, s.isoformat(), e.isoformat(), t)
         storms = ex.submit(_donki, fetch, "GST", normalize_storms, s.isoformat(), e.isoformat(), t)

@@ -1,6 +1,6 @@
 import json
 import sys
-from datetime import timedelta
+from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -17,15 +17,16 @@ def fetch(url):
 def respond(query, fetch, now):
     q = parse_qs(query)
     today = now().date()
-    start = q.get("start", [(today - timedelta(days=30)).isoformat()])[0]
-    end = q.get("end", [today.isoformat()])[0]
     try:
+        start = q.get("start", [(today - timedelta(days=30)).isoformat()])[0]
+        end = q["end"][0] if "end" in q else \
+            min(date.fromisoformat(start) + timedelta(days=30), today).isoformat()
         payload = cme_payload(fetch, start, end, now)
     except ValueError as e:
         return 400, {"Content-Type": "application/json", "Cache-Control": "no-store"}, \
             json.dumps({"error": str(e)}).encode()
-    cache = "public, s-maxage=1800, stale-while-revalidate=3600" if payload["source"]["ok"] \
-        else "public, s-maxage=60"
+    ok = payload["source"]["ok"] and payload["storms_source"]["ok"]
+    cache = "public, s-maxage=1800, stale-while-revalidate=3600" if ok else "public, s-maxage=60"
     return 200, {"Content-Type": "application/json", "Cache-Control": cache}, json.dumps(payload).encode()
 
 

@@ -59,6 +59,26 @@ def test_cme_status_codes_and_headers():
     assert status == 200 and json.loads(body)["source"]["ok"] is False
     assert headers["Cache-Control"] == "public, s-maxage=60"
 
+    def gst_down(url):
+        if "GST" in url:
+            raise SourceError("caido")
+        return []
+
+    status, headers, body = cme.respond("start=2024-05-08&end=2024-05-12", gst_down, now)
+    p = json.loads(body)
+    assert status == 200 and p["source"]["ok"] and p["storms_source"]["ok"] is False
+    assert headers["Cache-Control"] == "public, s-maxage=60"
+
+
+def test_cme_start_only_defaults_end():
+    cme = load("cme")
+    now = lambda: datetime(2026, 10, 26, 12, tzinfo=timezone.utc)
+    for q, end in (("start=2024-05-01", "2024-05-31"), ("start=2026-10-20", "2026-10-26")):
+        status, _, body = cme.respond(q, lambda url: [], now)
+        assert status == 200 and json.loads(body)["end"] == end
+    assert cme.respond("start=2026-11-01", lambda url: [], now)[0] == 400
+    assert cme.respond("start=nope", lambda url: [], now)[0] == 400
+
 
 def test_refresh_rejects_without_secret():
     rf = load("refresh")

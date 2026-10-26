@@ -41,7 +41,9 @@ def normalize_cmes(raw: list) -> list[dict]:
             continue
         a = _analysis(c)
         enlil = [e for e in (a.get("enlilList") or []) if isinstance(e, dict)]
-        arrivals = sorted(t for t in (_ts(e.get("estimatedShockArrivalTime")) for e in enlil) if t)
+        runs = sorted(((_ts(e.get("modelCompletionTime")) or "", _ts(e.get("estimatedShockArrivalTime")))
+                       for e in enlil), key=lambda r: r[0])
+        arrivals = [arrival for _, arrival in runs if arrival]
         out.append({
             "id": c["activityID"],
             "start": _ts(c.get("startTime")),
@@ -52,7 +54,7 @@ def normalize_cmes(raw: list) -> list[dict]:
             "speed": _num(a.get("speed")),
             "type": a.get("type") if isinstance(a.get("type"), str) else None,
             "earth_directed": bool(arrivals) or any(e.get("isEarthGB") is True for e in enlil),
-            "earth_arrival": arrivals[0] if arrivals else None,
+            "earth_arrival": arrivals[-1] if arrivals else None,
             "linked": _linked(c),
             "note": _note(c.get("note")),
         })

@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-10-26T23:02:45Z",
+ "generated_at": "2026-10-26T23:08:53Z",
  "cases": [
   {
    "id": "gannon-2024",
@@ -505,7 +505,7 @@
      "speed": 870.0,
      "type": "C",
      "earth_directed": true,
-     "earth_arrival": "2024-05-10T12:14:00Z",
+     "earth_arrival": "2024-05-10T12:50:00Z",
      "linked": [
       "2024-05-08T04:20:00-FLR-001",
       "2024-05-08T04:37:00-FLR-001",
@@ -528,7 +528,7 @@
      "speed": 776.0,
      "type": "C",
      "earth_directed": true,
-     "earth_arrival": "2024-05-10T12:19:00Z",
+     "earth_arrival": "2024-05-10T12:50:00Z",
      "linked": [
       "2024-05-08T11:26:00-FLR-001",
       "2024-05-10T13:35:00-SEP-001",
@@ -616,7 +616,7 @@
      "speed": 895.0,
      "type": "C",
      "earth_directed": true,
-     "earth_arrival": "2024-05-11T07:55:00Z",
+     "earth_arrival": "2024-05-12T03:09:00Z",
      "linked": [
       "2024-05-09T17:23:00-FLR-001",
       "2024-05-10T13:35:00-SEP-001",
@@ -697,7 +697,7 @@
      "speed": 717.0,
      "type": "C",
      "earth_directed": true,
-     "earth_arrival": "2024-05-13T07:34:00Z",
+     "earth_arrival": "2024-05-13T12:23:00Z",
      "linked": [],
      "note": "A narrow faint CME to the south with an uncertain source. It might be associated with some eruptive activities occurring along a very long filament centered loosely around S35E01 to the east of AR 36…"
     },
@@ -711,7 +711,7 @@
      "speed": 445.0,
      "type": "S",
      "earth_directed": true,
-     "earth_arrival": "2024-05-13T07:34:00Z",
+     "earth_arrival": "2024-05-13T12:23:00Z",
      "linked": [],
      "note": "Super faint halo in C2 only (covered by gap in STA). Possible source is the eruption of the large filament to the S of disk center after 2024-05-10T21Z."
     },
@@ -725,7 +725,7 @@
      "speed": 1263.0,
      "type": "O",
      "earth_directed": true,
-     "earth_arrival": "2024-05-13T04:59:00Z",
+     "earth_arrival": "2024-05-13T12:23:00Z",
      "linked": [
       "2024-05-11T01:10:00-FLR-001",
       "2024-05-11T02:10:00-SEP-001",
@@ -1592,7 +1592,7 @@
      "speed": 555.0,
      "type": "C",
      "earth_directed": true,
-     "earth_arrival": "2022-02-09T22:30:00Z",
+     "earth_arrival": "2022-02-09T23:08:00Z",
      "linked": [
       "2022-02-06T11:45:00-FLR-001",
       "2022-02-09T20:10:00-IPS-001",
@@ -2538,7 +2538,7 @@
      "speed": 963.0,
      "type": "C",
      "earth_directed": true,
-     "earth_arrival": "2024-10-04T00:37:00Z",
+     "earth_arrival": "2024-10-04T00:41:00Z",
      "linked": [
       "2024-10-01T21:58:00-FLR-001"
      ],

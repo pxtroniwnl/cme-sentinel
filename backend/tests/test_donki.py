@@ -1,3 +1,4 @@
+import http.client
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -5,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from sentinel import build, cases
+from sentinel import http as sentinel_http
 from sentinel.__main__ import main
 from sentinel.donki import normalize_cmes, normalize_storms
 from sentinel.http import SourceError
@@ -24,7 +26,7 @@ def test_normalize_recorded_cmes():
     assert (gannon["lat"], gannon["lon"], gannon["half_angle"], gannon["speed"]) == (-7.0, 9.0, 43.0, 870.0)
     assert gannon["type"] == "C"
     assert gannon["earth_directed"] is True
-    assert gannon["earth_arrival"] == "2024-05-10T12:14:00Z"
+    assert gannon["earth_arrival"] == "2024-05-10T12:50:00Z"
     assert "2024-05-10T15:00:00-GST-001" in gannon["linked"]
     assert gannon["note"] and len(gannon["note"]) <= 200
     empty = cmes[2]
@@ -43,8 +45,15 @@ def test_normalize_tolerates_broken_input():
                          None]},
         {"activityID": "B", "linkedEvents": None, "cmeAnalyses": [
             {"isMostAccurate": True, "speed": "fast", "enlilList": [{"isEarthGB": True}]}]},
+        {"activityID": "C", "cmeAnalyses": [{"isMostAccurate": True, "enlilList": [
+            {"modelCompletionTime": "2024-05-09T00:00Z", "estimatedShockArrivalTime": "2024-05-12T00:00Z"},
+            {"modelCompletionTime": "2024-05-10T00:00Z", "estimatedShockArrivalTime": "2024-05-11T00:00Z"},
+            {"modelCompletionTime": "2024-05-11T00:00Z", "estimatedShockArrivalTime": None},
+            {"modelCompletionTime": "2024-05-11T00:00Z"},
+        ]}]},
     ]
-    a, b = normalize_cmes(raw)
+    a, b, c = normalize_cmes(raw)
+    assert c["earth_arrival"] == "2024-05-11T00:00:00Z" and c["earth_directed"] is True
     assert a["start"] is None and a["speed"] == 500.0 and a["lat"] == 1.0 and a["linked"] == ["X"]
     assert b["speed"] is None and b["earth_directed"] is True and b["earth_arrival"] is None and b["linked"] == []
 
@@ -59,15 +68,17 @@ def test_normalize_storms():
 @pytest.mark.parametrize("start,end", [
     ("2024-5-1", "2024-05-02"), ("20240501", "20240502"), ("2009-12-31", "2010-01-02"),
     ("2024-05-10", "2024-05-09"), ("2024-01-01", "2024-02-02"), ("2024-02-30", "2024-03-01"), (None, "2024-01-01"),
+    ("2026-10-27", "2026-10-28"),
 ])
 def test_invalid_window(start, end):
     with pytest.raises(ValueError):
-        build.check_window(start, end)
+        build.check_window(start, end, NOW.date())
 
 
 def test_valid_window_edges():
-    build.check_window("2010-01-01", "2010-02-01")
-    build.check_window("2024-05-10", "2024-05-10")
+    build.check_window("2010-01-01", "2010-02-01", NOW.date())
+    build.check_window("2024-05-10", "2024-05-10", NOW.date())
+    build.check_window("2026-10-26", "2026-10-30", NOW.date())
 
 
 def fake(down=()):
@@ -124,26 +135,37 @@ def test_donki_fetch_empty_body(monkeypatch):
         build.donki_fetch("u")
 
 
-def test_cases_cli(tmp_path, monkeypatch):
+def test_write_cases(tmp_path):
     fetch, _ = fake()
-    monkeypatch.setattr(cases.write_cases, "__defaults__", (fetch, lambda: NOW))
     out = tmp_path / "x" / "cases.json"
-    assert main(["cases", "--out", str(out)]) == 0
+    r = cases.write_cases(out, fetch, lambda: NOW)
     saved = json.loads(out.read_text(encoding="utf-8"))
-    assert saved["generated_at"] == "2026-10-26T12:00:00Z"
+    assert saved == r and saved["generated_at"] == "2026-10-26T12:00:00Z"
     assert [c["id"] for c in saved["cases"]] == [c["id"] for c in cases.CASES]
     assert all(len(c["cmes"]) == 3 and c["storms"] and c["summary_es"] and c["summary_en"] for c in saved["cases"])
 
 
 def test_cases_cli_source_down(tmp_path, monkeypatch):
-    fetch, _ = fake(down=("CME",))
-    monkeypatch.setattr(cases.write_cases, "__defaults__", (fetch, lambda: NOW))
+    def down(url, timeout):
+        raise SourceError(f"{url}: caído")
+
+    monkeypatch.setattr(build, "get_text", down)
     out = tmp_path / "cases.json"
     assert main(["cases", "--out", str(out)]) == 1
     assert not out.exists()
 
 
+def test_truncated_response_is_source_error(monkeypatch):
+    def urlopen(req, timeout):
+        raise http.client.IncompleteRead(b"[{", 100)
+
+    monkeypatch.setattr(sentinel_http.urllib.request, "urlopen", urlopen)
+    p = build.cme_payload(build.donki_fetch, "2024-05-08", "2024-05-12", lambda: NOW)
+    assert p["source"]["ok"] is False and p["cmes"] == []
+    assert "IncompleteRead" in p["source"]["error"]
+
+
 def test_case_windows_are_valid():
     for c in cases.CASES:
-        build.check_window(c["start"], c["end"])
+        build.check_window(c["start"], c["end"], NOW.date())
         assert c["start"] <= c["focus"] <= c["end"]

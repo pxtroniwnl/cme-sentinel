@@ -1,3 +1,4 @@
+import http.client
 import json
 import urllib.request
 
@@ -13,7 +14,7 @@ def _get(url, timeout):
             if r.status != 200:
                 raise SourceError(f"{url}: status {r.status}")
             return r.read()
-    except OSError as e:
+    except (OSError, http.client.HTTPException) as e:
         raise SourceError(f"{url}: {e}") from e
 
 
