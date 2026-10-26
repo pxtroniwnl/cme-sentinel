@@ -6,7 +6,9 @@ from typing import Callable
 
 from sentinel.catalog import build_catalog
 from sentinel.http import SourceError, get_json, get_text
-from sentinel.spaceweather import _iso, _parse, build_spaceweather
+from sentinel.spaceweather import (
+    _iso, _parse, aggregate_wind, build_spaceweather, kp_series, protons10_series,
+)
 
 GP_URL = "https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=json"
 SATCAT_URL = "https://celestrak.org/pub/satcat.csv"
@@ -31,8 +33,16 @@ def _status(now, ok, latest=None, error=None) -> dict:
 
 
 def _newest(rows, key) -> str | None:
-    times = [_parse(r[key]) for r in rows if isinstance(r, dict) and r.get(key)]
+    times = [_parse(r[key]) for r in rows]
     return _iso(max(times)) if times else None
+
+
+CHECKS = {
+    "swpc_wind": lambda rows: aggregate_wind(rows, []),
+    "swpc_mag": lambda rows: aggregate_wind([], rows),
+    "swpc_kp": kp_series,
+    "swpc_protons": protons10_series,
+}
 
 
 def write_catalog(out_dir: Path, fetch: Callable[[str], object] = default_fetch,
@@ -60,11 +70,13 @@ def spaceweather_payload(fetch: Callable[[str], object] = default_fetch,
     for name, url in SWPC.items():
         try:
             rows = fetch(url)
-            if not isinstance(rows, list):
-                raise SourceError(f"{url}: respuesta no es una lista")
+            if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+                raise SourceError(f"{url}: respuesta no es una lista de objetos")
+            latest = _newest(rows, "time_tag")
+            CHECKS[name](rows)
             data[name] = rows
-            sources[name] = _status(t, True, _newest(rows, "time_tag"))
-        except SourceError as e:
+            sources[name] = _status(t, True, latest)
+        except (SourceError, ValueError, TypeError, KeyError) as e:
             data[name] = []
             sources[name] = _status(t, False, error=str(e))
     out = build_spaceweather(data["swpc_wind"], data["swpc_mag"], data["swpc_kp"], data["swpc_protons"])

@@ -40,7 +40,6 @@ def test_write_catalog(tmp_path):
 
 
 def test_catalog_down_exits_nonzero(tmp_path, monkeypatch):
-    monkeypatch.setattr(build, "default_fetch", fake(down=(build.GP_URL,)))
     monkeypatch.setattr(build.write_catalog, "__defaults__", (fake(down=(build.GP_URL,)), build.utcnow))
     assert main(["catalog", "--out", str(tmp_path)]) == 1
     assert not (tmp_path / "catalog.json").exists()
@@ -72,3 +71,18 @@ def test_default_fetch_dispatch(monkeypatch):
     monkeypatch.setattr(build, "get_json", lambda u: "json")
     assert build.default_fetch("x.csv") == "text"
     assert build.default_fetch("x.json") == "json"
+
+
+@pytest.mark.parametrize("bad", [{"time_tag": "garbage", "Kp": 3}, {"Kp": 3}, "x"])
+def test_malformed_feed_marks_source_down(bad):
+    kp = build.SWPC["swpc_kp"]
+    base = fake()
+
+    def fetch(url):
+        return BY_URL[kp] + [bad] if url == kp else base(url)
+
+    p = build.spaceweather_payload(fetch, lambda: NOW)
+    assert p["sources"]["swpc_kp"]["ok"] is False
+    assert p["sources"]["swpc_kp"]["error"]
+    assert all(p["sources"][k]["ok"] for k in ("swpc_wind", "swpc_mag", "swpc_protons"))
+    assert p["latest"]["kp"] is None
