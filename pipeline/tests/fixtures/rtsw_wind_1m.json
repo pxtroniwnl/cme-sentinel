@@ -1,0 +1,422 @@
+[
+ {
+  "time_tag": "2026-10-26T18:26:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 371.19,
+  "proton_density": 6.67
+ },
+ {
+  "time_tag": "2026-10-26T18:25:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 363.4,
+  "proton_density": 5.07
+ },
+ {
+  "time_tag": "2026-10-26T18:25:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 371.46,
+  "proton_density": 6.97
+ },
+ {
+  "time_tag": "2026-10-26T18:24:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 363.8,
+  "proton_density": 4.43
+ },
+ {
+  "time_tag": "2026-10-26T18:24:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 371.47,
+  "proton_density": 7.0
+ },
+ {
+  "time_tag": "2026-10-26T18:22:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 359.4,
+  "proton_density": 4.24
+ },
+ {
+  "time_tag": "2026-10-26T18:22:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 372.94,
+  "proton_density": 6.72
+ },
+ {
+  "time_tag": "2026-10-26T18:21:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 358.9,
+  "proton_density": 4.37
+ },
+ {
+  "time_tag": "2026-10-26T18:21:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 373.33,
+  "proton_density": 6.58
+ },
+ {
+  "time_tag": "2026-10-26T18:19:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 374.29,
+  "proton_density": 6.84
+ },
+ {
+  "time_tag": "2026-10-26T18:19:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 357.8,
+  "proton_density": 3.76
+ },
+ {
+  "time_tag": "2026-10-26T18:18:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 374.12,
+  "proton_density": 6.79
+ },
+ {
+  "time_tag": "2026-10-26T18:18:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 356.2,
+  "proton_density": 3.53
+ },
+ {
+  "time_tag": "2026-10-26T18:17:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 357.2,
+  "proton_density": 3.52
+ },
+ {
+  "time_tag": "2026-10-26T18:17:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 373.81,
+  "proton_density": 6.71
+ },
+ {
+  "time_tag": "2026-10-26T18:16:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 372.75,
+  "proton_density": 6.67
+ },
+ {
+  "time_tag": "2026-10-26T18:15:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 358.1,
+  "proton_density": 3.55
+ },
+ {
+  "time_tag": "2026-10-26T18:15:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 371.81,
+  "proton_density": 6.91
+ },
+ {
+  "time_tag": "2026-10-26T18:14:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 357.5,
+  "proton_density": 3.46
+ },
+ {
+  "time_tag": "2026-10-26T18:14:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 370.89,
+  "proton_density": 6.72
+ },
+ {
+  "time_tag": "2026-10-26T18:12:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 359.8,
+  "proton_density": 4.21
+ },
+ {
+  "time_tag": "2026-10-26T18:12:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 369.7,
+  "proton_density": 5.85
+ },
+ {
+  "time_tag": "2026-10-26T18:11:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 364.1,
+  "proton_density": 3.67
+ },
+ {
+  "time_tag": "2026-10-26T18:11:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 372.51,
+  "proton_density": 5.74
+ },
+ {
+  "time_tag": "2026-10-26T18:10:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 361.1,
+  "proton_density": 3.29
+ },
+ {
+  "time_tag": "2026-10-26T18:10:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 370.34,
+  "proton_density": 5.9
+ },
+ {
+  "time_tag": "2026-10-26T18:08:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 362.5,
+  "proton_density": 3.36
+ },
+ {
+  "time_tag": "2026-10-26T18:08:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 368.86,
+  "proton_density": 5.8
+ },
+ {
+  "time_tag": "2026-10-26T18:07:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 360.4,
+  "proton_density": 3.08
+ },
+ {
+  "time_tag": "2026-10-26T18:07:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 371.15,
+  "proton_density": 5.97
+ },
+ {
+  "time_tag": "2026-10-26T18:05:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 359.9,
+  "proton_density": 3.08
+ },
+ {
+  "time_tag": "2026-10-26T18:05:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 367.48,
+  "proton_density": 5.68
+ },
+ {
+  "time_tag": "2026-10-26T18:04:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 358.7,
+  "proton_density": 3.13
+ },
+ {
+  "time_tag": "2026-10-26T18:04:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 366.36,
+  "proton_density": 5.6
+ },
+ {
+  "time_tag": "2026-10-26T18:03:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 369.97,
+  "proton_density": 5.87
+ },
+ {
+  "time_tag": "2026-10-26T18:02:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 375.29,
+  "proton_density": 6.57
+ },
+ {
+  "time_tag": "2026-10-26T18:01:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 371.89,
+  "proton_density": 5.39
+ },
+ {
+  "time_tag": "2026-10-26T18:01:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 358.1,
+  "proton_density": 2.95
+ },
+ {
+  "time_tag": "2026-10-26T18:00:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 365.6,
+  "proton_density": 3.81
+ },
+ {
+  "time_tag": "2026-10-26T18:00:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 356.1,
+  "proton_density": 2.72
+ },
+ {
+  "time_tag": "2026-10-26T17:58:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 354.7,
+  "proton_density": 2.91
+ },
+ {
+  "time_tag": "2026-10-26T17:58:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 370.68,
+  "proton_density": 6.35
+ },
+ {
+  "time_tag": "2026-10-26T17:57:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 355.4,
+  "proton_density": 2.95
+ },
+ {
+  "time_tag": "2026-10-26T17:57:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 365.28,
+  "proton_density": 5.92
+ },
+ {
+  "time_tag": "2026-10-26T17:56:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 366.5,
+  "proton_density": 5.77
+ },
+ {
+  "time_tag": "2026-10-26T17:55:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 366.85,
+  "proton_density": 5.96
+ },
+ {
+  "time_tag": "2026-10-26T17:54:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 353.6,
+  "proton_density": 2.93
+ },
+ {
+  "time_tag": "2026-10-26T17:54:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 372.73,
+  "proton_density": 6.62
+ },
+ {
+  "time_tag": "2026-10-26T17:53:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 356.4,
+  "proton_density": 3.08
+ },
+ {
+  "time_tag": "2026-10-26T17:53:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 364.99,
+  "proton_density": 3.91
+ },
+ {
+  "time_tag": "2026-10-26T17:52:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 366.89,
+  "proton_density": 4.91
+ },
+ {
+  "time_tag": "2026-10-26T17:51:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 367.27,
+  "proton_density": 5.09
+ },
+ {
+  "time_tag": "2026-10-26T17:51:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 355.2,
+  "proton_density": 3.53
+ },
+ {
+  "time_tag": "2026-10-26T17:50:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 359.6,
+  "proton_density": 4.01
+ },
+ {
+  "time_tag": "2026-10-26T17:50:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 366.62,
+  "proton_density": 5.8
+ },
+ {
+  "time_tag": "2026-10-26T17:48:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 366.7,
+  "proton_density": 4.05
+ },
+ {
+  "time_tag": "2026-10-26T17:48:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 371.84,
+  "proton_density": 6.37
+ },
+ {
+  "time_tag": "2026-10-26T17:47:00",
+  "active": true,
+  "source": "SOLAR1",
+  "proton_speed": 366.3,
+  "proton_density": 4.12
+ },
+ {
+  "time_tag": "2026-10-26T17:47:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 373.51,
+  "proton_density": 6.93
+ },
+ {
+  "time_tag": "2026-10-26T17:46:00",
+  "active": false,
+  "source": "ACE",
+  "proton_speed": 373.36,
+  "proton_density": 7.29
+ }
+]
