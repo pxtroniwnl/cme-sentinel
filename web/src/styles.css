@@ -59,3 +59,22 @@ html, body, #root { margin: 0; height: 100%; background: #05070d; overflow: hidd
   .filters { max-height: 30vh; }
   .card { top: auto; bottom: 120px; }
 }
+.weather { position: absolute; right: 16px; bottom: 72px; width: min(300px, calc(100vw - 32px)); padding: 12px 14px; box-sizing: border-box; }
+.weather .state { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.state.live, .fresh.live { color: #5be08a; }
+.state.partial, .fresh.stale { color: #ffc857; }
+.fresh.missing { color: var(--dim); }
+.fresh { font-size: 10.5px; font-variant-numeric: tabular-nums; }
+.scales { display: flex; gap: 6px; margin: 8px 0 4px; }
+.scale { min-width: 34px; text-align: center; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; border: 1px solid var(--line); color: var(--dim); }
+.wx-row { padding: 5px 0; border-top: 1px solid var(--line); }
+.wx-head { display: flex; justify-content: space-between; gap: 8px; color: var(--dim); font-size: 11px; }
+.wx-val { display: flex; align-items: baseline; gap: 4px; min-height: 22px; }
+.wx-val b { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.wx-val b.south { color: #ff6b5e; }
+.wx-val small { color: var(--dim); }
+.spark { margin-left: auto; width: 120px; height: 22px; align-self: center; }
+.weather footer { display: flex; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid var(--line); color: var(--dim); font-size: 11px; }
+@media (max-width: 700px) {
+  .weather { display: none; }
+}

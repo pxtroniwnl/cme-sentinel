@@ -8,6 +8,7 @@ import { applyFilters, constellationGroups, type Filters } from "./lib/filters";
 import FilterPanel from "./ui/FilterPanel";
 import SearchBox from "./ui/SearchBox";
 import SatelliteCard from "./ui/SatelliteCard";
+import SpaceWeatherPanel from "./ui/SpaceWeatherPanel";
 
 const noFilters = (): Filters => ({
   regimes: new Set(),
@@ -145,6 +146,7 @@ export default function App() {
         <div className="hud">
           <SearchBox objs={cat.objects} onSelect={select} onQuery={setQuery} />
           <FilterPanel filters={filters} onChange={setFilters} count={count} {...facets} />
+          <SpaceWeatherPanel catalog={cat} />
           {selected !== null && (
             <SatelliteCard obj={cat.objects[selected]} positionOf={positionOf} onClose={close} />
           )}
