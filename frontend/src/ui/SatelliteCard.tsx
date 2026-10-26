@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Cartographic, type Cartesian3 } from "cesium";
 import type { CatalogObject } from "../data/types";
-import { lookup, useLang, useT, type T } from "../i18n";
+import { lookup, useLang, useT, type Messages, type T } from "../i18n";
 import { REGIME_COLORS } from "../globe/satelliteLayer";
+import TypeIcon from "./TypeIcon";
 
-const km = (v: number, lang: string, t: T) => `${v.toLocaleString(lang, { maximumFractionDigits: 1 })} ${t("unitKm")}`;
+const fmt = (v: number, lang: string, digits = 1) => v.toLocaleString(lang, { maximumFractionDigits: digits });
 const age = (ms: number, t: T, lang: string) => {
   const h = ms / 3.6e6;
   return h < 48
@@ -12,14 +13,37 @@ const age = (ms: number, t: T, lang: string) => {
     : t("ageDays", { n: (h / 24).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) });
 };
 const epochMs = (s: string) => Date.parse(/Z|[+-]\d\d:?\d\d$/.test(s) ? s : s + "Z");
-const epochIso = (s: string) => new Date(epochMs(s)).toISOString().replace(/\.\d+Z$/, "Z");
+const epochIso = (s: string) => new Date(epochMs(s)).toISOString().slice(0, 16).replace("T", " ") + " UTC";
 
+type Row = [string, string, string?];
 type Props = { obj: CatalogObject; positionOf: () => Cartesian3 | null; onClose: () => void };
+
+function Section({ title, rows }: { title: string; rows: Row[] }) {
+  return (
+    <section>
+      <h3 className="eyebrow">{title}</h3>
+      <dl>
+        {rows.map(([k, v, unit]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>
+              <span className={/^[-\d]/.test(v) ? "num" : undefined}>{v}</span>
+              {unit && <small>{unit}</small>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
 
 export default function SatelliteCard({ obj, positionOf, onClose }: Props) {
   const t = useT();
   const [lang] = useLang();
   const [alt, setAlt] = useState<number | null>(null);
+  const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState<"about" | "data">("about");
+  const bodyId = useId();
 
   useEffect(() => {
     const read = () => {
@@ -37,38 +61,84 @@ export default function SatelliteCard({ obj, positionOf, onClose }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const rows: [string, string][] = [
+  const { omm } = obj;
+  const year = /^\d{4}/.exec(obj.cospar)?.[0];
+  const km = t("unitKm");
+  const deg = "°";
+
+  const orbit: Row[] = [
+    [t("regime"), lookup(t, "regime", obj.regime)],
+    [t("altitude"), alt === null ? t("noDataCard") : fmt(alt, lang), alt === null ? undefined : km],
+    [t("perigee"), fmt(obj.perigee_km, lang), km],
+    [t("apogee"), fmt(obj.apogee_km, lang), km],
+    [t("inclination"), fmt(omm.INCLINATION, lang, 2), deg],
+    [t("period"), fmt(1440 / omm.MEAN_MOTION, lang), t("unitMin")],
+  ];
+  const identity: Row[] = [
+    [t("cardOwner"), obj.owner],
+    [t("type"), lookup(t, "type", obj.type)],
+    ...(year ? [[t("launchYear"), year] as Row] : []),
+  ];
+  const ids: Row[] = [
     [t("norad"), String(obj.id)],
     [t("cospar"), obj.cospar],
-    [t("type"), lookup(t, "type", obj.type)],
-    [t("cardOwner"), obj.owner],
-    [t("perigee"), km(obj.perigee_km, lang, t)],
-    [t("apogee"), km(obj.apogee_km, lang, t)],
-    [t("altitude"), alt === null ? t("noDataCard") : km(alt, lang, t)],
-    [t("epoch"), `${epochIso(obj.omm.EPOCH)} (${age(Date.now() - epochMs(obj.omm.EPOCH), t, lang)})`],
+    [t("epoch"), `${epochIso(omm.EPOCH)}`, age(Date.now() - epochMs(omm.EPOCH), t, lang)],
+  ];
+  const elements: Row[] = [
+    [t("meanMotion"), fmt(omm.MEAN_MOTION, lang, 5), t("unitRevDay")],
+    [t("eccentricity"), fmt(omm.ECCENTRICITY, lang, 7)],
+    [t("inclination"), fmt(omm.INCLINATION, lang, 4), deg],
+    [t("raan"), fmt(omm.RA_OF_ASC_NODE, lang, 4), deg],
+    [t("argp"), fmt(omm.ARG_OF_PERICENTER, lang, 4), deg],
+    [t("meanAnomaly"), fmt(omm.MEAN_ANOMALY, lang, 4), deg],
+    [t("bstar"), omm.BSTAR.toExponential(4)],
   ];
 
   return (
-    <aside className="panel card" aria-label={obj.name}>
+    <aside className={`sheet${open ? " open" : ""}`} aria-label={obj.name}>
       <header>
-        <div>
-          <h2>{obj.name}</h2>
-          <span className="regime" style={{ color: REGIME_COLORS[obj.regime] }}>
-            {t("regime")} {lookup(t, "regime", obj.regime)}
+        <button type="button" className="sheet-head" aria-expanded={open} aria-controls={bodyId} title={open ? t("cardCollapse") : t("cardExpand")} onClick={() => setOpen(!open)}>
+          <span className="sheet-name">{obj.name}</span>
+          <span className="sheet-meta">
+            <TypeIcon type={obj.type} />
+            {lookup(t, "type", obj.type)}
+            {year && <span className="sep">{t("launched", { y: year })}</span>}
+            <span className="sep regime">
+              <i style={{ borderColor: REGIME_COLORS[obj.regime] }} />
+              {obj.regime === "UNKNOWN" ? lookup(t, "regime", obj.regime) : obj.regime}
+            </span>
           </span>
-        </div>
-        <button type="button" className="close" aria-label={t("cardClose")} onClick={onClose}>
-          ×
+          <svg className="chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+            <path d="M3 9 7 5l4 4" fill="none" stroke="currentColor" strokeWidth="1.4" />
+          </svg>
+        </button>
+        <button type="button" className="icon-btn" aria-label={t("cardClose")} onClick={onClose}>
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+            <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.4" />
+          </svg>
         </button>
       </header>
-      <dl>
-        {rows.map(([k, v]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd>{v}</dd>
+      <div id={bodyId} className="sheet-body" hidden={!open}>
+        <div className="segmented" role="tablist">
+          {(["about", "data"] as const).map((k) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
+              {t(k === "about" ? "tabAbout" : "tabData")}
+            </button>
+          ))}
+        </div>
+        {tab === "about" ? (
+          <div className="sheet-grid" role="tabpanel">
+            <p className="regime-desc">{t(`regimeDesc_${obj.regime}` as keyof Messages)}</p>
+            <Section title={t("secOrbit")} rows={orbit} />
+            <Section title={t("secIdentity")} rows={identity} />
           </div>
-        ))}
-      </dl>
+        ) : (
+          <div className="sheet-grid" role="tabpanel">
+            <Section title={t("secIdentity")} rows={ids} />
+            <Section title={t("secElements")} rows={elements} />
+          </div>
+        )}
+      </div>
     </aside>
   );
 }

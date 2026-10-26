@@ -31,3 +31,4 @@ export function formatSample(s: string, now: Date, lang: "es" | "en" = "es", wit
   const day = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", timeZone: "UTC" }).format(d);
   return `${day} ${time}`;
 }
+export const NOAA = ["#2c2c33", "#f2d33b", "#f5a83b", "#f07f2a", "#e03a2e", "#a3151f"];

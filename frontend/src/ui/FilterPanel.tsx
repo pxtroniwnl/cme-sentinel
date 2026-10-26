@@ -1,3 +1,4 @@
+import { useId, useState } from "react";
 import type { Regime } from "../data/types";
 import { REGIME_COLORS } from "../globe/satelliteLayer";
 import { lookup, useLang, useT } from "../i18n";
@@ -19,6 +20,8 @@ type Props = {
 export default function FilterPanel({ filters, onChange, count, types, owners, groups }: Props) {
   const t = useT();
   const [lang] = useLang();
+  const [open, setOpen] = useState(() => typeof window === "undefined" || window.innerWidth > 700);
+  const bodyId = useId();
   const toggle = (key: Key, v: string) => {
     const next = new Set<string>(filters[key]);
     if (!next.delete(v)) next.add(v);
@@ -46,7 +49,12 @@ export default function FilterPanel({ filters, onChange, count, types, owners, g
   return (
     <aside className="panel filters" aria-label={t("filtersTitle")}>
       <header>
-        <h2>{t("filtersTitle")}</h2>
+        <button type="button" className="panel-toggle" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
+          <span className="eyebrow">{t("filtersTitle")}</span>
+          <svg className="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+          </svg>
+        </button>
         {active && (
           <button
             type="button"
@@ -63,14 +71,16 @@ export default function FilterPanel({ filters, onChange, count, types, owners, g
         <b>{count.toLocaleString(lang)}</b> {t("visibleObjects")}
       </p>
       {count === 0 && <p className="empty">{t("noMatch")}</p>}
-      <h3>{t("regime")}</h3>
-      {chips("regimes", REGIMES, (v) => lookup(t, "regime", v), (v) => REGIME_COLORS[v as Regime])}
-      <h3>{t("type")}</h3>
-      {chips("types", types, (v) => lookup(t, "type", v))}
-      <h3>{t("group")}</h3>
-      {chips("groups", groups, (v) => v)}
-      <h3>{t("owner")}</h3>
-      {chips("owners", owners, (v) => v)}
+      <div id={bodyId} hidden={!open}>
+        <h3>{t("regime")}</h3>
+        {chips("regimes", REGIMES, (v) => lookup(t, "regime", v), (v) => REGIME_COLORS[v as Regime])}
+        <h3>{t("type")}</h3>
+        {chips("types", types, (v) => lookup(t, "type", v))}
+        <h3>{t("group")}</h3>
+        {chips("groups", groups, (v) => v)}
+        <h3>{t("owner")}</h3>
+        {chips("owners", owners, (v) => v)}
+      </div>
     </aside>
   );
 }

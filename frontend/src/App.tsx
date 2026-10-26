@@ -1,3 +1,4 @@
+import "cesium/Build/Cesium/Widgets/widgets.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Cartesian3, JulianDate, ScreenSpaceEventHandler, ScreenSpaceEventType, type Viewer } from "cesium";
 import { createViewer, localizeClock } from "./globe/createViewer";
@@ -9,7 +10,7 @@ import { useLang, useT } from "./i18n";
 import FilterPanel from "./ui/FilterPanel";
 import SearchBox from "./ui/SearchBox";
 import SatelliteCard from "./ui/SatelliteCard";
-import LanguageToggle from "./ui/LanguageToggle";
+import TopBar from "./ui/TopBar";
 import SpaceWeatherPanel from "./ui/SpaceWeatherPanel";
 
 const noFilters = (): Filters => ({
@@ -149,18 +150,17 @@ export default function App() {
   return (
     <>
       <div id="globe" ref={ref} />
+      <TopBar>{cat && <SearchBox objs={cat.objects} onSelect={select} onQuery={setQuery} />}</TopBar>
       {failed && <div id="catalog-error" role="alert">{t("catalogError")}</div>}
-      <LanguageToggle />
       {cat && facets && (
         <div className="hud">
-          <SearchBox objs={cat.objects} onSelect={select} onQuery={setQuery} />
           <FilterPanel filters={filters} onChange={setFilters} count={count} {...facets} />
           <div className="side">
-            {selected !== null && (
-              <SatelliteCard obj={cat.objects[selected]} positionOf={positionOf} onClose={close} />
-            )}
             <SpaceWeatherPanel catalog={cat} compact={selected !== null} />
           </div>
+          {selected !== null && (
+            <SatelliteCard key={selected} obj={cat.objects[selected]} positionOf={positionOf} onClose={close} />
+          )}
         </div>
       )}
     </>

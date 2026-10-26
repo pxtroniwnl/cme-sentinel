@@ -2,10 +2,9 @@ import { useEffect, useId, useState } from "react";
 import { loadSpaceWeather } from "../data/load";
 import type { Catalog, SpaceWeatherPayload } from "../data/types";
 import { useLang, useT, type T } from "../i18n";
-import { STALE_MINUTES, freshness, formatSample, scaleView } from "../lib/freshness";
+import { NOAA, STALE_MINUTES, freshness, formatSample, scaleView } from "../lib/freshness";
 import FreshnessBadge from "./FreshnessBadge";
 
-const NOAA = ["#4a5568", "#f2d33b", "#f5a83b", "#f07f2a", "#e03a2e", "#a3151f"];
 const REFRESH_MS = 5 * 60 * 1000;
 
 type Pt = { x: number; y: number | null };
@@ -125,7 +124,7 @@ export default function SpaceWeatherPanel({ catalog, compact }: Props) {
       <span className="scale-wrap">
         <span
           className={`scale${v.stale ? " stale" : ""}`}
-          style={{ background: v.level === null ? "transparent" : NOAA[v.level], color: v.level && v.level < 3 ? "#111" : "#fff" }}
+          style={{ background: v.level === null ? "transparent" : NOAA[v.level], color: v.level && v.level < 4 ? "#111" : "#fff" }}
           title={label}
         >
           {prefix}
@@ -133,7 +132,9 @@ export default function SpaceWeatherPanel({ catalog, compact }: Props) {
         </span>
         {v.stale && sample && (
           <small className="fresh stale">
-            {t("fresh_stale")} · {formatSample(sample, now, lang)}
+            <i aria-hidden="true" />
+            {t("fresh_stale")}
+            <time dateTime={sample}>{formatSample(sample, now, lang)}</time>
           </small>
         )}
       </span>
@@ -143,8 +144,11 @@ export default function SpaceWeatherPanel({ catalog, compact }: Props) {
   return (
     <aside className={`panel weather${compact ? " compact" : ""}`} aria-label={t("wxTitle")}>
       <header>
-        <h2>{t("wxTitle")}</h2>
-        <span className={`state ${allLive ? "live" : "partial"}`}>{allLive ? t("fresh_live") : t("wxPartial")}</span>
+        <h2 className="eyebrow">{t("wxTitle")}</h2>
+        <span className={`state ${allLive ? "live" : "partial"}`}>
+          <i aria-hidden="true" />
+          {allLive ? t("fresh_live") : t("wxPartial")}
+        </span>
       </header>
       <div className="scales">
         {chip("G", "swpc_kp", sw?.status.g, t("wxG"))}
