@@ -7,6 +7,8 @@ const cesium = "node_modules/cesium/Build/Cesium";
 export default defineConfig({
   base: "/",
   define: { CESIUM_BASE_URL: JSON.stringify("/cesium") },
+  worker: { format: "es" },
+  server: { proxy: { "/api": "http://localhost:3000" } },
   plugins: [
     react(),
     viteStaticCopy({
