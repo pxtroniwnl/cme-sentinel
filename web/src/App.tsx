@@ -1,29 +1,79 @@
-import { useEffect, useRef, useState } from "react";
-import { JulianDate } from "cesium";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Cartesian3, JulianDate, ScreenSpaceEventHandler, ScreenSpaceEventType, type Viewer } from "cesium";
 import { createViewer } from "./globe/createViewer";
 import { SatelliteLayer } from "./globe/satelliteLayer";
 import { loadCatalog } from "./data/load";
+import type { Catalog } from "./data/types";
+import { applyFilters, constellationGroups, type Filters } from "./lib/filters";
+import FilterPanel from "./ui/FilterPanel";
+import SearchBox from "./ui/SearchBox";
+import SatelliteCard from "./ui/SatelliteCard";
+
+const noFilters = (): Filters => ({
+  regimes: new Set(),
+  types: new Set(),
+  owners: new Set(),
+  groups: new Set(),
+  query: "",
+});
+
+const top = (m: Map<string, number>, n: number) =>
+  [...m].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k]) => k);
 
 export default function App() {
   const ref = useRef<HTMLDivElement>(null);
+  const viewerRef = useRef<Viewer | null>(null);
+  const layerRef = useRef<SatelliteLayer | null>(null);
   const [failed, setFailed] = useState(false);
+  const [cat, setCat] = useState<Catalog | null>(null);
+  const [filters, setFilters] = useState<Filters>(noFilters);
+  const [selected, setSelected] = useState<number | null>(null);
+
+  const select = useCallback((i: number | null) => {
+    const layer = layerRef.current;
+    const viewer = viewerRef.current;
+    if (!layer || !viewer) return;
+    layer.setSelected(i);
+    setSelected(i);
+    if (i === null) return;
+    const p = layer.positionOf(i);
+    if (!p) return;
+    const r = Cartesian3.magnitude(p) + 2_000_000;
+    const dest = Cartesian3.multiplyByScalar(Cartesian3.normalize(p, new Cartesian3()), r, new Cartesian3());
+    viewer.camera.flyTo({
+      destination: dest,
+      duration: 2,
+      orientation: {
+        direction: Cartesian3.normalize(Cartesian3.subtract(p, dest, new Cartesian3()), new Cartesian3()),
+        up: Cartesian3.UNIT_Z,
+      },
+    });
+  }, []);
 
   useEffect(() => {
     const viewer = createViewer(ref.current!);
+    viewerRef.current = viewer;
     let worker: Worker | null = null;
     let layer: SatelliteLayer | null = null;
     let off: (() => void) | null = null;
+    let handler: ScreenSpaceEventHandler | null = null;
     let dead = false;
 
     loadCatalog()
-      .then((cat) => {
+      .then((c) => {
         if (dead) return;
         const w = new Worker(new URL("./orbits/propagator.worker.ts", import.meta.url), {
           type: "module",
         });
         worker = w;
-        const l = new SatelliteLayer(viewer, cat.objects);
+        const l = new SatelliteLayer(viewer, c.objects);
         layer = l;
+        layerRef.current = l;
+        handler = new ScreenSpaceEventHandler(viewer.scene.canvas);
+        handler.setInputAction((click: ScreenSpaceEventHandler.PositionedEvent) => {
+          select(l.pick(click.position));
+        }, ScreenSpaceEventType.LEFT_CLICK);
+        setCat(c);
         let busy = false;
         w.onmessage = (e) => {
           const m = e.data;
@@ -39,7 +89,7 @@ export default function App() {
             busy = false;
           }
         };
-        w.postMessage({ type: "init", omms: cat.objects.map((o) => o.omm) });
+        w.postMessage({ type: "init", omms: c.objects.map((o) => o.omm) });
       })
       .catch((err) => {
         console.error(err);
@@ -49,16 +99,56 @@ export default function App() {
     return () => {
       dead = true;
       off?.();
+      handler?.destroy();
       worker?.terminate();
       layer?.destroy();
+      layerRef.current = null;
+      viewerRef.current = null;
       viewer.destroy();
     };
-  }, []);
+  }, [select]);
+
+  const mask = useMemo(() => (cat ? applyFilters(cat.objects, filters) : null), [cat, filters]);
+  const count = useMemo(() => (mask ? mask.reduce((a, b) => a + b, 0) : 0), [mask]);
+
+  useEffect(() => {
+    if (mask) layerRef.current?.setVisible(mask);
+  }, [mask]);
+
+  const facets = useMemo(() => {
+    if (!cat) return null;
+    const owners = new Map<string, number>();
+    const types = new Set<string>();
+    for (const o of cat.objects) {
+      owners.set(o.owner, (owners.get(o.owner) ?? 0) + 1);
+      types.add(o.type);
+    }
+    return {
+      owners: top(owners, 14),
+      types: [...types].sort(),
+      groups: top(constellationGroups(cat.objects), 10),
+    };
+  }, [cat]);
+
+  const positionOf = useCallback(
+    () => (selected === null ? null : (layerRef.current?.positionOf(selected) ?? null)),
+    [selected],
+  );
+  const close = useCallback(() => select(null), [select]);
 
   return (
     <>
       <div id="globe" ref={ref} />
       {failed && <div id="catalog-error" />}
+      {cat && facets && (
+        <div className="hud">
+          <SearchBox objs={cat.objects} onSelect={select} />
+          <FilterPanel filters={filters} onChange={setFilters} count={count} {...facets} />
+          {selected !== null && (
+            <SatelliteCard obj={cat.objects[selected]} positionOf={positionOf} onClose={close} />
+          )}
+        </div>
+      )}
     </>
   );
 }
