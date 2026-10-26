@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Cartesian3, JulianDate, ScreenSpaceEventHandler, ScreenSpaceEventType, type Viewer } from "cesium";
-import { createViewer } from "./globe/createViewer";
+import { createViewer, localizeClock } from "./globe/createViewer";
 import { SatelliteLayer } from "./globe/satelliteLayer";
 import { loadCatalog } from "./data/load";
 import type { Catalog } from "./data/types";
 import { applyFilters, constellationGroups, type Filters } from "./lib/filters";
-import { useT } from "./i18n";
+import { useLang, useT } from "./i18n";
 import FilterPanel from "./ui/FilterPanel";
 import SearchBox from "./ui/SearchBox";
 import SatelliteCard from "./ui/SatelliteCard";
@@ -25,6 +25,7 @@ const top = (m: Map<string, number>, n: number) =>
 
 export default function App() {
   const t = useT();
+  const [lang] = useLang();
   const ref = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Viewer | null>(null);
   const layerRef = useRef<SatelliteLayer | null>(null);
@@ -111,6 +112,10 @@ export default function App() {
       viewer.destroy();
     };
   }, [select]);
+
+  useEffect(() => {
+    if (viewerRef.current) localizeClock(viewerRef.current, lang);
+  }, [lang]);
 
   const mask = useMemo(() => (cat ? applyFilters(cat.objects, filters) : null), [cat, filters]);
   const count = useMemo(() => (mask ? mask.reduce((a, b) => a + b, 0) : 0), [mask]);
