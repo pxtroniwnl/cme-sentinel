@@ -86,3 +86,18 @@ def test_malformed_feed_marks_source_down(bad):
     assert p["sources"]["swpc_kp"]["error"]
     assert all(p["sources"][k]["ok"] for k in ("swpc_wind", "swpc_mag", "swpc_protons"))
     assert p["latest"]["kp"] is None
+
+
+def test_wind_latest_sample_ignores_inactive_spacecraft():
+    wind = build.SWPC["swpc_wind"]
+    rows = BY_URL[wind]
+    active = max((r["time_tag"] for r in rows if r.get("active")), default=None)
+    ghost = dict(rows[0], active=False, time_tag="2099-01-01T00:00:00")
+    base = fake()
+
+    def fetch(url):
+        return rows + [ghost] if url == wind else base(url)
+
+    p = build.spaceweather_payload(fetch, lambda: NOW)
+    assert active is not None
+    assert p["sources"]["swpc_wind"]["latest_sample"] < "2099"

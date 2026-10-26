@@ -54,7 +54,7 @@ def write_catalog(out_dir: Path, fetch: Callable[[str], object] = default_fetch,
     t = now()
     result = {
         "generated_at": _iso(t),
-        "source": _status(t, True, _newest([o["omm"] for o in objects], "EPOCH")),
+        "source": _status(t, True, min(_newest([o["omm"] for o in objects], "EPOCH") or _iso(t), _iso(t))),
         "objects": objects,
     }
     out_dir = Path(out_dir)
@@ -74,7 +74,8 @@ def spaceweather_payload(fetch: Callable[[str], object] = default_fetch,
             rows = fetch(url)
             if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
                 raise SourceError(f"{url}: respuesta no es una lista de objetos")
-            latest = _newest(rows, "time_tag")
+            live = [r for r in rows if r.get("active")] if name in ("swpc_wind", "swpc_mag") else rows
+            latest = _newest(live, "time_tag")
             CHECKS[name](rows)
             data[name] = rows
             sources[name] = _status(t, True, latest)
