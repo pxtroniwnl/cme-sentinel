@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from datetime import datetime, timezone
 
 G_THRESHOLDS = (5.0, 6.0, 7.0, 8.0, 9.0)

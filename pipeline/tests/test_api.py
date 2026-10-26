@@ -3,6 +3,8 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+from sentinel.http import SourceError
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -18,7 +20,7 @@ def test_spaceweather_cache_header_and_partial_ok():
 
     def fetch(url):
         if "k-index" in url:
-            raise sw.SourceError("caido")
+            raise SourceError("caido")
         return []
 
     status, headers, body = sw.respond(fetch, lambda: datetime(2026, 10, 26, tzinfo=timezone.utc))
@@ -56,3 +58,10 @@ def test_refresh_hook_failure_is_502():
 
     status, _, body = rf.respond("Bearer y", env, post)
     assert status == 502 and b"http://h" not in body
+
+
+def test_refresh_missing_hook_or_bad_status_is_502():
+    rf = load("refresh")
+    assert rf.respond("Bearer y", {"CRON_SECRET": "y"}, lambda u: 200)[0] == 502
+    env = {"CRON_SECRET": "y", "DEPLOY_HOOK_URL": "http://h"}
+    assert rf.respond("Bearer y", env, lambda u: 500)[0] == 502

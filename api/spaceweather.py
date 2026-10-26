@@ -5,7 +5,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline" / "src"))
 
-from sentinel.build import SourceError, default_fetch, spaceweather_payload, utcnow
+from sentinel.build import spaceweather_payload, utcnow
+from sentinel.http import get_json
+
+
+def fetch(url):
+    return get_json(url, timeout=6)
 
 
 def respond(fetch, now):
@@ -18,7 +23,7 @@ def respond(fetch, now):
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        status, headers, body = respond(default_fetch, utcnow)
+        status, headers, body = respond(fetch, utcnow)
         self.send_response(status)
         for k, v in headers.items():
             self.send_header(k, v)

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import math
 
 MU = 398600.4418
