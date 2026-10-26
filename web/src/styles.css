@@ -54,12 +54,12 @@ html, body, #root { margin: 0; height: 100%; background: #05070d; overflow: hidd
 .card dl { margin: 12px 0 0; }
 .card dl div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); }
 .card dt { color: var(--dim); }
-.card dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.card dd { white-space: nowrap; margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 700px) {
   .filters { max-height: 30vh; }
   .side { top: auto; max-height: 50vh; bottom: 120px; }
 }
-.side { position: absolute; top: 16px; right: 16px; bottom: 72px; width: min(320px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 12px; overflow-y: auto; pointer-events: none; scrollbar-width: none; }
+.side { position: absolute; top: 60px; right: 16px; bottom: 72px; width: min(320px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 12px; overflow-y: auto; pointer-events: none; scrollbar-width: none; }
 .side > * { pointer-events: auto; position: static; width: auto; flex: none; }
 .weather { margin-top: auto; padding: 12px 14px; box-sizing: border-box; }
 .weather.compact .spark, .weather.compact .extra { display: none; }
@@ -83,3 +83,9 @@ html, body, #root { margin: 0; height: 100%; background: #05070d; overflow: hidd
 @media (max-width: 700px) {
   .weather { display: none; }
 }
+.lang { position: fixed; top: 16px; right: 16px; z-index: 4; display: flex; padding: 2px; color: var(--ink); font-size: 12px; }
+.lang button { font: inherit; font-weight: 600; letter-spacing: 0.06em; padding: 5px 10px; color: var(--dim); background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
+.lang button:hover { color: var(--ink); }
+.lang button[aria-pressed="true"] { color: var(--ink); background: rgba(94, 200, 255, 0.18); }
+.lang button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#catalog-error { position: fixed; top: 16px; left: 16px; z-index: 4; padding: 10px 14px; color: #ffc857; background: var(--glass); border: 1px solid var(--line); border-radius: 10px; font: 13px Inter, "Segoe UI", system-ui, sans-serif; }

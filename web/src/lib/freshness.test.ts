@@ -41,6 +41,7 @@ describe("scaleView", () => {
 describe("formatSample", () => {
   it("solo hora si es reciente, con fecha si pasa de 24 h", () => {
     expect(formatSample("2026-10-26T11:50:00Z", now)).toBe("11:50 UTC");
-    expect(formatSample("2026-10-25T11:50:00Z", now)).toBe("25 oct 11:50 UTC");
+    expect(formatSample("2026-10-25T11:50:00Z", now, "es")).toBe("25 oct 11:50 UTC");
+    expect(formatSample("2026-10-25T11:50:00Z", now, "en")).toBe("Oct 25 11:50 UTC");
   });
 });

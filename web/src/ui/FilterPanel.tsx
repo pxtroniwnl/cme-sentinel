@@ -1,18 +1,7 @@
 import type { Regime } from "../data/types";
 import { REGIME_COLORS } from "../globe/satelliteLayer";
+import { lookup, useLang, useT } from "../i18n";
 import type { Filters } from "../lib/filters";
-
-const T = {
-  title: "Filtros",
-  visible: "objetos visibles",
-  empty: "Ningún objeto coincide con los filtros.",
-  clear: "Limpiar",
-  regime: "Régimen",
-  type: "Tipo",
-  owner: "País u operador",
-  group: "Constelación",
-  types: { PAY: "Carga útil", "R/B": "Cohete", DEB: "Escombro", UNK: "Desconocido" } as Record<string, string>,
-};
 
 const REGIMES: Regime[] = ["LEO", "MEO", "GEO", "HEO", "UNKNOWN"];
 
@@ -28,6 +17,8 @@ type Props = {
 };
 
 export default function FilterPanel({ filters, onChange, count, types, owners, groups }: Props) {
+  const t = useT();
+  const [lang] = useLang();
   const toggle = (key: Key, v: string) => {
     const next = new Set<string>(filters[key]);
     if (!next.delete(v)) next.add(v);
@@ -53,9 +44,9 @@ export default function FilterPanel({ filters, onChange, count, types, owners, g
   );
 
   return (
-    <aside className="panel filters" aria-label={T.title}>
+    <aside className="panel filters" aria-label={t("filtersTitle")}>
       <header>
-        <h2>{T.title}</h2>
+        <h2>{t("filtersTitle")}</h2>
         {active && (
           <button
             type="button"
@@ -64,21 +55,21 @@ export default function FilterPanel({ filters, onChange, count, types, owners, g
               onChange({ ...filters, regimes: new Set(), types: new Set(), owners: new Set(), groups: new Set() })
             }
           >
-            {T.clear}
+            {t("clear")}
           </button>
         )}
       </header>
       <p className="count" aria-live="polite">
-        <b>{count.toLocaleString("es")}</b> {T.visible}
+        <b>{count.toLocaleString(lang)}</b> {t("visibleObjects")}
       </p>
-      {count === 0 && <p className="empty">{T.empty}</p>}
-      <h3>{T.regime}</h3>
-      {chips("regimes", REGIMES, (v) => v, (v) => REGIME_COLORS[v as Regime])}
-      <h3>{T.type}</h3>
-      {chips("types", types, (v) => T.types[v] ?? v)}
-      <h3>{T.group}</h3>
+      {count === 0 && <p className="empty">{t("noMatch")}</p>}
+      <h3>{t("regime")}</h3>
+      {chips("regimes", REGIMES, (v) => lookup(t, "regime", v), (v) => REGIME_COLORS[v as Regime])}
+      <h3>{t("type")}</h3>
+      {chips("types", types, (v) => lookup(t, "type", v))}
+      <h3>{t("group")}</h3>
       {chips("groups", groups, (v) => v)}
-      <h3>{T.owner}</h3>
+      <h3>{t("owner")}</h3>
       {chips("owners", owners, (v) => v)}
     </aside>
   );

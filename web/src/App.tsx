@@ -5,9 +5,11 @@ import { SatelliteLayer } from "./globe/satelliteLayer";
 import { loadCatalog } from "./data/load";
 import type { Catalog } from "./data/types";
 import { applyFilters, constellationGroups, type Filters } from "./lib/filters";
+import { useT } from "./i18n";
 import FilterPanel from "./ui/FilterPanel";
 import SearchBox from "./ui/SearchBox";
 import SatelliteCard from "./ui/SatelliteCard";
+import LanguageToggle from "./ui/LanguageToggle";
 import SpaceWeatherPanel from "./ui/SpaceWeatherPanel";
 
 const noFilters = (): Filters => ({
@@ -22,6 +24,7 @@ const top = (m: Map<string, number>, n: number) =>
   [...m].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k]) => k);
 
 export default function App() {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Viewer | null>(null);
   const layerRef = useRef<SatelliteLayer | null>(null);
@@ -141,7 +144,8 @@ export default function App() {
   return (
     <>
       <div id="globe" ref={ref} />
-      {failed && <div id="catalog-error" />}
+      {failed && <div id="catalog-error" role="alert">{t("catalogError")}</div>}
+      <LanguageToggle />
       {cat && facets && (
         <div className="hud">
           <SearchBox objs={cat.objects} onSelect={select} onQuery={setQuery} />

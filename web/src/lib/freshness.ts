@@ -23,12 +23,11 @@ export function scaleView(level: number, f: Freshness): { level: number | null; 
   return f === "missing" ? { level: null, stale: false } : { level, stale: f === "stale" };
 }
 
-const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-
-export function formatSample(s: string, now: Date, withDateAfterH = 24): string {
+export function formatSample(s: string, now: Date, lang: "es" | "en" = "es", withDateAfterH = 24): string {
   const d = parseUtc(s);
   const iso = d.toISOString();
   const time = `${iso.slice(11, 16)} UTC`;
   if ((now.getTime() - d.getTime()) / 3.6e6 <= withDateAfterH) return time;
-  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${time}`;
+  const day = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", timeZone: "UTC" }).format(d);
+  return `${day} ${time}`;
 }

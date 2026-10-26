@@ -1,16 +1,12 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import type { CatalogObject } from "../data/types";
+import { useT } from "../i18n";
 import { search } from "../lib/filters";
-
-const T = {
-  label: "Buscar satélite",
-  placeholder: "Nombre, COSPAR o NORAD",
-  none: "Sin resultados",
-};
 
 type Props = { objs: CatalogObject[]; onSelect: (i: number) => void; onQuery: (q: string) => void };
 
 export default function SearchBox({ objs, onSelect, onQuery }: Props) {
+  const t = useT();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [cursor, setCursor] = useState(0);
@@ -49,11 +45,11 @@ export default function SearchBox({ objs, onSelect, onQuery }: Props) {
       <input
         type="search"
         role="combobox"
-        aria-label={T.label}
+        aria-label={t("searchLabel")}
         aria-expanded={open && q !== ""}
         aria-controls={listId}
         aria-activedescendant={open && results.length ? `${listId}-${cursor}` : undefined}
-        placeholder={T.placeholder}
+        placeholder={t("searchPlaceholder")}
         value={q}
         autoComplete="off"
         onChange={(e) => {
@@ -67,7 +63,7 @@ export default function SearchBox({ objs, onSelect, onQuery }: Props) {
       />
       {open && q.trim() !== "" && (
         <ul id={listId} role="listbox" className="results">
-          {results.length === 0 && <li className="none">{T.none}</li>}
+          {results.length === 0 && <li className="none">{t("searchNone")}</li>}
           {results.map((i, k) => (
             <li
               key={i}
