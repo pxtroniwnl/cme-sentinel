@@ -19,6 +19,7 @@ export const REGIME_COLORS: Record<Regime, string> = {
 
 const SIZE = 2.5;
 const SELECTED_SIZE = 8;
+const scratch = new Cartesian3();
 const SCALE = new NearFarScalar(1e6, 1.6, 1e8, 0.6);
 
 export class SatelliteLayer {
@@ -27,7 +28,6 @@ export class SatelliteLayer {
   private readonly colors: Color[];
   private readonly valid: Uint8Array;
   private mask: Uint8Array | null = null;
-  private positions: Float64Array | null = null;
   private selected: number | null = null;
 
   private readonly viewer: Viewer;
@@ -50,14 +50,16 @@ export class SatelliteLayer {
   }
 
   setPositions(buf: Float64Array): void {
-    this.positions = buf;
     for (let i = 0; i < this.items.length; i++) {
       const x = buf[i * 3];
       const ok = !Number.isNaN(x);
       this.valid[i] = ok ? 1 : 0;
       if (ok) {
         const p = this.items[i];
-        p.position = new Cartesian3(x, buf[i * 3 + 1], buf[i * 3 + 2]);
+        scratch.x = x;
+        scratch.y = buf[i * 3 + 1];
+        scratch.z = buf[i * 3 + 2];
+        p.position = scratch;
       }
       this.items[i].show = ok && (!this.mask || this.mask[i] === 1);
     }
@@ -71,9 +73,7 @@ export class SatelliteLayer {
   }
 
   positionOf(i: number): Cartesian3 | null {
-    const b = this.positions;
-    if (!b || i < 0 || i >= this.items.length || Number.isNaN(b[i * 3])) return null;
-    return new Cartesian3(b[i * 3], b[i * 3 + 1], b[i * 3 + 2]);
+    return this.valid[i] === 1 ? Cartesian3.clone(this.items[i].position) : null;
   }
 
   pick(windowPos: Cartesian2): number | null {
