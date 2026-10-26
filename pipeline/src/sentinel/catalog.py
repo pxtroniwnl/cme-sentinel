@@ -1,6 +1,7 @@
 import csv
 import io
 
+from sentinel.http import SourceError
 from sentinel.orbit import perigee_apogee_km, regime
 
 OMM_KEYS = (
@@ -12,9 +13,12 @@ OMM_KEYS = (
 
 
 def build_catalog(omms: list[dict], satcat_csv: str) -> list[dict]:
-    satcat = {
-        row["NORAD_CAT_ID"]: row for row in csv.DictReader(io.StringIO(satcat_csv))
-    }
+    if not isinstance(omms, list) or not omms or not all(isinstance(o, dict) for o in omms):
+        raise SourceError("GP: respuesta no es una lista de OMM")
+    reader = csv.DictReader(io.StringIO(satcat_csv))
+    if not {"NORAD_CAT_ID", "OBJECT_TYPE", "OWNER"} <= set(reader.fieldnames or ()):
+        raise SourceError("SATCAT: encabezado inválido")
+    satcat = {row["NORAD_CAT_ID"]: row for row in reader}
     out = []
     for omm in omms:
         try:
@@ -35,4 +39,6 @@ def build_catalog(omms: list[dict], satcat_csv: str) -> list[dict]:
             "apogee_km": round(apogee, 1),
             "omm": omm_min,
         })
+    if not out:
+        raise SourceError("GP: ningún OMM válido")
     return out
