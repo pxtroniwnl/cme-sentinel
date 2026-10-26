@@ -86,3 +86,12 @@ def test_build_spaceweather_empty_sources():
     empty = build_spaceweather([], [], [], [])
     assert empty["status"] == {"g": 0, "s": 0, "storm": False, "sep": False}
     assert empty["latest"]["kp"] is None
+
+
+def test_latest_wind_falls_back_to_previous_block_per_field():
+    wind = [{"time_tag": "2026-10-26T18:00:00", "active": True, "proton_speed": 400.0, "proton_density": 5.0}]
+    mag = [{"time_tag": "2026-10-26T18:10:00", "active": True, "bt": 6.0, "bz_gsm": -3.0}]
+    sw = build_spaceweather(wind, mag, [], [])
+    assert sw["latest"]["speed"] == 400.0 and sw["latest"]["density"] == 5.0
+    assert sw["latest"]["bz_min"] == -3.0 and sw["latest"]["bt_max"] == 6.0
+    assert sw["latest"]["t_wind"] == "2026-10-26T18:10:00Z"

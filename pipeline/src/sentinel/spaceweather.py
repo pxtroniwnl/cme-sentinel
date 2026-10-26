@@ -73,7 +73,9 @@ def build_spaceweather(wind, mag, kp, protons) -> dict:
     w = aggregate_wind(wind, mag)
     k = kp_series(kp)
     p = protons10_series(protons)
-    lw = w[-1] if w else {}
+    fields = ("speed", "density", "bz_min", "bt_max")
+    lw = {f: next((r[f] for r in reversed(w) if r[f] is not None), None) for f in fields}
+    lw["t"] = next((r["t"] for r in reversed(w) if any(r[f] is not None for f in fields)), None)
     lk = k[-1] if k else {}
     lp = p[-1] if p else {}
     g = g_scale(lk.get("kp"))
