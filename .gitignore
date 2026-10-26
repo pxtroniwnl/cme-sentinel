@@ -7,7 +7,7 @@ __pycache__/
 *.parquet
 .ipynb_checkpoints/
 node_modules/
-web/dist/
-web/public/data/
+frontend/dist/
+frontend/public/data/
 .vercel
 .env*

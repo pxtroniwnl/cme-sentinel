@@ -8,25 +8,24 @@ indique lo contrario.
 
 Proyecto de investigación causal **CME → efecto satelital**: entender cómo las
 eyecciones de masa coronal del Sol afectan a los satélites en órbita. El
-`README.md` es la definición del problema.
+`README.md` define el problema y documenta la arquitectura.
 
 ## Estado actual
 
 El replanteo quedó definido en el spec (`docs/superpowers/`). El repo contiene:
 
-- `README.md` — describe **únicamente el problema** (no la solución).
-- `api/` — funciones Python de Vercel (`spaceweather`, `refresh`).
-- `pipeline/` — catálogo y clima espacial (solo stdlib en runtime).
-- `web/` — visor 3D.
+- `README.md` — en **inglés**: el problema, la arquitectura y la organización
+  de carpetas. Mantenerlo al día cuando cambie la arquitectura.
+- `api/` — puntos de entrada de las funciones Python de Vercel. Son finos:
+  solo importan `backend/`. Vercel exige que vivan en `api/` en la raíz.
+- `backend/` — paquete Python `sentinel` (solo stdlib en runtime): catálogo,
+  clima espacial y CMEs. Tests en `backend/tests`.
+- `frontend/` — landing y visor 3D (Vite + React + Cesium).
 - `docs/superpowers/` — spec y planes.
 - `notebooks/` — exploración y validación previas, se conservan como
   referencia.
 - `AGENTS.md` — este archivo.
 - `LICENSE` y `.gitignore`.
-
-El README **no debe** explicar el *cómo* ni el *con qué* mientras el replanteo
-no esté cerrado: nada de stack, arquitectura, fuentes de datos, métodos ni
-estado de fases.
 
 ## Convenciones
 

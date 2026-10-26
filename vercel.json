@@ -2,11 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "PYTHONPATH=pipeline/src python3 -m sentinel catalog --out web/public/data && cd web && npm ci && npm run build",
-  "outputDirectory": "web/dist",
+  "buildCommand": "PYTHONPATH=backend/src python3 -m sentinel catalog --out frontend/public/data && cd frontend && npm ci && npm run build",
+  "outputDirectory": "frontend/dist",
   "functions": {
     "api/*.py": {
-      "excludeFiles": "{web/**,notebooks/**,docs/**,pipeline/tests/**}",
+      "excludeFiles": "{frontend/**,notebooks/**,docs/**,backend/tests/**}",
       "maxDuration": 30
     }
   },

@@ -3,7 +3,7 @@ import sys
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend" / "src"))
 
 from sentinel.build import spaceweather_payload, utcnow
 from sentinel.http import get_json
