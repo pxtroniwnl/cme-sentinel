@@ -78,21 +78,42 @@ export interface SpaceWeatherPayload {
 export interface CmeEvent {
   id: string;
   start: string;
+  t21_5?: string | null;
+  lat?: number | null;
+  lon?: number | null;
+  half_angle?: number | null;
   speed: number | null;
+  type?: string | null;
   earth_directed: boolean;
   earth_arrival: string | null;
+  linked?: string[];
+  note?: string | null;
+}
+
+export interface Storm {
+  id: string;
+  start: string;
+  kp_max: number | null;
+  linked: string[];
 }
 
 export interface CmePayload {
+  start?: string;
+  end?: string;
   source: SourceStatus;
   cmes: CmeEvent[];
+  storms?: Storm[];
 }
 
 export interface FeaturedCase {
   id: string;
+  start: string;
+  end: string;
+  focus: string;
   title_es: string;
   title_en: string;
   summary_es: string;
   summary_en: string;
-  focus?: string;
+  cmes: CmeEvent[];
+  storms: Storm[];
 }

@@ -11,6 +11,7 @@ export const loadCatalog = () => getJson<Catalog>("/data/catalog.json");
 export const loadSpaceWeather = () =>
   getJson<SpaceWeatherPayload>("/api/spaceweather", { cache: "no-store" });
 
-export const loadCme = () => getJson<CmePayload>("/api/cme", { cache: "no-store" });
+export const loadCme = (start?: string, end?: string) =>
+  getJson<CmePayload>(start && end ? `/api/cme?start=${start}&end=${end}` : "/api/cme", { cache: "no-store" });
 
 export const loadCases = () => getJson<{ cases: FeaturedCase[] }>("/data/cases.json").then((d) => d.cases);

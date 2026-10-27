@@ -1,16 +1,19 @@
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Cartesian3, JulianDate, ScreenSpaceEventHandler, ScreenSpaceEventType, type Viewer } from "cesium";
-import { createViewer, localizeClock } from "./globe/createViewer";
+import { createViewer } from "./globe/createViewer";
 import { SatelliteLayer } from "./globe/satelliteLayer";
+import { CmeLayer } from "./globe/cmeLayer";
+import CmeView from "./ui/CmeView";
 import { loadCatalog } from "./data/load";
 import type { Catalog } from "./data/types";
 import { applyFilters, constellationGroups, type Filters } from "./lib/filters";
-import { useLang, useT } from "./i18n";
+import { useT } from "./i18n";
 import FilterPanel from "./ui/FilterPanel";
 import SearchBox from "./ui/SearchBox";
 import SatelliteCard from "./ui/SatelliteCard";
 import TopBar from "./ui/TopBar";
+import Credits from "./ui/Credits";
 import SpaceWeatherPanel from "./ui/SpaceWeatherPanel";
 
 const noFilters = (): Filters => ({
@@ -26,10 +29,11 @@ const top = (m: Map<string, number>, n: number) =>
 
 export default function App() {
   const t = useT();
-  const [lang] = useLang();
   const ref = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Viewer | null>(null);
   const layerRef = useRef<SatelliteLayer | null>(null);
+  const [cme, setCme] = useState<{ viewer: Viewer; layer: CmeLayer } | null>(null);
+  const cmeRef = useRef<CmeLayer | null>(null);
   const [failed, setFailed] = useState(false);
   const [cat, setCat] = useState<Catalog | null>(null);
   const [filters, setFilters] = useState<Filters>(noFilters);
@@ -42,6 +46,7 @@ export default function App() {
     layer.setSelected(i);
     setSelected(i);
     if (i === null) return;
+    cmeRef.current?.setMode("earth", false);
     const p = layer.positionOf(i);
     if (!p) return;
     const r = Cartesian3.magnitude(p) + 2_000_000;
@@ -59,6 +64,9 @@ export default function App() {
   useEffect(() => {
     const viewer = createViewer(ref.current!);
     viewerRef.current = viewer;
+    const cmeLayer = new CmeLayer(viewer);
+    cmeRef.current = cmeLayer;
+    setCme({ viewer, layer: cmeLayer });
     let worker: Worker | null = null;
     let layer: SatelliteLayer | null = null;
     let off: (() => void) | null = null;
@@ -110,13 +118,11 @@ export default function App() {
       layer?.destroy();
       layerRef.current = null;
       viewerRef.current = null;
+      cmeRef.current = null;
+      cmeLayer.destroy();
       viewer.destroy();
     };
   }, [select]);
-
-  useEffect(() => {
-    if (viewerRef.current) localizeClock(viewerRef.current, lang);
-  }, [lang]);
 
   const mask = useMemo(() => (cat ? applyFilters(cat.objects, filters) : null), [cat, filters]);
   const count = useMemo(() => (mask ? mask.reduce((a, b) => a + b, 0) : 0), [mask]);
@@ -150,19 +156,24 @@ export default function App() {
   return (
     <>
       <div id="globe" ref={ref} />
-      <TopBar>{cat && <SearchBox objs={cat.objects} onSelect={select} onQuery={setQuery} />}</TopBar>
+      <TopBar>
+        {cat && <SearchBox objs={cat.objects} onSelect={select} onQuery={setQuery} />}
+        <Credits />
+      </TopBar>
       {failed && <div id="catalog-error" role="alert">{t("catalogError")}</div>}
-      {cat && facets && (
-        <div className="hud">
-          <FilterPanel filters={filters} onChange={setFilters} count={count} {...facets} />
-          <div className="side">
-            <SpaceWeatherPanel catalog={cat} compact={selected !== null} />
-          </div>
-          {selected !== null && (
-            <SatelliteCard key={selected} obj={cat.objects[selected]} positionOf={positionOf} onClose={close} />
-          )}
-        </div>
-      )}
+      <div className="hud">
+        {cat && facets && <FilterPanel filters={filters} onChange={setFilters} count={count} {...facets} />}
+        {cme && (
+          <CmeView
+            viewer={cme.viewer}
+            layer={cme.layer}
+            side={cat && <SpaceWeatherPanel catalog={cat} compact />}
+          />
+        )}
+        {cat && selected !== null && (
+          <SatelliteCard key={selected} obj={cat.objects[selected]} positionOf={positionOf} onClose={close} />
+        )}
+      </div>
     </>
   );
 }

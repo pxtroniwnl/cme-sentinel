@@ -2,6 +2,7 @@ import {
   Cartesian2,
   Cartesian3,
   Color,
+  DistanceDisplayCondition,
   NearFarScalar,
   PointPrimitive,
   PointPrimitiveCollection,
@@ -21,6 +22,7 @@ const SIZE = 2.5;
 const SELECTED_SIZE = 8;
 const scratch = new Cartesian3();
 const SCALE = new NearFarScalar(1e6, 1.6, 1e8, 0.6);
+const NEAR = new DistanceDisplayCondition(0, 1e9);
 
 export class SatelliteLayer {
   private readonly points = new PointPrimitiveCollection();
@@ -44,6 +46,7 @@ export class SatelliteLayer {
         pixelSize: SIZE,
         color: this.colors[i],
         scaleByDistance: SCALE,
+        distanceDisplayCondition: NEAR,
       }),
     );
     viewer.scene.primitives.add(this.points);

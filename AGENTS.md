@@ -38,3 +38,10 @@ El replanteo quedó definido en el spec (`docs/superpowers/`). El repo contiene:
 
 El **ESA Anomaly Dataset** tiene el **eje temporal anonimizado**: nunca
 alinearlo causalmente contra eventos solares ni usarlo en análisis causal.
+
+## Modo Autónomo (Always-Proceed / Auto-Approve)
+
+- **Modo siempre activo:** Actuar en modo de ejecución autónoma continua.
+- **Sin bloqueos ni preguntas de permiso:** Proceder directamente con la implementación, edición de archivos, comandos de terminal, pruebas y despliegues sin detenerse a pedir confirmación ("¿quieres que lo ejecute?", "¿procedo?", o esperando botones de aprobación) salvo ante acciones destructivas irreversibles (como eliminar repositorios o ramas remotas).
+- **Flujo de trabajo:** Diagnosticar -> Implementar -> Ejecutar pruebas/verificaciones -> Reportar resultados directamente.
+
