@@ -87,6 +87,11 @@ export default function App() {
         handler.setInputAction((click: ScreenSpaceEventHandler.PositionedEvent) => {
           select(l.pick(click.position));
         }, ScreenSpaceEventType.LEFT_CLICK);
+        handler.setInputAction((movement: ScreenSpaceEventHandler.MotionEvent) => {
+          const hit = l.pick(movement.endPosition);
+          l.setHover(hit);
+          viewer.scene.canvas.style.cursor = hit !== null ? "pointer" : "default";
+        }, ScreenSpaceEventType.MOUSE_MOVE);
         setCat(c);
         let busy = false;
         w.onmessage = (e) => {

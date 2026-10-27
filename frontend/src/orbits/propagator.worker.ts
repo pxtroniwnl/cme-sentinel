@@ -1,6 +1,5 @@
 import type { CatalogObject } from "../data/types";
-import { buildSatrecs, positionsEcf } from "./propagate";
-import type { SatRec } from "satellite.js";
+import { buildSatrecs, positionsEcf, type SatEntry } from "./propagate";
 
 type In =
   | { type: "init"; omms: CatalogObject["omm"][] }
@@ -12,7 +11,7 @@ const ctx = self as unknown as {
   postMessage(msg: unknown, transfer?: Transferable[]): void;
 };
 
-let satrecs: (SatRec | null)[] = [];
+let satrecs: SatEntry[] = [];
 let spare: Float64Array | null = null;
 
 ctx.onmessage = (e) => {
@@ -20,7 +19,7 @@ ctx.onmessage = (e) => {
   if (m.type === "init") {
     satrecs = buildSatrecs(m.omms.map((omm) => ({ omm })));
     spare = null;
-    ctx.postMessage({ type: "ready", failed: satrecs.filter((s) => !s).length });
+    ctx.postMessage({ type: "ready", failed: satrecs.filter((s) => !s.rec).length });
   } else if (m.type === "recycle") {
     spare = m.buf;
   } else {

@@ -22,4 +22,12 @@ describe("propagate", () => {
     expect([out[0], out[1], out[2]].every(Number.isFinite)).toBe(true);
     expect([out[3], out[4], out[5]].every(Number.isNaN)).toBe(true);
   });
+
+  it("hides satellite if date is before launch year", () => {
+    const out = new Float64Array(3);
+    const recs = buildSatrecs([{ omm }]); // ISS launch is 1998
+    const past = new Date("1995-06-01T00:00:00Z");
+    expect(positionsEcf(recs, past, out)).toBe(1);
+    expect([out[0], out[1], out[2]].every(Number.isNaN)).toBe(true);
+  });
 });
