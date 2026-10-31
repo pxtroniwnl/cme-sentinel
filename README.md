@@ -33,6 +33,15 @@ The research question is whether historical data can show that CMEs really affec
                                           ▼
                  frontend/ (Vite + React + CesiumJS): landing page + 3D viewer
                  SGP4 propagation runs in a Web Worker (satellite.js)
+
+  notebooks/06 ──exports──▶ backend/data/models/hazard-v1.json
+                                          │
+  GitHub Actions (daily, shadow.yml) ──▶ hazard.py: DONKI first analysis + SWPC Kp,
+                                          F10.7, X-ray flares, GOES electrons/protons
+                                          │
+                                          ▼
+                              branch shadow-log: predictions, observations,
+                              outcomes and metrics (JSONL); never shown on the site
 ```
 
 - **The browser never calls NASA or NOAA directly.** Everything goes through the backend, either as a static artifact or as a cached function.
@@ -40,6 +49,7 @@ The research question is whether historical data can show that CMEs really affec
 - **Slow data** (the satellite catalog, about 17k objects) is generated during the build. A daily Vercel cron calls `api/refresh.py`, which fires a deploy hook and rebuilds the catalog. If CelesTrak is down, the build fails and the previous deployment keeps serving.
 - **Curated cases** (Gannon 2024, Starlink 2022 and others) are fetched once from DONKI with `python -m sentinel cases --out backend/data/cases.json`, committed, and copied into `frontend/public/data/` at build time.
 - **Freshness is visible.** Every source reports `ok`, `fetched_at` and `latest_sample`, and the UI marks stale data instead of calling it "live".
+- **Shadow mode.** `hazard.py` evaluates the CME hazard model from notebook 06 in pure Python (parity with scikit-learn is tested). A daily GitHub Actions job (`.github/workflows/shadow.yml`) predicts every new CME, archives the observed SWPC conditions and scores each prediction once its label windows close. Everything is appended to the `shadow-log` branch. The model did not beat the official SWPC forecast in notebook 06, so it is not shown on the site; shadow mode only measures it prospectively.
 - **Science rules:**
   - Estimated risk and measured effect are never mixed.
   - Satellite positions far from today are propagated from current TLEs and labelled *approximate*.
@@ -51,8 +61,10 @@ The research question is whether historical data can show that CMEs really affec
 api/            Vercel function entry points (thin: they only import backend/).
                 Vercel requires Python functions to live in a root-level api/.
 backend/        Python package `sentinel` (src layout, stdlib only at runtime)
-  src/sentinel/ catalog, orbital regime, space weather, DONKI CMEs, curated cases, CLI
+  src/sentinel/ catalog, orbital regime, space weather, DONKI CMEs, curated cases,
+                CME hazard model (hazard.py), CLI
   data/         cases.json: curated CME cases, committed so they work when DONKI is down
+  data/models/  exported models; hazard-v1.json comes from notebook 06
   tests/        pytest suite with recorded fixtures
 frontend/       Vite + React + TypeScript + CesiumJS
   src/globe/    Cesium viewer, satellite layer, CME rendering
@@ -61,7 +73,14 @@ frontend/       Vite + React + TypeScript + CesiumJS
   src/i18n/     Spanish / English
   public/       textures, fonts, icons
 docs/           design spec and implementation plans
-notebooks/      earlier exploration and validation, kept for reference
+notebooks/      exploration and research; 05 predicts which CMEs DONKI links to
+                Earth-side electronic hazards (SEP, storm, RBE, magnetopause
+                crossing) and tests it against real GOES-16/17 anomalies (no
+                skill shown there); 06 replaces those labels with measured
+                ones (GOES protons, GOES >2 MeV electrons, Kp), compares with
+                SWPC forecasts and exports the shadow-mode model;
+                reproducible with requirements-05.txt / requirements-06.txt
+.github/        workflows: ci.yml (tests and build), shadow.yml (daily shadow mode)
 vercel.json     build, functions, cron and headers
 ```
 
@@ -72,6 +91,7 @@ Requirements: Python 3.12+ with [uv](https://docs.astral.sh/uv/), and Node 22+.
 ```bash
 cd backend && uv run pytest
 PYTHONPATH=backend/src python3 -m sentinel catalog --out frontend/public/data
+PYTHONPATH=backend/src python3 -m sentinel hazard predict --log shadow/predictions.jsonl
 
 cd frontend && npm ci && npm run dev
 npx vitest run
@@ -88,7 +108,7 @@ The site deploys to Vercel on the Hobby plan. A push to `main` deploys to produc
 
 `NASA_API_KEY` is optional: `api/cme.py` uses it only when the primary DONKI endpoint fails and it falls back to `api.nasa.gov` (otherwise `DEMO_KEY`).
 
-GitHub Actions only runs the tests and the build.
+GitHub Actions runs the tests and the build (`ci.yml`) and the daily shadow mode (`shadow.yml`). The shadow job needs no new secrets: it pushes to `shadow-log` with the built-in `GITHUB_TOKEN`, and uses the `NASA_API_KEY` repository secret only if it exists.
 
 ## License
 

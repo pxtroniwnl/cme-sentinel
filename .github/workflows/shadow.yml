@@ -1,0 +1,40 @@
+name: shadow
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: shadow
+  cancel-in-progress: false
+jobs:
+  shadow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Checkout shadow-log
+        run: |
+          if git ls-remote --exit-code --heads origin shadow-log; then
+            git fetch --depth=1 origin shadow-log:shadow-log
+            git worktree add shadow shadow-log
+          else
+            git worktree add --orphan -b shadow-log shadow
+          fi
+      - name: Predict, observe and score
+        working-directory: backend
+        env:
+          NASA_API_KEY: ${{ secrets.NASA_API_KEY }}
+        run: |
+          uv run python -m sentinel hazard predict --log ../shadow/predictions.jsonl || echo "::warning::hazard predict failed"
+          uv run python -m sentinel hazard observe --obs ../shadow/observations.jsonl || echo "::warning::hazard observe failed"
+          uv run python -m sentinel hazard score --log ../shadow/predictions.jsonl --obs ../shadow/observations.jsonl --out ../shadow/outcomes.jsonl --metrics ../shadow/metrics.json
+      - name: Push shadow-log
+        working-directory: shadow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "shadow: $(date -u +%F)"
+          git push origin shadow-log
