@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCaso, routeOf } from "./route";
+import { parseCaso, parseSat, routeOf } from "./route";
 
 describe("routeOf", () => {
   it("visor y subrutas van al visor", () => {
@@ -23,5 +23,17 @@ describe("parseCaso", () => {
     expect(parseCaso("")).toBeNull();
     expect(parseCaso("?caso=")).toBeNull();
     expect(parseCaso("?caso=carrington-1859")).toBeNull();
+  });
+});
+
+describe("parseSat", () => {
+  it("lee un NORAD válido", () => {
+    expect(parseSat("?sat=25544")).toBe(25544);
+    expect(parseSat("?caso=gannon-2024&sat=20580")).toBe(20580);
+  });
+  it("ignora valores inválidos", () => {
+    expect(parseSat("")).toBeNull();
+    expect(parseSat("?sat=abc")).toBeNull();
+    expect(parseSat("?sat=-1")).toBeNull();
   });
 });

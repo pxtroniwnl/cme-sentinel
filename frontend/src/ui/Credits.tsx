@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useT } from "../i18n";
 
-const KEYS = ["creditsCesium", "creditsTextures", "creditsCelestrak", "creditsSwpc", "creditsDonki", "creditsScale"] as const;
+const KEYS = ["creditsCesium", "creditsTextures", "creditsCelestrak", "creditsSwpc", "creditsDonki", "creditsModels", "creditsScale"] as const;
 
 export default function Credits() {
   const t = useT();

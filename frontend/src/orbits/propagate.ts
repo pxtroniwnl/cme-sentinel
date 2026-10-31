@@ -59,3 +59,13 @@ export function positionsEcf(satrecs: SatEntry[], date: Date, out: Float64Array)
   });
   return failed;
 }
+
+export function stateEcf(entry: SatEntry, date: Date, dtMs = 1000): { position: number[]; velocity: number[] } | null {
+  const out = new Float64Array(6);
+  positionsEcf([entry], date, out.subarray(0, 3));
+  positionsEcf([entry], new Date(date.getTime() + dtMs), out.subarray(3, 6));
+  if (out.some(Number.isNaN)) return null;
+  const position = [out[0], out[1], out[2]];
+  const velocity = [0, 1, 2].map((k) => ((out[3 + k] - out[k]) * 1000) / dtMs);
+  return { position, velocity };
+}

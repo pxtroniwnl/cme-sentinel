@@ -50,6 +50,7 @@ The research question is whether historical data can show that CMEs really affec
 - **Curated cases** (Gannon 2024, Starlink 2022 and others) are fetched once from DONKI with `python -m sentinel cases --out backend/data/cases.json`, committed, and copied into `frontend/public/data/` at build time.
 - **Freshness is visible.** Every source reports `ok`, `fetched_at` and `latest_sample`, and the UI marks stale data instead of calling it "live".
 - **Shadow mode.** `hazard.py` evaluates the CME hazard model from notebook 06 in pure Python (parity with scikit-learn is tested). A daily GitHub Actions job (`.github/workflows/shadow.yml`) predicts every new CME, archives the observed SWPC conditions and scores each prediction once its label windows close. Everything is appended to the `shadow-log` branch. The model did not beat the official SWPC forecast in notebook 06, so it is not shown on the site; shadow mode only measures it prospectively.
+- **3D models.** Every object has a glTF model. Well-known satellites (ISS, Hubble, Terra, Aqua, Landsat, GOES and others) use public-domain NASA models; the rest use a family archetype (Starlink, OneWeb, GNSS, Iridium, CubeSat, GEO comsat, rocket body, debris), chosen by NORAD ID, name, type and regime (`src/globe/models.ts`). Selecting an object enters inspection mode: the camera tracks the model along its real SGP4 orbit, oriented by its velocity, and it can be rotated and zoomed. A custom shader tints the body with the regime color through a `_TINT` vertex attribute, while solar arrays and antennas keep their material. `/visor?sat=<NORAD>` opens a satellite directly. The models are built by `frontend/scripts/models/build-models.mjs` (glTF Transform + meshopt); sources and licenses are in `frontend/public/models/CREDITS.md`.
 - **Science rules:**
   - Estimated risk and measured effect are never mixed.
   - Satellite positions far from today are propagated from current TLEs and labelled *approximate*.
@@ -67,11 +68,13 @@ backend/        Python package `sentinel` (src layout, stdlib only at runtime)
   data/models/  exported models; hazard-v1.json comes from notebook 06
   tests/        pytest suite with recorded fixtures
 frontend/       Vite + React + TypeScript + CesiumJS
-  src/globe/    Cesium viewer, satellite layer, CME rendering
+  src/globe/    Cesium viewer, satellite layer, CME rendering, 3D models,
+                orbit tint shader, inspection mode
   src/orbits/   SGP4 Web Worker
   src/ui/       panels, cards, time controls
   src/i18n/     Spanish / English
-  public/       textures, fonts, icons
+  public/       textures, fonts, icons, 3D models (models/, see CREDITS.md)
+  scripts/models/ glTF pipeline: NASA models + procedural archetypes
 docs/           design spec and implementation plans
 notebooks/      exploration and research; 05 predicts which CMEs DONKI links to
                 Earth-side electronic hazards (SEP, storm, RBE, magnetopause

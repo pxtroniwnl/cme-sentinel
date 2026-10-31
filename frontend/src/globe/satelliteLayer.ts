@@ -14,15 +14,12 @@ import {
   SceneTransforms,
   type Viewer,
 } from "cesium";
-import type { CatalogObject, Regime } from "../data/types";
+import type { CatalogObject } from "../data/types";
+import { modelFor } from "./models";
+import { REGIME_COLORS } from "./regimes";
+import { tintShader } from "./tint";
 
-export const REGIME_COLORS: Record<Regime, string> = {
-  LEO: "#5ec8ff",
-  MEO: "#b28cff",
-  GEO: "#ffc857",
-  HEO: "#ff7aa8",
-  UNKNOWN: "#8a8f98",
-};
+export { REGIME_COLORS };
 
 const RING_SIZE = 5;
 const SELECTED_RING_SIZE = 10;
@@ -35,14 +32,7 @@ const NEAR_DIST_SQ = 4e12; // 2,000 km squared
 const LABEL_DIST_SQ = 2.25e12; // 1,500 km squared
 
 export function modelUrlFor(obj: CatalogObject): string {
-  const id = obj.id;
-  if (id === 25544) return "/models/iss.glb";
-  if (id === 20580) return "/models/hubble.glb";
-  if (id === 48274) return "/models/iss.glb";
-  const t = (obj.type || "").toUpperCase();
-  if (t === "R/B" || t.includes("ROCKET")) return "/models/generic-rocket.glb";
-  if (t === "DEB" || t.includes("DEBRIS")) return "/models/generic-debris.glb";
-  return "/models/generic-sat.glb";
+  return modelFor(obj).url;
 }
 
 export class SatelliteLayer {
@@ -56,6 +46,7 @@ export class SatelliteLayer {
   private mask: Uint8Array | null = null;
   private selected: number | null = null;
   private hover: number | null = null;
+  private inspected: number | null = null;
 
   private readonly activeModels = new Map<number, Model>();
   private readonly freePool = new Map<string, Model[]>();
@@ -128,14 +119,14 @@ export class SatelliteLayer {
         }
       }
       const modelActive = this.activeModels.has(i);
-      this.items[i].show = ok && !modelActive && (!this.mask || this.mask[i] === 1);
+      this.items[i].show = ok && !modelActive && i !== this.inspected && (!this.mask || this.mask[i] === 1);
     }
   }
 
   setVisible(mask: Uint8Array): void {
     this.mask = mask;
     this.items.forEach((p, i) => {
-      p.show = this.valid[i] === 1 && !this.activeModels.has(i) && mask[i] === 1;
+      p.show = this.valid[i] === 1 && !this.activeModels.has(i) && i !== this.inspected && mask[i] === 1;
     });
   }
 
@@ -178,12 +169,24 @@ export class SatelliteLayer {
     this.hover = i;
   }
 
+  setInspected(i: number | null): void {
+    const prev = this.inspected;
+    this.inspected = i;
+    for (const k of [prev, i]) {
+      if (k === null) continue;
+      this.items[k].show = this.valid[k] === 1 && k !== this.inspected && !this.activeModels.has(k) &&
+        (!this.mask || this.mask[k] === 1);
+    }
+    this.update3DModels();
+  }
+
   private update3DModels(): void {
     if (this.destroyed || !this.viewer.camera) return;
     const camPos = this.viewer.camera.positionWC;
     const targetSet = new Set<number>();
 
-    if (this.selected !== null && this.valid[this.selected] === 1 && (!this.mask || this.mask[this.selected] === 1)) {
+    if (this.selected !== null && this.selected !== this.inspected && this.valid[this.selected] === 1 &&
+      (!this.mask || this.mask[this.selected] === 1)) {
       targetSet.add(this.selected);
     }
 
@@ -191,7 +194,7 @@ export class SatelliteLayer {
     if (camAlt < 3e6) {
       const candidates: { i: number; d2: number }[] = [];
       for (let i = 0; i < this.items.length; i++) {
-        if (i === this.selected) continue;
+        if (i === this.selected || i === this.inspected) continue;
         if (this.valid[i] !== 1 || (this.mask && this.mask[i] !== 1)) continue;
         const p = this.items[i].position;
         const dx = p.x - camPos.x;
@@ -216,7 +219,7 @@ export class SatelliteLayer {
         const url = modelUrlFor(this.objs[i]);
         if (!this.freePool.has(url)) this.freePool.set(url, []);
         this.freePool.get(url)!.push(model);
-        if (this.valid[i] === 1 && (!this.mask || this.mask[i] === 1)) {
+        if (this.valid[i] === 1 && i !== this.inspected && (!this.mask || this.mask[i] === 1)) {
           this.items[i].show = true;
         }
       }
@@ -237,6 +240,7 @@ export class SatelliteLayer {
       if (pool && pool.length > 0) {
         const m = pool.pop()!;
         m.id = i;
+        m.customShader = tintShader(this.objs[i].regime);
         Matrix4.fromTranslation(this.items[i].position, m.modelMatrix);
         m.show = true;
         this.activeModels.set(i, m);
@@ -250,6 +254,7 @@ export class SatelliteLayer {
           maximumScale: 5000,
           id: i,
           allowPicking: true,
+          customShader: tintShader(this.objs[i].regime),
         })
           .then((m) => {
             this.loading.delete(i);
@@ -260,6 +265,7 @@ export class SatelliteLayer {
             this.modelsCollection.add(m);
             if (targetSet.has(i)) {
               m.id = i;
+              m.customShader = tintShader(this.objs[i].regime);
               Matrix4.fromTranslation(this.items[i].position, m.modelMatrix);
               m.show = true;
               this.activeModels.set(i, m);

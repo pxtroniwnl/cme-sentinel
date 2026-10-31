@@ -11,3 +11,8 @@ export function parseCaso(search: string): CaseId | null {
   const v = new URLSearchParams(search).get("caso");
   return (CASE_IDS as readonly string[]).includes(v ?? "") ? (v as CaseId) : null;
 }
+
+export function parseSat(search: string): number | null {
+  const v = new URLSearchParams(search).get("sat");
+  return v && /^\d{1,9}$/.test(v) ? Number(v) : null;
+}

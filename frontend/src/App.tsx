@@ -1,9 +1,12 @@
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Cartesian3, JulianDate, ScreenSpaceEventHandler, ScreenSpaceEventType, type Viewer } from "cesium";
+import { JulianDate, ScreenSpaceEventHandler, ScreenSpaceEventType, type Viewer } from "cesium";
 import { createViewer } from "./globe/createViewer";
 import { SatelliteLayer } from "./globe/satelliteLayer";
 import { CmeLayer } from "./globe/cmeLayer";
+import { Inspector } from "./globe/inspector";
+import { modelFor } from "./globe/models";
+import { parseSat } from "./lib/route";
 import CmeView from "./ui/CmeView";
 import { loadCatalog } from "./data/load";
 import type { Catalog } from "./data/types";
@@ -32,6 +35,8 @@ export default function App() {
   const ref = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Viewer | null>(null);
   const layerRef = useRef<SatelliteLayer | null>(null);
+  const inspectorRef = useRef<Inspector | null>(null);
+  const objsRef = useRef<Catalog["objects"]>([]);
   const [cme, setCme] = useState<{ viewer: Viewer; layer: CmeLayer } | null>(null);
   const cmeRef = useRef<CmeLayer | null>(null);
   const [failed, setFailed] = useState(false);
@@ -41,30 +46,26 @@ export default function App() {
 
   const select = useCallback((i: number | null) => {
     const layer = layerRef.current;
-    const viewer = viewerRef.current;
-    if (!layer || !viewer) return;
+    const inspector = inspectorRef.current;
+    if (!layer || !inspector) return;
     layer.setSelected(i);
     setSelected(i);
-    if (i === null) return;
+    if (i === null) {
+      layer.setInspected(null);
+      inspector.clear();
+      return;
+    }
     cmeRef.current?.setMode("earth", false);
-    const p = layer.positionOf(i);
-    if (!p) return;
-    const r = Cartesian3.magnitude(p) + 2_000_000;
-    const dest = Cartesian3.multiplyByScalar(Cartesian3.normalize(p, new Cartesian3()), r, new Cartesian3());
-    viewer.camera.flyTo({
-      destination: dest,
-      duration: 2,
-      orientation: {
-        direction: Cartesian3.normalize(Cartesian3.subtract(p, dest, new Cartesian3()), new Cartesian3()),
-        up: Cartesian3.UNIT_Z,
-      },
-    });
+    const ok = inspector.inspect(objsRef.current[i]);
+    layer.setInspected(ok ? i : null);
   }, []);
 
   useEffect(() => {
     const viewer = createViewer(ref.current!);
     viewerRef.current = viewer;
     const cmeLayer = new CmeLayer(viewer);
+    const inspector = new Inspector(viewer);
+    inspectorRef.current = inspector;
     cmeRef.current = cmeLayer;
     setCme({ viewer, layer: cmeLayer });
     let worker: Worker | null = null;
@@ -83,6 +84,7 @@ export default function App() {
         const l = new SatelliteLayer(viewer, c.objects);
         layer = l;
         layerRef.current = l;
+        objsRef.current = c.objects;
         handler = new ScreenSpaceEventHandler(viewer.scene.canvas);
         handler.setInputAction((click: ScreenSpaceEventHandler.PositionedEvent) => {
           select(l.pick(click.position));
@@ -109,6 +111,9 @@ export default function App() {
           }
         };
         w.postMessage({ type: "init", omms: c.objects.map((o) => o.omm) });
+        const sat = parseSat(window.location.search);
+        const idx = sat === null ? -1 : c.objects.findIndex((o) => o.id === sat);
+        if (idx >= 0) select(idx);
       })
       .catch((err) => {
         console.error(err);
@@ -122,6 +127,8 @@ export default function App() {
       worker?.terminate();
       layer?.destroy();
       layerRef.current = null;
+      inspector.destroy();
+      inspectorRef.current = null;
       viewerRef.current = null;
       cmeRef.current = null;
       cmeLayer.destroy();
@@ -176,7 +183,13 @@ export default function App() {
           />
         )}
         {cat && selected !== null && (
-          <SatelliteCard key={selected} obj={cat.objects[selected]} positionOf={positionOf} onClose={close} />
+          <SatelliteCard
+            key={selected}
+            obj={cat.objects[selected]}
+            model={modelFor(cat.objects[selected])}
+            positionOf={positionOf}
+            onClose={close}
+          />
         )}
       </div>
     </>

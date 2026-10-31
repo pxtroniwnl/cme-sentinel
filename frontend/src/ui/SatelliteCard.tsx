@@ -2,7 +2,9 @@ import { useEffect, useId, useState } from "react";
 import { Cartographic, type Cartesian3 } from "cesium";
 import type { CatalogObject } from "../data/types";
 import { lookup, useLang, useT, type Messages, type T } from "../i18n";
+import { es } from "../i18n/es";
 import { REGIME_COLORS } from "../globe/satelliteLayer";
+import type { ModelInfo } from "../globe/models";
 import TypeIcon from "./TypeIcon";
 
 const fmt = (v: number, lang: string, digits = 1) => v.toLocaleString(lang, { maximumFractionDigits: digits });
@@ -16,7 +18,7 @@ const epochMs = (s: string) => Date.parse(/Z|[+-]\d\d:?\d\d$/.test(s) ? s : s + 
 const epochIso = (s: string) => new Date(epochMs(s)).toISOString().slice(0, 16).replace("T", " ") + " UTC";
 
 type Row = [string, string, string?];
-type Props = { obj: CatalogObject; positionOf: () => Cartesian3 | null; onClose: () => void };
+type Props = { obj: CatalogObject; model: ModelInfo; positionOf: () => Cartesian3 | null; onClose: () => void };
 
 function Section({ title, rows }: { title: string; rows: Row[] }) {
   return (
@@ -37,7 +39,7 @@ function Section({ title, rows }: { title: string; rows: Row[] }) {
   );
 }
 
-export default function SatelliteCard({ obj, positionOf, onClose }: Props) {
+export default function SatelliteCard({ obj, model, positionOf, onClose }: Props) {
   const t = useT();
   const [lang] = useLang();
   const [alt, setAlt] = useState<number | null>(null);
@@ -118,6 +120,17 @@ export default function SatelliteCard({ obj, positionOf, onClose }: Props) {
           </svg>
         </button>
       </header>
+      <div className="inspect-bar">
+        <span className="inspect-model">
+          {t(model.source === "nasa" ? "modelNasa" : "modelArchetype", {
+            name: `model_${model.key}` in es ? t(`model_${model.key}` as keyof Messages) : model.label,
+          })}
+        </span>
+        <span className="inspect-hint">{t("inspectHint")}</span>
+        <button type="button" className="inspect-overview" onClick={onClose}>
+          {t("overview")}
+        </button>
+      </div>
       <div id={bodyId} className="sheet-body" hidden={!open}>
         <div className="segmented" role="tablist">
           {(["about", "data"] as const).map((k) => (
