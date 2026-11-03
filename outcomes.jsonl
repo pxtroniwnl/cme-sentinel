@@ -1,0 +1,2 @@
+{"id": "2026-10-28T00:00:00-CME-001", "model_version": "1.0.0", "observed": {"any": 1.0, "electrons": 1.0, "kp5": 1.0, "protons": 0.0}, "p": {"any": 0.29316, "electrons": 0.206844, "kp5": 0.154888, "protons": 0.017609}, "scored_at": "2026-11-03T13:54:01Z"}
+{"id": "2026-10-28T11:12:00-CME-001", "model_version": "1.0.0", "observed": {"any": 1.0, "electrons": 1.0, "kp5": 1.0, "protons": 0.0}, "p": {"any": 0.298662, "electrons": 0.203558, "kp5": 0.154316, "protons": 0.020909}, "scored_at": "2026-11-03T13:54:01Z"}
