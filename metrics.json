@@ -10,11 +10,11 @@
         "pr_auc": 1.0
       },
       "electrons": {
-        "brier": 0.62336,
+        "brier": 0.55902,
         "bss": null,
-        "mean_p": 0.2108,
-        "n": 4,
-        "positives": 4,
+        "mean_p": 0.2542,
+        "n": 7,
+        "positives": 7,
         "pr_auc": 1.0
       },
       "kp5": {
@@ -35,5 +35,5 @@
       }
     }
   },
-  "updated_at": "2026-11-06T13:59:52Z"
+  "updated_at": "2026-11-07T12:43:38Z"
 }
