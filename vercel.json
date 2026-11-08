@@ -6,7 +6,7 @@
   "outputDirectory": "frontend/dist",
   "functions": {
     "api/*.py": {
-      "excludeFiles": "{frontend/**,notebooks/**,docs/**,backend/tests/**,backend/data/**}",
+      "excludeFiles": "{frontend/**,docs/**,backend/tests/**,backend/data/**}",
       "maxDuration": 30
     }
   },

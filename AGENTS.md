@@ -22,8 +22,6 @@ El replanteo quedó definido en el spec (`docs/superpowers/`). El repo contiene:
   clima espacial y CMEs. Tests en `backend/tests`.
 - `frontend/` — landing y visor 3D (Vite + React + Cesium).
 - `docs/superpowers/` — spec y planes.
-- `notebooks/` — exploración y validación previas, se conservan como
-  referencia.
 - `AGENTS.md` — este archivo.
 - `LICENSE` y `.gitignore`.
 
@@ -31,8 +29,6 @@ El replanteo quedó definido en el spec (`docs/superpowers/`). El repo contiene:
 
 - **No agregar comentarios** al código salvo que se pidan.
 - Todos los timestamps, si aparecen, en **UTC**.
-- Los notebooks quedan sin entorno declarado: las dependencias se instalan a
-  mano cuando haga falta.
 
 ## Regla de oro
 
