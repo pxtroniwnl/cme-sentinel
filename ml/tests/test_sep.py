@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from cmeimpact.sep import attribute, detect_events, match_events
+from cmeimpact.sep import attribute, detect_events, has_onset, match_events
 
 
 def _series(values):
@@ -30,6 +30,14 @@ def test_match_events_tolerance():
     ref = pd.Series([t - pd.Timedelta(hours=5), t + pd.Timedelta(hours=14), t + pd.Timedelta(days=3)])
     assert match_events(ev, ref).isna().tolist() == [False, False, True]
     assert match_events(ev, ref, tol_h=1).isna().tolist() == [True, True, True]
+
+
+def test_has_onset_half_open_window():
+    t = pd.Timestamp("2024-01-01", tz="UTC")
+    onsets = pd.Series([t])
+    starts = pd.Series([t, t - pd.Timedelta(hours=2), t + pd.Timedelta(minutes=1)])
+    assert has_onset(onsets, starts, starts + pd.Timedelta(hours=1)).tolist() == [True, False, False]
+    assert has_onset(onsets, starts, starts + pd.Timedelta(hours=3)).tolist() == [True, True, False]
 
 
 def test_attribute_fastest_candidate_and_flags():

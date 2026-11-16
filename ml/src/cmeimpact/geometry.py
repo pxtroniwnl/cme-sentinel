@@ -2,6 +2,19 @@ import numpy as np
 
 AU_KM = 149_597_870.7
 DRAG_DECEL_FLOOR = 400.0
+OMEGA_SUN = 2.7e-6
+R_PARKER_KM = 1.5e8
+
+
+def footpoint_lon(v_wind_kms):
+    """West longitude (deg) of the Parker spiral footpoint connected to Earth."""
+    return np.degrees(OMEGA_SUN * R_PARKER_KM / np.asarray(v_wind_kms, dtype=float))
+
+
+def connection_sep(lon, v_wind_kms):
+    """Absolute angle (deg, 0-180) between a source longitude (west positive) and Earth's footpoint."""
+    d = (np.asarray(lon, dtype=float) - footpoint_lon(v_wind_kms) + 180) % 360 - 180
+    return np.abs(d)
 
 
 def angle_to_earth(lat, lon):

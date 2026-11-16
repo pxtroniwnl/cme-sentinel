@@ -43,12 +43,50 @@ def cme_first_analysis(cme_raw: list) -> pd.DataFrame:
             continue
         rows.append({"id": c["activityID"], "t0": c["startTime"], "t_analisis": a["submissionTime"],
                      "speed": a.get("speed"), "half_angle": a.get("halfAngle"),
-                     "lat": a.get("latitude"), "lon": a.get("longitude")})
+                     "lat": a.get("latitude"), "lon": a.get("longitude"), "ar": c.get("activeRegionNum")})
     df = pd.DataFrame(rows).drop_duplicates("id").set_index("id")
     for c in ("t0", "t_analisis"):
         df[c] = pd.to_datetime(df[c], utc=True)
     df = df.astype({"speed": float, "half_angle": float, "lat": float, "lon": float})
+    df["lat"] = df["lat"].where(df["lat"].abs() <= 90)
+    df["lon"] = df["lon"].where(df["lon"].abs() <= 180)
     return df[df["speed"] > 0].sort_values("t0")
+
+
+def window_max(flux: pd.Series, starts: pd.Series, hours: float) -> np.ndarray:
+    v, t = flux.to_numpy(dtype=float), flux.index
+    a = t.searchsorted(starts)
+    b = t.searchsorted(starts + pd.Timedelta(hours=hours))
+    return np.array([np.nanmax(v[i:j]) if j > i and not np.isnan(v[i:j]).all() else np.nan for i, j in zip(a, b)])
+
+
+def has_onset(onsets: pd.Series, starts: pd.Series, ends: pd.Series) -> np.ndarray:
+    o = np.sort(onsets.to_numpy())
+    return o.searchsorted(ends.to_numpy()) > o.searchsorted(starts.to_numpy())
+
+
+def add_labels(df: pd.DataFrame, events: pd.DataFrame, flux: pd.Series, window_h: float, coverage: np.ndarray,
+               noaa_onsets: pd.Series, donki_cmes: set) -> pd.DataFrame:
+    _, cm = attribute(events, df, window_h)
+    _, cm_conf = attribute(events[events["confirmado"]], df, window_h)
+    out = df.copy()
+    out["cobertura"] = coverage
+    sin_dato = out["cobertura"] < 0.5
+    out["sin_dato"] = sin_dato.astype(int)
+    out["ambigua"], out["evento_en_curso"], out["evento"] = cm["ambigua"], cm["evento_en_curso"], cm["evento"]
+    out["y"] = cm["y"].astype(float).mask(sin_dato)
+    out["y_conf"] = cm_conf["y"].astype(float).mask(sin_dato)
+    ev = events.reindex(out["evento"].astype("Int64"))
+    out["y_100"] = (out["y"] * ev["y_100"].fillna(0).to_numpy()).astype(float)
+    out["log_pico_evento"] = np.log10(ev["pico"].to_numpy()) * np.where(out["y"] == 1, 1, np.nan)
+    out["log_pico_ventana"] = np.log10(window_max(flux, out["t0"], window_h))
+    out.loc[sin_dato, "log_pico_ventana"] = np.nan
+    out["y_donki"] = out.index.isin(donki_cmes).astype(float)
+    out.loc[sin_dato, "y_donki"] = np.nan
+    t0 = out["t0"]
+    prev = has_onset(noaa_onsets, t0 - pd.Timedelta(hours=48), t0)
+    out["y_v1"] = np.where(prev, np.nan, has_onset(noaa_onsets, t0, t0 + pd.Timedelta(hours=72)).astype(float))
+    return out
 
 
 def attribute(events: pd.DataFrame, cmes: pd.DataFrame, window_h: float) -> tuple[pd.DataFrame, pd.DataFrame]:
