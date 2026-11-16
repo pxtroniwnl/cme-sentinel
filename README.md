@@ -79,7 +79,7 @@ ml/             modelling package `cmeimpact` (own uv environment, not deployed)
   src/cmeimpact/ ingestion (DONKI, OMNI, GOES electrons and protons, NOAA SEP list),
                 SEP event detection and CME attribution
   data/         raw/ and processed/ are local only (git-ignored); external/ holds NCEI anomaly files
-notebooks/      SEP v2 research notebooks (01 ingestion, 02 SEP label), in Spanish
+notebooks/      SEP v2 research notebooks (01 ingestion, 02 SEP label, 03 dataset, 04 EDA), in Spanish
 docs/           design spec, implementation plans and the ML plan (ML_PLAN.md, ML_HANDOFF.md)
 .github/        workflows: ci.yml (tests and build), shadow.yml (daily shadow mode)
 vercel.json     build, functions, cron and headers
