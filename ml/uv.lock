@@ -414,6 +414,7 @@ dependencies = [
     { name = "pandas" },
     { name = "pyarrow" },
     { name = "scikit-learn" },
+    { name = "scipy" },
     { name = "sentinel" },
     { name = "xlrd" },
 ]
@@ -435,6 +436,7 @@ requires-dist = [
     { name = "pandas" },
     { name = "pyarrow" },
     { name = "scikit-learn" },
+    { name = "scipy", specifier = ">=1.18.1" },
     { name = "sentinel", editable = "../backend" },
     { name = "xlrd", specifier = ">=2.0.2" },
 ]
