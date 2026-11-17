@@ -62,9 +62,13 @@ def make_logit(c: float = 1.0):
     return lambda: make_pipeline(StandardScaler(), LogisticRegression(C=c, max_iter=5000))
 
 
-def make_gbm(depth: int = 2, lr: float = 0.05, iters: int = 150, leaf: int = 30, l2: float = 1.0):
+FINAL_GBM = {"depth": 3, "lr": 0.05, "iters": 100, "leaf": 40, "l2": 1.0}
+PHYSICAL_SIGN = {"log_speed": 1, "speed_pct": 1, "half_angle": 1, "sep_conexion": -1, "flare_log_peak": 1, "tiene_flare": 0}
+
+
+def make_gbm(depth: int = 2, lr: float = 0.05, iters: int = 150, leaf: int = 30, l2: float = 1.0, monotonic: dict | None = None):
     return lambda: HistGradientBoostingClassifier(max_depth=depth, learning_rate=lr, max_iter=iters, min_samples_leaf=leaf,
-                                                  l2_regularization=l2, random_state=SEED)
+                                                  l2_regularization=l2, monotonic_cst=monotonic, random_state=SEED)
 
 
 def predict_in_universe(model, design, df: pd.DataFrame, mask: pd.Series) -> pd.Series:
