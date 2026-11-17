@@ -25,3 +25,13 @@ def test_block_bootstrap_resamples_whole_groups():
     groups = np.array([1, 1, 1, 2, 2, 2])
     b = block_bootstrap(y, {"m": (np.full(6, 0.3), 0.5)}, groups, 0.3, n=50)
     assert set(b["TP"] + b["FN"]) <= {2, 4} and b["FP"].eq(0).all()
+
+
+def test_classic_metrics():
+    y = np.array([1, 1, 0, 0, 0, 0])
+    p = np.array([0.9, 0.2, 0.8, 0.1, 0.1, 0.1])
+    s = scores(y, p, 0.5, base=1 / 3)
+    assert np.isclose(s["Precisión"], 0.5) and np.isclose(s["F1"], 0.5)
+    assert np.isclose(s["Especificidad"], 0.75) and np.isclose(s["Exactitud balanceada"], 0.625)
+    assert np.isclose(s["MCC"], (1 * 3 - 1 * 1) / np.sqrt(2 * 2 * 4 * 4))
+    assert np.isclose(s["Exactitud"], 4 / 6) and np.isclose(s["ROC-AUC"], 0.875)
