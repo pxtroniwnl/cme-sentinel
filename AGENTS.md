@@ -22,6 +22,9 @@ El replanteo quedó definido en el spec (`docs/superpowers/`). El repo contiene:
   clima espacial y CMEs. Tests en `backend/tests`.
 - `frontend/` — landing y visor 3D (Vite + React + Cesium).
 - `docs/superpowers/` — spec y planes.
+- `ml/` — paquete `cmeimpact` de modelado SEP v2 (entorno `uv` propio, no se despliega). Ver `ml/README.md`.
+- `notebooks/` — notebooks 01–09 y 11 del modelo SEP v2, en español, y el informe `10_informe_final.md`.
+- `docs/ML_PLAN.md` y `docs/ML_HANDOFF.md` — encargo de la fase de modelado.
 - `AGENTS.md` — este archivo.
 - `LICENSE` y `.gitignore`.
 
