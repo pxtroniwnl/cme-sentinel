@@ -62,6 +62,24 @@ Daño ni fallo de un satélite concreto (blindaje y componentes no son públicos
 
 Para integrarlo en el backend (solo stdlib) bastan los 7 coeficientes, las medias y escalas, y el umbral de 0,032. La fulguración automática por ventana cuesta solo 0,03 de PR-AUC y no depende de que un analista enlace la fulguración.
 
+## Validación para producción (notebook 11)
+
+Con las métricas de clasificación clásicas y contra el **pronóstico oficial de protones de NOAA SWPC** (reportes RSGA diarios), en la misma prueba:
+
+| Modelo | Precisión | Recall | F1 | MCC | ROC-AUC | PR-AUC | Falsas alarmas/año |
+|---|---|---|---|---|---|---|---|
+| **Logística v2** | **0,13** | 0,79 | **0,22** | **0,31** | 0,90 | **0,51** | **57** |
+| SWPC después de la CME (optimista) | 0,05 | 0,82 | 0,09 | 0,18 | 0,89 | 0,15 | 170 |
+| SWPC antes (lo disponible en ese momento) | 0,03 | 0,18 | 0,05 | 0,06 | 0,68 | 0,02 | 66 |
+| Regla ≥ 750 km/s | 0,04 | 0,87 | 0,07 | 0,15 | — | — | 256 |
+| v1 réplica | 0,02 | 0,87 | 0,03 | 0,08 | 0,88 | 0,26 | 597 |
+
+v2 discrimina mejor que SWPC (MCC +0,13 sobre SWPC después, significativo; ROC-AUC empatado).
+
+**El modelo llega tarde:** con el primer análisis de DONKI como entrada, **27 de los 38 eventos empiezan antes de que exista la predicción**. Solo 9 de 38 se avisan con anticipación (mediana de 2 h). La CME sí sale antes que el evento (margen físico de 0 a ~20 h), así que el cuello de botella es la latencia de la fuente.
+
+**Veredicto:** no es válido como alerta temprana operativa. Sí es útil como ranking de riesgo posterior a la CME (bajo/medio/alto). Para producción como alerta haría falta una entrada más rápida (velocidades automáticas de coronógrafo, o un disparo por fulguración) y volver a medir con anticipación estricta.
+
 ## Próximos pasos
 
 1. Recalibrar con 2023–2026 en modo sombra (Platt o isotónica) y repetir la evaluación con 2027.
