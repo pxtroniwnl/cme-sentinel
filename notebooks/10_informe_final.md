@@ -1,0 +1,71 @@
+# CME Sentinel · Informe final del modelo SEP v2
+
+**Resultado: riesgo de exposición, no probabilidad de daño.** No existe una etiqueta pública "CME X dañó satélite Y". El modelo predice si una CME producirá un evento de protones (>10 MeV ≥ 10 pfu) cerca de la Tierra, y la física orbital dice qué satélites quedarían expuestos.
+
+## Qué se predice y con qué datos
+
+- **Etapa 1 (ML):** probabilidad de que una CME produzca un evento SEP en las 24 h siguientes. Usa solo datos disponibles tras el primer análisis de DONKI: velocidad, semiancho, separación de conexión magnética con la espiral de Parker, y clase de la fulguración asociada. Modelo final: **regresión logística** con el término velocidad × conexión, dentro del universo `speed ≥ 500 km/s` y `half_angle ≥ 20°` (fuera, probabilidad 0).
+- **Etapa 2 (física):** fracción del día que cada satélite activo pasa en capas L ≥ 4 (dipolo inclinado y propagación kepleriana), combinada con la probabilidad y el pico esperado para dar un nivel bajo, medio o alto.
+- **Etiqueta:** 89 eventos SEP propios desde 2010 (GOES-13/15 EPEAD hasta 2020-02; GOES-16/19 SGPS, integrado por nosotros, desde 2020-11). Recupera 84 de los 86 eventos NOAA; 86 de los 89 están confirmados por NOAA o DONKI. Cada evento se atribuye a la CME más rápida de las 24 h previas: 84 positivas entre 9 794 CMEs (tasa base 0,9 %).
+
+## Desempeño en prueba (2023 a julio de 2026, mismo corte que v1; 38 eventos)
+
+| Modelo | TSS [IC 95 %] | PR-AUC | BSS |
+|---|---|---|---|
+| Climatología | 0 | 0,007 | 0 |
+| Regla física (≥ 750 km/s y fuente al oeste) | 0,61 [0,45; 0,76] | — | 0,02 |
+| Regla solo velocidad (≥ 750 km/s) | 0,69 [0,55; 0,80] | — | 0,01 |
+| v1 réplica (sus features y su etiqueta) | 0,45 [0,34; 0,56] | 0,26 | −0,01 |
+| v1 reentrenado con la etiqueta nueva | 0,73 [0,58; 0,87] | 0,37 | 0,22 |
+| **Logística v2 (final)** | **0,75 [0,59; 0,89]** | **0,51 [0,37; 0,64]** | **0,30 [0,16; 0,42]** |
+| Gradient boosting monótono | 0,74 | 0,40 | 0,12 |
+
+Operativamente detecta 30 de los 38 eventos (POD 0,79) con ~7 falsas alarmas por acierto (FAR 0,87), unas 60 alarmas al año en ciclo activo. Intervalos por bootstrap de bloques mensuales.
+
+- **De dónde viene la mejora sobre v1:** sobre todo de la etiqueta (+0,28 de TSS, significativo). Las features y el modelo agregan +0,12 de PR-AUC (P = 0,95); en TSS su aporte no es significativo.
+- **El boosting no superó a la logística.** Con 45 positivas de entrenamiento, la forma física explícita generaliza mejor.
+- **Física comprobada:** la probabilidad sube con la velocidad, el ancho y la fulguración, y baja con la separación de conexión, con una interacción clara (con 2000 km/s pasa de 0,70 bien conectada a 0,01 mal conectada).
+- **Errores:** 5 de los 8 eventos perdidos y ~40 de las 205 falsas alarmas vienen de la atribución automática o de la ventana de 24 h, no del modelo. Con los enlaces de DONKI como etiqueta, el TSS sube a 0,86.
+
+## Validación con satélites reales
+
+- **TDRS-1 (GEO, 1983–1993):** 2,2 veces más SEU en días con ≥ 10 pfu (p = 7·10⁻⁵⁹).
+- **Flying Laptop (LEO polar, 2017–2018):** 2,2 veces más SEU en los casquetes polares en días SEP (p = 6·10⁻⁵).
+- **NCEI multisatélite sin 1991:** 1,7 veces (p = 0,005).
+- **Control negativo:** las descargas electrostáticas (ESD) no responden.
+
+La asociación "flujo alto → más fallos electrónicos" se sostiene donde la medida es homogénea.
+
+## Qué no se predice
+
+Daño ni fallo de un satélite concreto (blindaje y componentes no son públicos), carga por electrones, efectos de arrastre orbital, protones atrapados de la SAA ni rayos cósmicos galácticos. Durante tormentas geomagnéticas, la exposición real es mayor que la del dipolo: Flying Laptop triplicó sus SEU fuera de los casquetes en septiembre de 2017.
+
+## Hallazgos que condicionan el uso
+
+1. **DONKI rellenó 2010–2012 en retrospectiva.** El "primer análisis" de esos años se envió años después, así que la mitad del período de ajuste tiene velocidades más precisas que las de tiempo real.
+2. **La escala de velocidades cambia en el ciclo 25:** hay 2–3 veces más CMEs "≥ 1000 km/s" por unidad de actividad. Por eso la calibración se degrada en prueba: entre 0,15 y 0,35 de probabilidad anunciada, el evento ocurre ~3 veces menos.
+3. **Anticipación corta:** el primer análisis tarda una mediana de ~12 h y la mitad de los eventos empieza antes de 5 h. En muchos casos el aviso llegaría con el evento en curso.
+
+## ¿Listo para la web? (criterios del §7 del plan)
+
+| Criterio | Estado |
+|---|---|
+| 1. Supera a la regla física y a la logística en TSS | **Parcial.** Supera a la regla del handoff (diferencia pareada de TSS [0,06; 0,27]) y a v1. Contra la regla de solo velocidad: +0,06, IC que toca 0. El boosting no supera a la logística. |
+| 2. Probabilidad razonablemente calibrada | **Parcial.** Bien bajo 0,1; sobrestima 0,15–0,35. |
+| 3. Dependencias parciales con sentido físico | **Cumplido** (`assert` en el notebook 07). |
+| 4. Pipeline de un comando | **Cumplido:** `cd ml && uv run python -m cmeimpact.pipeline` descarga lo que falta y ejecuta los notebooks 01–09. |
+| 5. Validación con anomalías | **Cumplido.** |
+
+**Recomendación: no reemplazar todavía el modo sombra.** Lo honesto, según el §7, es:
+- **Publicar en la web la logística v2 como nivel de riesgo relativo** (bajo, medio o alto, sin porcentaje), junto a la regla de velocidad como referencia.
+- **Seguir en modo sombra** para recalibrar con datos del ciclo 25 antes de mostrar probabilidades.
+
+Para integrarlo en el backend (solo stdlib) bastan los 7 coeficientes, las medias y escalas, y el umbral de 0,032. La fulguración automática por ventana cuesta solo 0,03 de PR-AUC y no depende de que un analista enlace la fulguración.
+
+## Próximos pasos
+
+1. Recalibrar con 2023–2026 en modo sombra (Platt o isotónica) y repetir la evaluación con 2027.
+2. Mejorar la atribución combinando la regla con los enlaces de DONKI, o con una ventana que dependa de la conexión.
+3. Ampliar con el catálogo CDAW/LASCO (ciclo 23) para duplicar los eventos.
+4. Probar el fondo de protones relativo (+0,02 de TSS en validación y +0,04 en prueba, no significativo aún).
+5. Corte geomagnético dependiente de Kp/Dst en la etapa 2.

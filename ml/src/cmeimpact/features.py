@@ -89,6 +89,17 @@ def history(cmes: pd.DataFrame, flares: pd.DataFrame) -> pd.DataFrame:
                          "flares_region_48h": nreg}, index=cmes.index)
 
 
+def speed_percentile(df: pd.DataFrame, days: int = 365, min_prior: int = 50) -> pd.Series:
+    order = df.sort_values("t0")
+    t0, ta, v = order["t0"].to_numpy(), order["t_analisis"].to_numpy(), order["speed"].to_numpy()
+    out = np.full(len(order), np.nan)
+    for i in range(len(order)):
+        prior = (t0 < t0[i]) & (t0 >= t0[i] - np.timedelta64(days, "D")) & (ta <= ta[i])
+        if prior.sum() >= min_prior:
+            out[i] = (v[prior] < v[i]).mean()
+    return pd.Series(out, index=order.index).reindex(df.index)
+
+
 def build(cmes: pd.DataFrame, flares: pd.DataFrame, linked: pd.Series, omni: pd.DataFrame, p10: pd.Series) -> pd.DataFrame:
     df = cmes.copy()
     fl = flares.reindex(linked.reindex(df.index))
