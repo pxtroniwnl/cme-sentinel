@@ -79,7 +79,8 @@ ml/             modelling package `cmeimpact` (own uv environment, not deployed)
   src/cmeimpact/ ingestion (DONKI, OMNI, GOES electrons and protons, NOAA SEP list),
                 SEP event detection and CME attribution
   data/         raw/ and processed/ are local only (git-ignored); external/ holds NCEI anomaly files
-notebooks/      SEP v2 research notebooks (01 ingestion, 02 SEP label, 03 dataset, 04 EDA), in Spanish
+notebooks/      SEP v2 research notebooks 01-09 (ingestion, SEP label, dataset, EDA, baselines, model,
+                interpretation, orbital exposure, anomaly validation) and 10_informe_final.md, in Spanish
 docs/           design spec, implementation plans and the ML plan (ML_PLAN.md, ML_HANDOFF.md)
 .github/        workflows: ci.yml (tests and build), shadow.yml (daily shadow mode)
 vercel.json     build, functions, cron and headers
@@ -102,8 +103,8 @@ For the modelling work:
 
 ```bash
 cd ml && uv run pytest
-uv run python -m cmeimpact.protons   # download GOES protons and build data/processed/protons_5m.parquet
-uv run jupyter nbconvert --to notebook --execute --inplace ../notebooks/02_etiqueta_sep.ipynb
+uv run python -m cmeimpact.pipeline                   # download missing raw data, run notebooks 01-09
+uv run python -m cmeimpact.pipeline 06_modelo         # re-run selected notebooks only
 ```
 
 For the API functions, run `npx vercel dev` from the repository root. The Vite dev server proxies `/api` to it on port 3000.
