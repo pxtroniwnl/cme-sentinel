@@ -6,10 +6,11 @@ from urllib.request import urlretrieve
 
 from cmeimpact import protons
 from cmeimpact.download import OMNI_URL, RAW, fetch_donki
+from cmeimpact.swpc import fetch_rsga
 
 NOTEBOOKS = Path(__file__).resolve().parents[3] / "notebooks"
 ORDER = ["01_ingesta", "02_etiqueta_sep", "03_dataset", "04_eda", "05_baselines", "06_modelo",
-         "07_interpretacion_y_errores", "08_exposicion_orbital", "09_validacion_anomalias"]
+         "07_interpretacion_y_errores", "08_exposicion_orbital", "09_validacion_anomalias", "11_validacion_produccion"]
 
 
 def download() -> None:
@@ -17,6 +18,7 @@ def download() -> None:
     for kind in ("CME", "FLR", "SEP"):
         if not (RAW / f"donki_{kind}.json").exists():
             fetch_donki(kind, date(2010, 4, 1), date.today())
+    fetch_rsga()
     if not (RAW / "omni2_all_years.dat").exists():
         urlretrieve(OMNI_URL, RAW / "omni2_all_years.dat")
     protons.fetch_noaa_spe()

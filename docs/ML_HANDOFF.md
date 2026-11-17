@@ -2,6 +2,16 @@
 
 Lee este archivo completo y después `docs/ML_PLAN.md`. Este archivo manda cuando los dos se contradigan, porque se escribió después de revisar el repo.
 
+> **Estado (2026-11-17): los pasos 1 a 5 de la sección 8 están hechos.**
+> - Notebooks 01–09 y 11 en `notebooks/`; informe en `notebooks/10_informe_final.md`; código en `ml/` (ver `ml/README.md`).
+> - Modelo final: logística v2.
+> - Veredicto: mejor que v1, que las reglas físicas y que el pronóstico oficial de SWPC en discriminación, pero **no apto como alerta temprana**, porque con DONKI como entrada 27 de 38 eventos de prueba empiezan antes de tener la predicción. Apto como ranking de riesgo posterior a la CME.
+> - Varias afirmaciones de este archivo resultaron distintas al revisarlas:
+>   - no existía `data/` en la raíz;
+>   - v1 usó la lista de eventos de NOAA, no una serie de protones;
+>   - OMNI `p10` termina en 2020-03;
+>   - `ml/ingesta/descargar_datos.py` no existía.
+
 ## 1. Qué se quiere
 
 Un modelo que diga cuándo una CME pone en riesgo la electrónica de un satélite. Se trabaja **solo en notebooks**, documentados en español, con el porqué de cada decisión, gráficas exploratorias e insights. La integración en la web se hace después, cuando haya un modelo validado y un pipeline reproducible.

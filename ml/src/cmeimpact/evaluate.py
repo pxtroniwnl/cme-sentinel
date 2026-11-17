@@ -1,6 +1,6 @@
 import numpy as np
 import pandas as pd
-from sklearn.metrics import average_precision_score
+from sklearn.metrics import average_precision_score, roc_auc_score
 
 SEED = 42
 UNIVERSE_SPEED = 500.0
@@ -21,9 +21,16 @@ def scores(y, p, thr: float, base: float) -> dict:
     den = (tp + fn) * (fn + tn) + (tp + fp) * (fp + tn)
     brier = np.mean((p - y) ** 2)
     brier_ref = np.mean((base - y) ** 2)
+    prec = tp / max(tp + fp, 1)
+    spec = tn / max(tn + fp, 1)
+    mcc_den = np.sqrt(float(tp + fp) * (tp + fn) * (tn + fp) * (tn + fn))
+    both = 0 < y.sum() < len(y)
     return {"TSS": pod - pofd, "HSS": 2 * (tp * tn - fn * fp) / den if den else 0.0, "POD": pod,
             "FAR": fp / max(tp + fp, 1), "PR-AUC": average_precision_score(y, p) if y.sum() else np.nan,
-            "Brier": brier, "BSS": 1 - brier / brier_ref, "TP": tp, "FP": fp, "FN": fn}
+            "Brier": brier, "BSS": 1 - brier / brier_ref, "Precisión": prec, "Recall": pod, "Especificidad": spec,
+            "F1": 2 * prec * pod / (prec + pod) if prec + pod else 0.0, "Exactitud balanceada": (pod + spec) / 2,
+            "MCC": (tp * tn - fp * fn) / mcc_den if mcc_den else 0.0, "Exactitud": (tp + tn) / len(y),
+            "ROC-AUC": roc_auc_score(y, p) if both else np.nan, "TP": tp, "FP": fp, "FN": fn, "TN": tn}
 
 
 def best_tss_threshold(y, p) -> float:
@@ -48,11 +55,14 @@ def block_bootstrap(y, preds: dict, groups, base: float, n: int = 1000, seed: in
     return pd.DataFrame(rows)
 
 
-def summary(y, preds: dict, groups, base: float, n: int = 1000) -> pd.DataFrame:
+VERIFICATION = ("TSS", "HSS", "POD", "FAR", "PR-AUC", "Brier", "BSS")
+
+
+def summary(y, preds: dict, groups, base: float, n: int = 1000, metrics=VERIFICATION) -> pd.DataFrame:
     point = pd.DataFrame({k: scores(y, p, t, base) for k, (p, t) in preds.items()}).T
     boot = block_bootstrap(y, preds, groups, base, n)
     out = pd.DataFrame(index=point.index)
-    for m in ("TSS", "HSS", "POD", "FAR", "PR-AUC", "Brier", "BSS"):
+    for m in metrics:
         q = boot.groupby("modelo")[m].quantile([0.025, 0.975]).unstack()
         out[m] = [f"{point.at[k, m]:.3f} [{q.at[k, 0.025]:.3f}, {q.at[k, 0.975]:.3f}]" for k in out.index]
     out[["TP", "FP", "FN"]] = point[["TP", "FP", "FN"]].astype(int)

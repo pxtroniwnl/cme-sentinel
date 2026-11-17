@@ -80,7 +80,8 @@ ml/             modelling package `cmeimpact` (own uv environment, not deployed)
                 SEP event detection and CME attribution
   data/         raw/ and processed/ are local only (git-ignored); external/ holds NCEI anomaly files
 notebooks/      SEP v2 research notebooks 01-09 (ingestion, SEP label, dataset, EDA, baselines, model,
-                interpretation, orbital exposure, anomaly validation) and 10_informe_final.md, in Spanish
+                interpretation, orbital exposure, anomaly validation), 11 production check vs SWPC,
+                and 10_informe_final.md, in Spanish
 docs/           design spec, implementation plans and the ML plan (ML_PLAN.md, ML_HANDOFF.md)
 .github/        workflows: ci.yml (tests and build), shadow.yml (daily shadow mode)
 vercel.json     build, functions, cron and headers
