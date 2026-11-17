@@ -1,7 +1,12 @@
 import numpy as np
 import pandas as pd
 
-from cmeimpact.features import _window_mean, parse_location, speed_percentile, window_coverage
+from cmeimpact.features import (
+    _window_mean,
+    parse_location,
+    speed_percentile,
+    window_coverage,
+)
 from cmeimpact.geometry import connection_sep, footpoint_lon
 
 
