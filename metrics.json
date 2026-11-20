@@ -18,22 +18,22 @@
         "pr_auc": 1.0
       },
       "kp5": {
-        "brier": 0.15339,
-        "bss": -0.0069,
+        "brier": 0.21076,
+        "bss": -0.0686,
         "mean_p": 0.1537,
-        "n": 32,
-        "positives": 6,
-        "pr_auc": 0.3219
+        "n": 37,
+        "positives": 10,
+        "pr_auc": 0.3388
       },
       "protons": {
-        "brier": 0.00062,
+        "brier": 0.00063,
         "bss": null,
-        "mean_p": 0.0242,
-        "n": 32,
+        "mean_p": 0.0244,
+        "n": 37,
         "positives": 0,
         "pr_auc": null
       }
     }
   },
-  "updated_at": "2026-11-19T15:30:03Z"
+  "updated_at": "2026-11-20T15:09:03Z"
 }
