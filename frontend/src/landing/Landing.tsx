@@ -1,14 +1,18 @@
-import { useEffect, useState } from "react";
-import { loadCases } from "../data/load";
-import type { FeaturedCase } from "../data/types";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { loadCases, loadCme } from "../data/load";
+import type { CmeEvent, FeaturedCase } from "../data/types";
 import { useLang, useT, type Messages } from "../i18n";
+import { headingToEarth } from "../lib/cme";
 import { MODELS } from "../lib/provenance";
 import { CASE_IDS } from "../lib/route";
 import SourceTag from "../ui/SourceTag";
 import Logo from "../ui/Logo";
 import TopBar from "../ui/TopBar";
+import { useSpaceWeather } from "../ui/useSpaceWeather";
 import NowStrip from "./NowStrip";
+import SolarWind from "./SolarWind";
 import Starfield from "./Starfield";
+import { useReveal } from "./useReveal";
 
 const REPO = "https://github.com/pxtroniwnl/cme-sentinel";
 const CROPS = ["18% 30%", "52% 28%", "30% 42%", "78% 34%", "88% 30%", "60% 34%"];
@@ -17,6 +21,25 @@ export default function Landing() {
   const t = useT();
   const [lang] = useLang();
   const [cases, setCases] = useState<FeaturedCase[] | null>(null);
+  const [cmes, setCmes] = useState<CmeEvent[]>([]);
+  const { sw, now } = useSpaceWeather();
+  const root = useRef<HTMLDivElement>(null);
+  const earth = useRef<HTMLDivElement>(null);
+  useReveal(root);
+
+  useEffect(() => {
+    let dead = false;
+    loadCme().then(
+      (p) => !dead && setCmes(p.source.ok ? p.cmes : []),
+      () => {},
+    );
+    return () => {
+      dead = true;
+    };
+  }, []);
+
+  const earthRect = useCallback(() => earth.current?.getBoundingClientRect() ?? null, []);
+  const kp = sw?.latest.kp ?? 0;
 
   useEffect(() => {
     loadCases().then(setCases, () => setCases(null));
@@ -30,7 +53,7 @@ export default function Landing() {
   const fromJson = (id: string) => cases?.find((c) => c.id === id);
 
   return (
-    <div className="landing">
+    <div className="landing" ref={root}>
       <TopBar>
         <a className="btn btn-quiet" href="/visor">
           {t("openViewer")}
@@ -39,9 +62,10 @@ export default function Landing() {
 
       <section className="hero">
         <Starfield />
-        <div className="earth" aria-hidden="true" />
+        <SolarWind speed={sw?.latest.speed} cmeIncoming={headingToEarth(cmes, now).length > 0} target={earthRect} />
+        <div className="earth" ref={earth} aria-hidden="true" style={{ "--aurora": Math.min(1, 0.25 + kp / 7) } as CSSProperties} />
         <div className="hero-copy">
-          <div className="hero-text">
+          <div className="hero-text" data-reveal>
             <h1>{t("heroTitle")}</h1>
             <p className="lead">{t("heroLead")}</p>
             <div className="hero-actions">
@@ -51,13 +75,13 @@ export default function Landing() {
               <span className="hero-note">{t("heroNote")}</span>
             </div>
           </div>
-          <NowStrip />
+          <NowStrip sw={sw} cmes={cmes} now={now} />
         </div>
       </section>
 
       <section className="band paths" aria-labelledby="paths-title">
         <div className="wrap">
-          <div className="band-head">
+          <div className="band-head" data-reveal>
             <h2 id="paths-title">{t("pathsTitle")}</h2>
             <p>{t("pathsLead")}</p>
           </div>
@@ -68,7 +92,7 @@ export default function Landing() {
                 ["pathElecTitle", "pathElecWhen", "pathElecText", "elec"],
               ] as const
             ).map(([title, when, text, kind]) => (
-              <article key={kind} className={`panel path path-${kind}`}>
+              <article key={kind} className={`panel path path-${kind}`} data-reveal style={{ "--d": kind === "elec" ? 1 : 0 } as CSSProperties}>
                 <PathFigure kind={kind} />
                 <h3>{t(title)}</h3>
                 <p className="meta">{t(when)}</p>
@@ -81,7 +105,7 @@ export default function Landing() {
 
       <section className="band cases" aria-labelledby="cases-title">
         <div className="wrap">
-          <div className="band-head">
+          <div className="band-head" data-reveal>
             <h2 id="cases-title">{t("casesTitle")}</h2>
             <p>{t("casesLead")}</p>
           </div>
@@ -89,7 +113,7 @@ export default function Landing() {
             {CASE_IDS.map((id, i) => {
               const c = fromJson(id);
               return (
-                <li key={id}>
+                <li key={id} data-reveal style={{ "--d": i % 2 } as CSSProperties}>
                   <a className="panel event-card" href={`/visor?caso=${id}`}>
                     <div className="event-text">
                       <h3>{c ? (lang === "en" ? c.title_en : c.title_es) : t(k(id, "title"))}</h3>
@@ -97,7 +121,11 @@ export default function Landing() {
                       <p>{c ? (lang === "en" ? c.summary_en : c.summary_es) : t(k(id, "summary"))}</p>
                       <span className="event-link">{t("caseOpen")}</span>
                     </div>
-                    <div className="event-img" style={{ backgroundPosition: CROPS[i] }} aria-hidden="true" />
+                    <div className="event-img" style={{ backgroundPosition: CROPS[i] }} aria-hidden="true">
+                      <svg className="event-orbit" viewBox="0 0 100 100" preserveAspectRatio="none">
+                        <ellipse cx="50" cy="50" rx="44" ry="16" transform="rotate(-18 50 50)" pathLength={100} />
+                      </svg>
+                    </div>
                   </a>
                 </li>
               );
@@ -108,7 +136,7 @@ export default function Landing() {
 
       <section className="band sources" aria-labelledby="sources-title">
         <div className="wrap">
-          <div className="band-head">
+          <div className="band-head" data-reveal>
             <h2 id="sources-title">{t("sourcesTitle")}</h2>
           </div>
           <h3 className="source-group">{t("sourcesPortals")}</h3>
@@ -158,24 +186,37 @@ export default function Landing() {
   );
 }
 
+const REDUCED = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FALL = "M8 36 C70 30 120 40 160 58 S220 92 232 100";
+
 function PathFigure({ kind }: { kind: "orbit" | "elec" }) {
   return kind === "orbit" ? (
     <svg className="path-fig" viewBox="0 0 240 120" aria-hidden="true">
-      <path d="M0 112 Q120 76 240 112" fill="none" stroke="#09c" strokeWidth="1" opacity=".7" />
-      <path d="M0 120 Q120 90 240 120" fill="#0b2a36" />
-      <path d="M8 36 C70 30 120 40 160 58 S220 92 232 100" fill="none" stroke="#ffcb47" strokeWidth="1.2" strokeDasharray="3 4" />
+      <path className="atmo-glow" d="M0 112 Q120 76 240 112" fill="none" stroke="#09c" strokeWidth="1" opacity=".7" />
+      <path className="atmo" d="M0 120 Q120 90 240 120" fill="#0b2a36" />
+      <path className="traj" d={FALL} fill="none" stroke="#ffcb47" strokeWidth="1.2" strokeDasharray="3 4" />
       <circle cx="8" cy="36" r="3" fill="#fff" />
-      <circle cx="232" cy="100" r="3" fill="#ffcb47" />
+      <circle className="faller" r="3" fill="#ffcb47" cx={REDUCED ? 232 : 0} cy={REDUCED ? 100 : 0}>
+        {!REDUCED && <animateMotion dur="4.5s" repeatCount="indefinite" path={FALL} keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines="0.5 0 0.9 0.6" />}
+      </circle>
     </svg>
   ) : (
     <svg className="path-fig" viewBox="0 0 240 120" aria-hidden="true">
-      <rect x="96" y="40" width="48" height="40" fill="none" stroke="#fff" strokeOpacity=".6" />
+      <rect className="chip" x="96" y="40" width="48" height="40" fill="none" stroke="#fff" strokeOpacity=".6" />
       <path d="M104 52h32M104 60h32M104 68h20" stroke="#fff" strokeOpacity=".35" />
       {[14, 34, 58, 82, 100].map((y, i) => (
-        <path key={y} d={`M${10 + i * 6} ${y} L${120} 60`} stroke="#ffcb47" strokeWidth="1" opacity={0.25 + i * 0.12} />
+        <path
+          key={y}
+          className="ray"
+          d={`M${10 + i * 6} ${y} L${120} 60`}
+          stroke="#ffcb47"
+          strokeWidth="1"
+          opacity={0.25 + i * 0.12}
+          style={{ animationDelay: `${i * 0.37}s` }}
+        />
       ))}
       <path d="M144 60 L230 60" stroke="#fff" strokeOpacity=".2" strokeDasharray="2 4" />
-      <circle cx="120" cy="60" r="3" fill="#ffcb47" />
+      <circle className="hit" cx="120" cy="60" r="3" fill="#ffcb47" />
     </svg>
   );
 }

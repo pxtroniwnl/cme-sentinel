@@ -559,3 +559,50 @@ html, body, #root { margin: 0; min-height: 100%; background: var(--bg); }
 .source-list.models { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s-5) var(--s-6); }
 .source-list dd.source-tags { margin-top: var(--s-2); }
 @media (prefers-reduced-motion: reduce) { .src-pop { animation: none; } }
+
+.solar-wind { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.earth::before {
+  content: ""; position: absolute; inset: -4%; z-index: 1; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 44% 15% at 50% 7%, rgba(74, 222, 128, 0.6), transparent 72%),
+    radial-gradient(ellipse 38% 11% at 50% 94%, rgba(110, 231, 183, 0.4), transparent 72%);
+  opacity: var(--aurora, 0.3);
+  animation: aurora 7s ease-in-out infinite alternate;
+}
+@keyframes aurora {
+  from { opacity: calc(var(--aurora, 0.3) * 0.5); scale: 0.97 1; filter: hue-rotate(0deg); }
+  to { opacity: var(--aurora, 0.3); scale: 1.03 1.02; filter: hue-rotate(28deg); }
+}
+
+.reveal-ready [data-reveal] {
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), translate 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--d, 0) * 120ms);
+}
+.reveal-ready [data-reveal]:not(.in) { opacity: 0; translate: 0 22px; }
+
+.path.in .traj, .path.in .ray { animation: dash-flow 1.6s linear infinite; }
+.path.in .ray { stroke-dasharray: 6 8; }
+.path.in .atmo { transform-box: fill-box; transform-origin: 50% 100%; animation: atmo 4.5s ease-in-out infinite; }
+.path.in .atmo-glow { animation: atmo-glow 4.5s ease-in-out infinite; }
+.path.in .chip { animation: chip 1.85s ease-out infinite; }
+.path.in .hit { transform-box: fill-box; transform-origin: center; animation: hit 1.85s ease-out infinite; }
+@keyframes dash-flow { to { stroke-dashoffset: -28; } }
+@keyframes atmo { 0%, 100% { scale: 1 1; } 55% { scale: 1 1.6; } }
+@keyframes atmo-glow { 0%, 100% { opacity: 0.5; } 55% { opacity: 1; } }
+@keyframes chip { 0%, 70%, 100% { stroke-opacity: 0.6; } 78% { stroke-opacity: 1; stroke: #ffcb47; } }
+@keyframes hit { 0%, 70%, 100% { scale: 1; opacity: 1; } 82% { scale: 3; opacity: 0.25; } }
+
+.event-img { position: relative; }
+.event-orbit { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.4s; }
+.event-orbit ellipse { fill: none; stroke: #ffcb47; stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-dasharray: 14 86; stroke-linecap: round; }
+.event-card:hover .event-orbit, .event-card:focus-visible .event-orbit { opacity: 0.9; }
+.event-card:hover .event-orbit ellipse, .event-card:focus-visible .event-orbit ellipse { animation: orbit-run 2.6s linear infinite; }
+@keyframes orbit-run { to { stroke-dashoffset: -100; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .earth::before, .path .traj, .path .ray, .path .atmo, .path .atmo-glow, .path .chip, .path .hit, .event-orbit ellipse { animation: none !important; }
+  .reveal-ready [data-reveal] { transition: none; }
+}
+.now-risks dt { flex: 1; min-width: 0; }
+.now-risks dd { flex: none; }
+.src-tag { white-space: normal; text-align: left; }
