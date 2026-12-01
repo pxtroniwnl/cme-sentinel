@@ -5,6 +5,7 @@ import {
   DistanceDisplayCondition,
   Ellipsoid,
   EllipsoidalOccluder,
+  JulianDate,
   Matrix4,
   Model,
   NearFarScalar,
@@ -16,6 +17,7 @@ import {
 } from "cesium";
 import type { CatalogObject } from "../data/types";
 import { modelFor } from "./models";
+import { advance, easeOut, pickModelTargets } from "./motion";
 import { REGIME_COLORS } from "./regimes";
 import { tintShader } from "./tint";
 
@@ -29,6 +31,9 @@ const NEAR = new DistanceDisplayCondition(0, 1e9);
 const MAX_3D_MODELS = 30;
 const MAX_LABELS = 12;
 const NEAR_DIST_SQ = 4e12; // 2,000 km squared
+const KEEP_DIST_SQ = 6.25e12; // 2,500 km squared
+const RANK_EVERY_MS = 150;
+const FADE_MS = 250;
 const LABEL_DIST_SQ = 2.25e12; // 1,500 km squared
 
 export function modelUrlFor(obj: CatalogObject): string {
@@ -51,6 +56,10 @@ export class SatelliteLayer {
   private readonly activeModels = new Map<number, Model>();
   private readonly freePool = new Map<string, Model[]>();
   private readonly loading = new Set<number>();
+  private readonly fades = new Map<number, { m: Model; start: number; out: boolean; url: string }>();
+  private state = new Float64Array(0);
+  private stateT = 0;
+  private lastRank = 0;
   private destroyed = false;
 
   private readonly labelsContainer: HTMLElement | null = null;
@@ -95,38 +104,78 @@ export class SatelliteLayer {
     }
 
     if (viewer.scene?.preUpdate?.addEventListener) {
-      this.offPreUpdate = viewer.scene.preUpdate.addEventListener(() => this.update3DModels());
+      this.offPreUpdate = viewer.scene.preUpdate.addEventListener((_scene, time) => {
+        const now = JulianDate.toDate(time).getTime();
+        this.extrapolate(now);
+        this.update3DModels(false);
+        this.stepFades();
+      });
     }
     if (viewer.scene?.postRender?.addEventListener) {
       this.offPostRender = viewer.scene.postRender.addEventListener(() => this.updateLabels());
     }
   }
 
-  setPositions(buf: Float64Array): void {
+  setPositions(buf: Float64Array, t: number = Date.now()): void {
+    if (this.state.length !== buf.length) this.state = new Float64Array(buf.length);
+    this.state.set(buf);
+    this.stateT = t;
     for (let i = 0; i < this.items.length; i++) {
-      const x = buf[i * 3];
-      const ok = !Number.isNaN(x);
-      this.valid[i] = ok ? 1 : 0;
-      if (ok) {
-        const p = this.items[i];
-        scratch.x = x;
-        scratch.y = buf[i * 3 + 1];
-        scratch.z = buf[i * 3 + 2];
-        p.position = scratch;
-        const m = this.activeModels.get(i);
-        if (m) {
-          Matrix4.fromTranslation(scratch, m.modelMatrix);
-        }
+      this.valid[i] = Number.isNaN(this.state[i * 6]) ? 0 : 1;
+    }
+    this.extrapolate(t);
+    for (let i = 0; i < this.items.length; i++) this.items[i].show = this.pointVisible(i);
+  }
+
+  private extrapolate(nowMs: number): void {
+    if (this.state.length === 0) return;
+    const dt = (nowMs - this.stateT) / 1000;
+    for (let i = 0; i < this.items.length; i++) {
+      if (this.valid[i] !== 1) continue;
+      advance(this.state, i, dt, scratch);
+      this.items[i].position = scratch;
+      const m = this.activeModels.get(i) ?? this.fades.get(i)?.m;
+      if (m) Matrix4.fromTranslation(scratch, m.modelMatrix);
+    }
+  }
+
+  private pointVisible(i: number): boolean {
+    if (this.valid[i] !== 1 || i === this.inspected || (this.mask && this.mask[i] !== 1)) return false;
+    if (!this.activeModels.has(i)) return true;
+    const f = this.fades.get(i);
+    return !!f && !f.out && performance.now() - f.start < FADE_MS * 0.6;
+  }
+
+  private fadeIn(i: number, m: Model): void {
+    m.color = Color.WHITE.withAlpha(0);
+    this.fades.set(i, { m, start: performance.now(), out: false, url: modelUrlFor(this.objs[i]) });
+  }
+
+  private stepFades(): void {
+    const now = performance.now();
+    for (const [i, f] of this.fades) {
+      const a = easeOut((now - f.start) / FADE_MS);
+      if (a < 1) {
+        f.m.color = Color.WHITE.withAlpha(f.out ? 1 - a : a);
+        if (!f.out) this.items[i].show = this.pointVisible(i);
+        continue;
       }
-      const modelActive = this.activeModels.has(i);
-      this.items[i].show = ok && !modelActive && i !== this.inspected && (!this.mask || this.mask[i] === 1);
+      this.fades.delete(i);
+      f.m.color = Color.WHITE;
+      if (f.out) {
+        f.m.show = false;
+        if (!this.freePool.has(f.url)) this.freePool.set(f.url, []);
+        this.freePool.get(f.url)!.push(f.m);
+      } else {
+        this.items[i].show = this.pointVisible(i);
+      }
     }
   }
 
   setVisible(mask: Uint8Array): void {
     this.mask = mask;
     this.items.forEach((p, i) => {
-      p.show = this.valid[i] === 1 && !this.activeModels.has(i) && i !== this.inspected && mask[i] === 1;
+      p.show = this.pointVisible(i);
     });
   }
 
@@ -162,7 +211,7 @@ export class SatelliteLayer {
       p.outlineColor = Color.WHITE;
       p.outlineWidth = 2;
     }
-    this.update3DModels();
+    this.update3DModels(true);
   }
 
   setHover(i: number | null): void {
@@ -174,113 +223,97 @@ export class SatelliteLayer {
     this.inspected = i;
     for (const k of [prev, i]) {
       if (k === null) continue;
-      this.items[k].show = this.valid[k] === 1 && k !== this.inspected && !this.activeModels.has(k) &&
-        (!this.mask || this.mask[k] === 1);
+      this.items[k].show = this.pointVisible(k);
     }
-    this.update3DModels();
+    this.update3DModels(true);
   }
 
-  private update3DModels(): void {
+  private update3DModels(force: boolean): void {
     if (this.destroyed || !this.viewer.camera) return;
+    const now = performance.now();
+    if (!force && now - this.lastRank < RANK_EVERY_MS) return;
+    this.lastRank = now;
     const camPos = this.viewer.camera.positionWC;
-    const targetSet = new Set<number>();
-
-    if (this.selected !== null && this.selected !== this.inspected && this.valid[this.selected] === 1 &&
-      (!this.mask || this.mask[this.selected] === 1)) {
-      targetSet.add(this.selected);
-    }
-
     const camAlt = Cartesian3.magnitude(camPos) - 6371000;
-    if (camAlt < 3e6) {
-      const candidates: { i: number; d2: number }[] = [];
-      for (let i = 0; i < this.items.length; i++) {
-        if (i === this.selected || i === this.inspected) continue;
-        if (this.valid[i] !== 1 || (this.mask && this.mask[i] !== 1)) continue;
-        const p = this.items[i].position;
-        const dx = p.x - camPos.x;
-        const dy = p.y - camPos.y;
-        const dz = p.z - camPos.z;
-        const d2 = dx * dx + dy * dy + dz * dz;
-        if (d2 < NEAR_DIST_SQ) {
-          candidates.push({ i, d2 });
-        }
-      }
-      candidates.sort((a, b) => a.d2 - b.d2);
-      const limit = Math.min(candidates.length, MAX_3D_MODELS);
-      for (let k = 0; k < limit; k++) {
-        targetSet.add(candidates[k].i);
-      }
-    }
+    const usable = (i: number) => this.valid[i] === 1 && (!this.mask || this.mask[i] === 1);
+    const targetSet = pickModelTargets({
+      positions: (i) => (usable(i) ? this.items[i].position : null),
+      count: camAlt < 3e6 ? this.items.length : 0,
+      camera: camPos,
+      active: new Set(this.activeModels.keys()),
+      forced: this.selected,
+      skip: this.inspected,
+      max: MAX_3D_MODELS,
+      enterSq: NEAR_DIST_SQ,
+      keepSq: KEEP_DIST_SQ,
+    });
+    if (this.selected !== null && this.selected !== this.inspected && usable(this.selected)) targetSet.add(this.selected);
 
     for (const [i, model] of this.activeModels.entries()) {
-      if (!targetSet.has(i)) {
-        this.activeModels.delete(i);
-        model.show = false;
-        const url = modelUrlFor(this.objs[i]);
-        if (!this.freePool.has(url)) this.freePool.set(url, []);
-        this.freePool.get(url)!.push(model);
-        if (this.valid[i] === 1 && i !== this.inspected && (!this.mask || this.mask[i] === 1)) {
-          this.items[i].show = true;
-        }
-      }
+      if (targetSet.has(i)) continue;
+      this.activeModels.delete(i);
+      this.fades.set(i, { m: model, start: now, out: true, url: modelUrlFor(this.objs[i]) });
+      this.items[i].show = this.pointVisible(i);
     }
 
     for (const i of targetSet) {
-      if (this.activeModels.has(i)) {
-        const m = this.activeModels.get(i)!;
-        Matrix4.fromTranslation(this.items[i].position, m.modelMatrix);
-        m.show = true;
-        this.items[i].show = false;
+      if (this.activeModels.has(i) || this.loading.has(i)) continue;
+      const fading = this.fades.get(i);
+      if (fading?.out) {
+        this.activeModels.set(i, fading.m);
+        this.fadeIn(i, fading.m);
         continue;
       }
-      if (this.loading.has(i)) continue;
-
       const url = modelUrlFor(this.objs[i]);
       const pool = this.freePool.get(url);
       if (pool && pool.length > 0) {
-        const m = pool.pop()!;
-        m.id = i;
-        m.customShader = tintShader(this.objs[i].regime);
-        Matrix4.fromTranslation(this.items[i].position, m.modelMatrix);
-        m.show = true;
-        this.activeModels.set(i, m);
-        this.items[i].show = false;
-      } else {
-        this.loading.add(i);
-        Model.fromGltfAsync({
-          url,
-          modelMatrix: Matrix4.fromTranslation(this.items[i].position, new Matrix4()),
-          minimumPixelSize: i === this.selected ? 36 : 24,
-          maximumScale: 5000,
-          id: i,
-          allowPicking: true,
-          customShader: tintShader(this.objs[i].regime),
-        })
-          .then((m) => {
-            this.loading.delete(i);
-            if (this.destroyed) {
-              m.destroy?.();
-              return;
-            }
-            this.modelsCollection.add(m);
-            if (targetSet.has(i)) {
-              m.id = i;
-              m.customShader = tintShader(this.objs[i].regime);
-              Matrix4.fromTranslation(this.items[i].position, m.modelMatrix);
-              m.show = true;
-              this.activeModels.set(i, m);
-              this.items[i].show = false;
-            } else {
-              m.show = false;
-              if (!this.freePool.has(url)) this.freePool.set(url, []);
-              this.freePool.get(url)!.push(m);
-            }
-          })
-          .catch(() => {
-            this.loading.delete(i);
-          });
+        this.activate(i, pool.pop()!);
+        continue;
       }
+      this.loading.add(i);
+      Model.fromGltfAsync({
+        url,
+        modelMatrix: Matrix4.fromTranslation(this.items[i].position, new Matrix4()),
+        minimumPixelSize: 24,
+        maximumScale: 5000,
+        id: i,
+        allowPicking: true,
+        customShader: tintShader(this.objs[i].regime),
+      })
+        .then((m) => {
+          this.loading.delete(i);
+          if (this.destroyed) {
+            m.destroy?.();
+            return;
+          }
+          this.modelsCollection.add(m);
+          if (this.wanted(i)) {
+            this.activate(i, m);
+          } else {
+            m.show = false;
+            if (!this.freePool.has(url)) this.freePool.set(url, []);
+            this.freePool.get(url)!.push(m);
+          }
+        })
+        .catch(() => {
+          this.loading.delete(i);
+        });
     }
+  }
+
+  private wanted(i: number): boolean {
+    return this.valid[i] === 1 && i !== this.inspected && (!this.mask || this.mask[i] === 1) &&
+      (i === this.selected || Cartesian3.distanceSquared(this.items[i].position, this.viewer.camera.positionWC) < KEEP_DIST_SQ);
+  }
+
+  private activate(i: number, m: Model): void {
+    m.id = i;
+    m.customShader = tintShader(this.objs[i].regime);
+    m.minimumPixelSize = i === this.selected ? 36 : 24;
+    Matrix4.fromTranslation(this.items[i].position, m.modelMatrix);
+    m.show = true;
+    this.activeModels.set(i, m);
+    this.fadeIn(i, m);
   }
 
   private updateLabels(): void {
@@ -360,6 +393,7 @@ export class SatelliteLayer {
     this.offPostRender?.();
     this.labelsContainer?.remove();
     this.activeModels.clear();
+    this.fades.clear();
     this.freePool.clear();
     this.loading.clear();
     if (this.viewer.scene?.primitives) {

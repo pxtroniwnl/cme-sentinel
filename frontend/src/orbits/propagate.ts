@@ -60,6 +60,39 @@ export function positionsEcf(satrecs: SatEntry[], date: Date, out: Float64Array)
   return failed;
 }
 
+const OMEGA_EARTH = 7.2921150e-5;
+
+export function statesEcf(satrecs: SatEntry[], date: Date, out: Float64Array): void {
+  const gmst = gstime(date);
+  const year = date.getUTCFullYear();
+  satrecs.forEach((entry, i) => {
+    const o = i * 6;
+    const rec = entry.rec;
+    let p = null;
+    if (rec && (entry.launchYear === null || year >= entry.launchYear)) {
+      try {
+        p = propagate(rec, date);
+      } catch {
+        p = null;
+      }
+    }
+    if (!p || rec!.error || typeof p.velocity !== "object") {
+      out.fill(NaN, o, o + 6);
+      return;
+    }
+    const r = eciToEcf(p.position, gmst);
+    const v = eciToEcf(p.velocity, gmst);
+    const x = r.x * 1000;
+    const y = r.y * 1000;
+    out[o] = x;
+    out[o + 1] = y;
+    out[o + 2] = r.z * 1000;
+    out[o + 3] = v.x * 1000 + OMEGA_EARTH * y;
+    out[o + 4] = v.y * 1000 - OMEGA_EARTH * x;
+    out[o + 5] = v.z * 1000;
+  });
+}
+
 export function stateEcf(entry: SatEntry, date: Date, dtMs = 1000): { position: number[]; velocity: number[] } | null {
   const out = new Float64Array(6);
   positionsEcf([entry], date, out.subarray(0, 3));

@@ -9,7 +9,7 @@ const objs = [{ regime: "LEO" }, { regime: "GEO" }] as CatalogObject[];
 describe("SatelliteLayer.positionOf", () => {
   it("survives buffer detach and returns null for NaN", () => {
     const layer = new SatelliteLayer(viewer, objs);
-    const buf = new Float64Array([1, 2, 3, NaN, NaN, NaN]);
+    const buf = new Float64Array([1, 2, 3, 0, 0, 0, NaN, NaN, NaN, NaN, NaN, NaN]);
     layer.setPositions(buf);
     structuredClone(buf, { transfer: [buf.buffer] });
     expect(buf.length).toBe(0);
