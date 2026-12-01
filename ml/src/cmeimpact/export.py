@@ -70,8 +70,10 @@ def fit_flare(fl: pd.DataFrame) -> dict:
 
 
 def flare_dataset() -> pd.DataFrame:
-    xra, fla = swpc.parse_events(swpc.fetch_daily("events", []))
-    fl = flare_alert.noaa_flares(xra, fla, swpc.parse_srs(swpc.fetch_daily("srs", [])))
+    days = pd.date_range("2010-04-01", pd.Timestamp.now(tz="UTC").date(), freq="D")
+    xra, fla = swpc.parse_events(swpc.fetch_daily("events", days))
+    srs = swpc.parse_srs(swpc.fetch_daily("srs", flare_alert.srs_days(xra, fla)))
+    fl = flare_alert.noaa_flares(xra, fla, srs)
     fl.index.name = "id"
     fl = flare_alert.availability(fl, json.loads((RAW / "donki_FLR.json").read_text()))
     p5 = pd.read_parquet(protons.PROTONS_5M)

@@ -10,7 +10,8 @@ from cmeimpact.swpc import fetch_rsga
 
 NOTEBOOKS = Path(__file__).resolve().parents[3] / "notebooks"
 ORDER = ["01_ingesta", "02_etiqueta_sep", "03_dataset", "04_eda", "05_baselines", "06_modelo",
-         "07_interpretacion_y_errores", "08_exposicion_orbital", "09_validacion_anomalias", "11_validacion_produccion"]
+         "07_interpretacion_y_errores", "08_exposicion_orbital", "09_validacion_anomalias", "11_validacion_produccion",
+         "12_alerta_fulguracion"]
 
 
 def download() -> None:

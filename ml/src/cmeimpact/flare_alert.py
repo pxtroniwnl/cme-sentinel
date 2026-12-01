@@ -136,3 +136,10 @@ def noaa_flares(xra: pd.DataFrame, fla: pd.DataFrame, srs: pd.DataFrame, min_flu
     out["dur_min"] = (out["end"] - out["begin"]).dt.total_seconds() / 60
     out["rise_min"] = (out["peak"] - out["begin"]).dt.total_seconds() / 60
     return out[["begin", "peak", "end", "flux", "lat", "lon", "region", "fuente_ubicacion", "dur_min", "rise_min"]]
+
+
+def srs_days(xra: pd.DataFrame, fla: pd.DataFrame, min_flux: float = MIN_FLUX) -> list:
+    big = xra[xra["clase"].map(flare_flux) >= min_flux]
+    known = set(zip(fla["dia"], fla["evento"]))
+    need = {d for d, e in zip(big["dia"], big["evento"]) if (d, e) not in known}
+    return sorted({pd.Timestamp(d) + pd.Timedelta(days=k) for d in need for k in (0, 1)})
