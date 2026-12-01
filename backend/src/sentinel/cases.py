@@ -79,7 +79,7 @@ def write_cases(out: Path, fetch: Callable[[str], object] = donki_fetch,
     cases = []
     for case in CASES:
         p = cme_payload(fetch, case["start"], case["end"], now)
-        for key in ("source", "storms_source"):
+        for key in ("source", "storms_source", "flares_source"):
             if not p[key]["ok"]:
                 raise SourceError(f"{case['id']}: {p[key]['error']}")
         cases.append({**case, "cmes": p["cmes"], "storms": p["storms"]})

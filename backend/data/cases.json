@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-10-26T23:08:53Z",
+ "generated_at": "2026-12-01T21:03:23Z",
  "cases": [
   {
    "id": "gannon-2024",
@@ -23,7 +23,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Faint CME with a fuzzy front, largely covered by data gaps in SOHO and STEREO coronagraphs. A possible source may be faint outflows/field line movements seen in AIA 171 and 211 on the limb around 202…"
+     "note": "Faint CME with a fuzzy front, largely covered by data gaps in SOHO and STEREO coronagraphs. A possible source may be faint outflows/field line movements seen in AIA 171 and 211 on the limb around 202…",
+     "first": {
+      "submitted": "2024-05-02T00:52:00Z",
+      "speed": 643.0,
+      "half_angle": 21.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.048448,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-01T06:36:00-CME-001",
@@ -39,7 +50,18 @@
      "linked": [
       "2024-05-01T05:53:00-FLR-001"
      ],
-     "note": "Beautiful bulb-like CME with a clear bulk and a wider shock. Its source is an eruption starting after 2024-05-01T05:50Z seen in AIA 304 and 193 as a large size dimming centered around ~S20W65, an ope…"
+     "note": "Beautiful bulb-like CME with a clear bulk and a wider shock. Its source is an eruption starting after 2024-05-01T05:50Z seen in AIA 304 and 193 as a large size dimming centered around ~S20W65, an ope…",
+     "first": {
+      "submitted": "2024-05-02T00:39:00Z",
+      "speed": 861.0,
+      "half_angle": 50.0,
+      "lon": 46.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.109089,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-01T11:36:00-CME-001",
@@ -53,7 +75,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is visible to the north/northeast in SOHO LASCO C2/C3 and STEREO A COR2 imagery. The source is likely related to an eruption near Active Region 13663 (N25E28) starting around 2024-05-01T11:0…"
+     "note": "This CME is visible to the north/northeast in SOHO LASCO C2/C3 and STEREO A COR2 imagery. The source is likely related to an eruption near Active Region 13663 (N25E28) starting around 2024-05-01T11:0…",
+     "first": {
+      "submitted": "2024-05-01T19:55:00Z",
+      "speed": 569.0,
+      "half_angle": 20.0,
+      "lon": -25.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.001489,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-01T12:36:00-CME-001",
@@ -67,7 +100,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is visible to the west/southwest in SOHO LASCO C2/C3 and STEREO A COR2 imagery. The source is likely far-sided as there are no clear source signatures on the Earth-facing disk. Faint field l…"
+     "note": "This CME is visible to the west/southwest in SOHO LASCO C2/C3 and STEREO A COR2 imagery. The source is likely far-sided as there are no clear source signatures on the Earth-facing disk. Faint field l…",
+     "first": {
+      "submitted": "2024-05-01T20:02:00Z",
+      "speed": 524.0,
+      "half_angle": 28.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.014423,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-01T17:36:00-CME-001",
@@ -81,7 +125,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is visible to the north/northeast in SOHO LASCO C2/C3 imagery, but is not seen in STEREO A COR2 due to a data gap. The source is likely an eruption from Active Region 13663 (N25E25) starting…"
+     "note": "This CME is visible to the north/northeast in SOHO LASCO C2/C3 imagery, but is not seen in STEREO A COR2 due to a data gap. The source is likely an eruption from Active Region 13663 (N25E25) starting…",
+     "first": {
+      "submitted": "2024-05-02T13:21:00Z",
+      "speed": 464.0,
+      "half_angle": 21.0,
+      "lon": -25.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-01T23:16:00-CME-001",
@@ -97,7 +152,18 @@
      "linked": [
       "2024-05-01T22:26:00-FLR-001"
      ],
-     "note": "This CME is visible in SOHO LASCO C2/C3 imagery and is also seen in STEREO A COR2 imagery following a data gap. The source is likely related to an eruption and subsequent M1.8 flare from Active Regio…"
+     "note": "This CME is visible in SOHO LASCO C2/C3 imagery and is also seen in STEREO A COR2 imagery following a data gap. The source is likely related to an eruption and subsequent M1.8 flare from Active Regio…",
+     "first": {
+      "submitted": "2024-05-02T13:24:00Z",
+      "speed": 353.0,
+      "half_angle": 16.0,
+      "lon": -22.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-02T03:12:00-CME-001",
@@ -111,7 +177,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is visible to the north/northwest in SOHO LASCO C2/C3 and STEREO A COR2 imagery. The source is likely related to an eruption from Active Region 13663 (N25E21) as seen in SDO AIA 131, 171, 19…"
+     "note": "This CME is visible to the north/northwest in SOHO LASCO C2/C3 and STEREO A COR2 imagery. The source is likely related to an eruption from Active Region 13663 (N25E21) as seen in SDO AIA 131, 171, 19…",
+     "first": {
+      "submitted": "2024-05-02T16:47:00Z",
+      "speed": 716.0,
+      "half_angle": 14.0,
+      "lon": -21.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-02T05:12:00-CME-001",
@@ -125,7 +202,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is visible to the west in SOHO LASCO C2/C3 and STEREO A COR2 imagery. The source is likely far-sided as there are no source signatures on the Earth-facing disk at the time of this event."
+     "note": "This CME is visible to the west in SOHO LASCO C2/C3 and STEREO A COR2 imagery. The source is likely far-sided as there are no source signatures on the Earth-facing disk at the time of this event.",
+     "first": {
+      "submitted": "2024-05-02T13:17:00Z",
+      "speed": 325.0,
+      "half_angle": 17.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-02T10:36:00-CME-001",
@@ -139,7 +227,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is visible to the west in SOHO LASCO C2/C3 imagery. It is visible for a few early frames in STEREO A COR2 before a data gap starting at 2024-05-02T11:23Z. The source may be related to a slow…"
+     "note": "This CME is visible to the west in SOHO LASCO C2/C3 imagery. It is visible for a few early frames in STEREO A COR2 before a data gap starting at 2024-05-02T11:23Z. The source may be related to a slow…",
+     "first": {
+      "submitted": "2024-05-02T17:02:00Z",
+      "speed": 474.0,
+      "half_angle": 33.0,
+      "lon": 90.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-03T02:48:00-CME-001",
@@ -156,7 +255,18 @@
       "2024-05-03T02:11:00-FLR-001",
       "2024-05-05T11:30:00-IPS-001"
      ],
-     "note": "A relatively faint CME with a narrow brighter and seemingly faster front with filamentary structures (likely the bulk front) and a wider fainter but slower front (likely the shock). The source is an…"
+     "note": "A relatively faint CME with a narrow brighter and seemingly faster front with filamentary structures (likely the bulk front) and a wider fainter but slower front (likely the shock). The source is an…",
+     "first": {
+      "submitted": "2024-05-03T15:13:00Z",
+      "speed": 841.0,
+      "half_angle": 43.0,
+      "lon": -14.0
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.08874,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-03T09:24:00-CME-001",
@@ -172,7 +282,18 @@
      "linked": [
       "2024-05-03T08:05:00-FLR-001"
      ],
-     "note": "Faint CME with a double front (the later narrower front starting at 09:48) and with possible wider somewhat wider shock front. The source is the M4.4 class flare from AR 3663 (N26E05). The flare is a…"
+     "note": "Faint CME with a double front (the later narrower front starting at 09:48) and with possible wider somewhat wider shock front. The source is the M4.4 class flare from AR 3663 (N26E05). The flare is a…",
+     "first": {
+      "submitted": "2024-05-04T15:26:00Z",
+      "speed": 652.0,
+      "half_angle": 21.0,
+      "lon": -15.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.009103,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-03T21:17:00-CME-001",
@@ -186,7 +307,18 @@
      "earth_directed": true,
      "earth_arrival": "2024-05-06T19:00:00Z",
      "linked": [],
-     "note": "Northern piece of one eruption that appears to have sent fronts in two directions. CME seen to the NE in SOHO LASCO C2 and 2-3 frames of LASCO C3, due to a data gap in SOHO LASCO beginning at 2024-05…"
+     "note": "Northern piece of one eruption that appears to have sent fronts in two directions. CME seen to the NE in SOHO LASCO C2 and 2-3 frames of LASCO C3, due to a data gap in SOHO LASCO beginning at 2024-05…",
+     "first": {
+      "submitted": "2024-05-04T21:16:00Z",
+      "speed": 548.0,
+      "half_angle": 26.0,
+      "lon": -32.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.001739,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-03T21:28:00-CME-001",
@@ -200,7 +332,18 @@
      "earth_directed": true,
      "earth_arrival": "2024-05-06T19:00:00Z",
      "linked": [],
-     "note": "Southern, fainter piece of one eruption that appears to have sent fronts in two directions. CME seen to the NE in SOHO LASCO C2 and 2-3 frames of LASCO C3, due to a data gap in SOHO LASCO beginning a…"
+     "note": "Southern, fainter piece of one eruption that appears to have sent fronts in two directions. CME seen to the NE in SOHO LASCO C2 and 2-3 frames of LASCO C3, due to a data gap in SOHO LASCO beginning a…",
+     "first": {
+      "submitted": "2024-05-04T21:18:00Z",
+      "speed": 509.0,
+      "half_angle": 18.0,
+      "lon": -32.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-04T01:53:00-CME-001",
@@ -218,7 +361,18 @@
       "2024-05-03T23:24:00-FLR-001",
       "2024-05-04T00:26:00-FLR-001"
      ],
-     "note": "[TRUE START TIME 2024-05-04T00:00Z IN LASCO C2 - RETAINING COR2A/T01:53Z START TIME DUE TO DELAY]. CME seen to the NE in STEREO COR2A and later in SOHO LASCO C2/C3 after a delayed backfill. STEREO ha…"
+     "note": "[TRUE START TIME 2024-05-04T00:00Z IN LASCO C2 - RETAINING COR2A/T01:53Z START TIME DUE TO DELAY]. CME seen to the NE in STEREO COR2A and later in SOHO LASCO C2/C3 after a delayed backfill. STEREO ha…",
+     "first": {
+      "submitted": "2024-05-04T19:11:00Z",
+      "speed": 648.0,
+      "half_angle": 13.0,
+      "lon": -1.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-04T06:53:00-CME-001",
@@ -234,7 +388,18 @@
      "linked": [
       "2024-05-04T06:02:00-FLR-001"
      ],
-     "note": "[TRUE START TIME 2024-05-04T06:36Z IN LASCO C2 - RETAINING COR2A/T06:53Z START TIME AS NOTIFICATION SENT PRIOR TO UPDATE]. CME to the NE, only seen in STEREO COR2A and later in SOHO LASCO C2/C3 after…"
+     "note": "[TRUE START TIME 2024-05-04T06:36Z IN LASCO C2 - RETAINING COR2A/T06:53Z START TIME AS NOTIFICATION SENT PRIOR TO UPDATE]. CME to the NE, only seen in STEREO COR2A and later in SOHO LASCO C2/C3 after…",
+     "first": {
+      "submitted": "2024-05-04T19:41:00Z",
+      "speed": 863.0,
+      "half_angle": 13.0,
+      "lon": -1.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-04T13:12:00-CME-001",
@@ -248,7 +413,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Loop CME seen to the NW in only SOHO LASCO C2/C3, due to a data gap in STEREO COR2A. The source is uncertain, with the only potential source being some field line movement in SDO AIA 171, slowly begi…"
+     "note": "Loop CME seen to the NW in only SOHO LASCO C2/C3, due to a data gap in STEREO COR2A. The source is uncertain, with the only potential source being some field line movement in SDO AIA 171, slowly begi…",
+     "first": {
+      "submitted": "2024-05-07T19:45:00Z",
+      "speed": 545.0,
+      "half_angle": 25.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.012481,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-04T16:36:00-CME-001",
@@ -262,7 +438,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME seen to the N in only SOHO LASCO C2/C3, due to a data gap in STEREO COR2A. The source is uncertain, and may be associated with some slow field line movement seen over the N limb in SDO AIA 171 wi…"
+     "note": "CME seen to the N in only SOHO LASCO C2/C3, due to a data gap in STEREO COR2A. The source is uncertain, and may be associated with some slow field line movement seen over the N limb in SDO AIA 171 wi…",
+     "first": {
+      "submitted": "2024-05-07T19:31:00Z",
+      "speed": 428.0,
+      "half_angle": 13.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-05T02:09:00-CME-001",
@@ -279,7 +466,18 @@
       "2024-05-04T23:28:00-FLR-001",
       "2024-05-05T01:15:00-FLR-001"
      ],
-     "note": "[TRUE START TIME 2024-05-05T01:12Z IN LASCO C2 - RETAINING COR2A/T02:09Z START TIME AS NOTIFICATION SENT PRIOR TO UPDATE]. Narrow northern CME with filamentary structures which is similar to some pre…"
+     "note": "[TRUE START TIME 2024-05-05T01:12Z IN LASCO C2 - RETAINING COR2A/T02:09Z START TIME AS NOTIFICATION SENT PRIOR TO UPDATE]. Narrow northern CME with filamentary structures which is similar to some pre…",
+     "first": {
+      "submitted": "2024-05-07T17:07:00Z",
+      "speed": 516.0,
+      "half_angle": 19.0,
+      "lon": -9.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-05T03:38:00-CME-001",
@@ -295,7 +493,18 @@
      "linked": [
       "2024-05-05T03:01:00-FLR-001"
      ],
-     "note": "A wider and seemingly slower CME front east following soon after the narrower 2024-05-05T02:09Z CME. A possible (but not certain) source for this event is the C8.8-class flare from AR 13663 which sta…"
+     "note": "A wider and seemingly slower CME front east following soon after the narrower 2024-05-05T02:09Z CME. A possible (but not certain) source for this event is the C8.8-class flare from AR 13663 which sta…",
+     "first": {
+      "submitted": "2024-05-07T18:46:00Z",
+      "speed": 443.0,
+      "half_angle": 17.0,
+      "lon": -14.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-05T06:38:00-CME-001",
@@ -311,7 +520,18 @@
      "linked": [
       "2024-05-05T05:47:00-FLR-001"
      ],
-     "note": "Narrow minor CME/outflow going directly North. This CME could be associated with the X1.3 peaking at 2024-05-05T06:01Z, however no clear additional lower coronal signatures have been found in EUV ima…"
+     "note": "Narrow minor CME/outflow going directly North. This CME could be associated with the X1.3 peaking at 2024-05-05T06:01Z, however no clear additional lower coronal signatures have been found in EUV ima…",
+     "first": {
+      "submitted": "2024-05-06T11:30:00Z",
+      "speed": 495.0,
+      "half_angle": 10.0,
+      "lon": 5.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-05T08:09:00-CME-001",
@@ -327,7 +547,18 @@
      "linked": [
       "2024-05-05T08:07:00-FLR-001"
      ],
-     "note": "Faint CME to the northeast closely following the narrow more northern 2024-05-05T06:38Z CME. This CME could be associated with the M1.3 flare peaking 2024-05-05T08:19Z, however no clear additional co…"
+     "note": "Faint CME to the northeast closely following the narrow more northern 2024-05-05T06:38Z CME. This CME could be associated with the M1.3 flare peaking 2024-05-05T08:19Z, however no clear additional co…",
+     "first": {
+      "submitted": "2024-05-07T19:13:00Z",
+      "speed": 455.0,
+      "half_angle": 18.0,
+      "lon": -11.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-05T13:24:00-CME-001",
@@ -343,7 +574,18 @@
      "linked": [
       "2024-05-05T11:41:00-FLR-001"
      ],
-     "note": "This CME is visible to the north in SOHO LASCO C2/C3 imagery. It is not seen in STEREO A COR2 due to a data gap. The source is likely related to the eruption and subsequent X1.2 flare from Active Reg…"
+     "note": "This CME is visible to the north in SOHO LASCO C2/C3 imagery. It is not seen in STEREO A COR2 due to a data gap. The source is likely related to the eruption and subsequent X1.2 flare from Active Reg…",
+     "first": {
+      "submitted": "2024-05-07T19:28:00Z",
+      "speed": 533.0,
+      "half_angle": 10.0,
+      "lon": -4.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-05T15:48:00-CME-001",
@@ -357,7 +599,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "A faint CME to the SE with multiple successive fronts/outflows. It may be associated with the flaring activity in AR 3664 (S19E18) and AR 3668 that was sympathetic to higher intensity (M-class) flari…"
+     "note": "A faint CME to the SE with multiple successive fronts/outflows. It may be associated with the flaring activity in AR 3664 (S19E18) and AR 3668 that was sympathetic to higher intensity (M-class) flari…",
+     "first": {
+      "submitted": "2024-05-08T13:42:00Z",
+      "speed": 547.0,
+      "half_angle": 40.0,
+      "lon": -34.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.009561,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-05T17:00:00-CME-001",
@@ -371,7 +624,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Bright CME with H-alpha emissions, where the source is a significant filament eruption behind the northwest limb, best seen in GOES SUVI 304 starting at 2024-05-05T16:32Z. We can also see the ejecta…"
+     "note": "Bright CME with H-alpha emissions, where the source is a significant filament eruption behind the northwest limb, best seen in GOES SUVI 304 starting at 2024-05-05T16:32Z. We can also see the ejecta…",
+     "first": {
+      "submitted": "2024-05-07T11:11:00Z",
+      "speed": 756.0,
+      "half_angle": 35.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.056286,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-05T23:27:00-CME-001",
@@ -385,7 +649,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Very faint CME in the SW where the likely source is an eruption of a rather localized filament in the SW on disk as seen in AIA 304/193 starting at 2024-05-05T22:00Z and centered around S45W15. The C…"
+     "note": "Very faint CME in the SW where the likely source is an eruption of a rather localized filament in the SW on disk as seen in AIA 304/193 starting at 2024-05-05T22:00Z and centered around S45W15. The C…",
+     "first": {
+      "submitted": "2024-05-07T11:49:00Z",
+      "speed": 344.0,
+      "half_angle": 29.0,
+      "lon": 16.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-06T07:38:00-CME-001",
@@ -401,7 +676,18 @@
      "linked": [
       "2024-05-06T05:38:00-FLR-001"
      ],
-     "note": "Narrow CME with a brighter bulk and a faint, also narrow, preceding shock. Its source is likely the X4.5 flare from AR 3663 (N26W35), with an eruption signified by rising post-eruptive arcades after…"
+     "note": "Narrow CME with a brighter bulk and a faint, also narrow, preceding shock. Its source is likely the X4.5 flare from AR 3663 (N26W35), with an eruption signified by rising post-eruptive arcades after…",
+     "first": {
+      "submitted": "2024-05-06T15:59:00Z",
+      "speed": 780.0,
+      "half_angle": 14.0,
+      "lon": 12.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-07T02:12:00-CME-001",
@@ -415,7 +701,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is faint and narrow but visible to the southeast in SOHO LASCO C2/C3 and STEREO A COR2 imagery. The source may be related to a small eruption/brightening from S12E75 which appears to exhibit…"
+     "note": "This CME is faint and narrow but visible to the southeast in SOHO LASCO C2/C3 and STEREO A COR2 imagery. The source may be related to a small eruption/brightening from S12E75 which appears to exhibit…",
+     "first": {
+      "submitted": "2024-05-07T16:05:00Z",
+      "speed": 628.0,
+      "half_angle": 10.0,
+      "lon": -75.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-07T03:12:00-CME-001",
@@ -433,7 +730,18 @@
       "2024-05-10T16:36:00-IPS-001",
       "2024-05-15T13:55:00-RBE-001"
      ],
-     "note": "This CME is faint but visible to the southeast in SOHO LASCO C2/C3 and in STEREO A COR2 for a few frames prior to and following a data gap lasting from 2024-05-07T02:53Z-06:53Z. The source is likely…"
+     "note": "This CME is faint but visible to the southeast in SOHO LASCO C2/C3 and in STEREO A COR2 for a few frames prior to and following a data gap lasting from 2024-05-07T02:53Z-06:53Z. The source is likely…",
+     "first": {
+      "submitted": "2024-05-07T13:11:00Z",
+      "speed": 381.0,
+      "half_angle": 35.0,
+      "lon": -24.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-07T05:24:00-CME-001",
@@ -451,7 +759,18 @@
       "2024-05-10T16:36:00-IPS-001",
       "2024-05-15T13:55:00-RBE-001"
      ],
-     "note": "This CME is very faint but visible to the southeast in SOHO LASCO C2/C3 and STEREO A COR2 imagery following a data gap which ends at 2024-05-07T06:53Z. The source may be related to an eruption/rising…"
+     "note": "This CME is very faint but visible to the southeast in SOHO LASCO C2/C3 and STEREO A COR2 imagery following a data gap which ends at 2024-05-07T06:53Z. The source may be related to an eruption/rising…",
+     "first": {
+      "submitted": "2024-05-07T15:17:00Z",
+      "speed": 430.0,
+      "half_angle": 21.0,
+      "lon": -2.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-07T07:48:00-CME-001",
@@ -465,7 +784,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is visible to the northeast in SOHO LASCO C2/C3 and STEREO A COR2 imagery. The source is an eruption and subsequent opening of field lines visible near the northeast limb starting around 202…"
+     "note": "This CME is visible to the northeast in SOHO LASCO C2/C3 and STEREO A COR2 imagery. The source is an eruption and subsequent opening of field lines visible near the northeast limb starting around 202…",
+     "first": {
+      "submitted": "2024-05-07T15:55:00Z",
+      "speed": 423.0,
+      "half_angle": 34.0,
+      "lon": -95.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-07T16:12:00-CME-001",
@@ -479,7 +809,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Faint CME with multuple fuzzy fronts to the south in SOHO LASCO C2 and C3 coronagraphs. It is covered for the large part by the data gap in STEREO A. The gap ends on 2024-05-08T01:53Z, after which th…"
+     "note": "Faint CME with multuple fuzzy fronts to the south in SOHO LASCO C2 and C3 coronagraphs. It is covered for the large part by the data gap in STEREO A. The gap ends on 2024-05-08T01:53Z, after which th…",
+     "first": {
+      "submitted": "2025-02-07T23:16:00Z",
+      "speed": 306.0,
+      "half_angle": 20.0,
+      "lon": 8.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-07T19:48:00-CME-001",
@@ -493,7 +834,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Faint CME with multuple fuzzy fronts closely following the 2024-05-07T16:12Z CME. The CME is to the S in LASCO coronagraph; it is covered for the large part by the data gap in STEREO. The tap ends on…"
+     "note": "Faint CME with multuple fuzzy fronts closely following the 2024-05-07T16:12Z CME. The CME is to the S in LASCO coronagraph; it is covered for the large part by the data gap in STEREO. The tap ends on…",
+     "first": {
+      "submitted": "2024-05-08T17:24:00Z",
+      "speed": 282.0,
+      "half_angle": 19.0,
+      "lon": 9.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-08T05:36:00-CME-001",
@@ -516,7 +868,18 @@
       "2024-05-10T18:01:00-MPC-001",
       "2024-05-15T13:55:00-RBE-001"
      ],
-     "note": "Earth-directed full halo seen in all coronagraphs. The source is a large eruption from AR 3664, which included two flares seen in SDO AIA 131, an initial M3.5 (S21W10) followed by the main long-durat…"
+     "note": "Earth-directed full halo seen in all coronagraphs. The source is a large eruption from AR 3664, which included two flares seen in SDO AIA 131, an initial M3.5 (S21W10) followed by the main long-durat…",
+     "first": {
+      "submitted": "2024-05-08T19:50:00Z",
+      "speed": 729.0,
+      "half_angle": 45.0,
+      "lon": 15.0
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.079842,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-08T12:24:00-CME-001",
@@ -539,7 +902,18 @@
       "2024-05-10T18:01:00-MPC-001",
       "2024-05-15T13:55:00-RBE-001"
      ],
-     "note": "Earth-directed full halo seen in all coronagraphs. The source is a large eruption from AR 3664, which included a long-duration M8.6 flare (S22W11) which peaked at 2024-05-08T12:04Z best seen in SDO A…"
+     "note": "Earth-directed full halo seen in all coronagraphs. The source is a large eruption from AR 3664, which included a long-duration M8.6 flare (S22W11) which peaked at 2024-05-08T12:04Z best seen in SDO A…",
+     "first": {
+      "submitted": "2024-05-08T16:38:00Z",
+      "speed": 776.0,
+      "half_angle": 45.0,
+      "lon": 3.0
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.079727,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-08T19:12:00-CME-001",
@@ -559,7 +933,18 @@
       "2024-05-10T18:01:00-MPC-001",
       "2024-05-15T13:55:00-RBE-001"
      ],
-     "note": "This CME is visible to the northeast in SOHO LASCO C2/C3 and in STEREO A COR2 for a few frames prior to and following a data gap lasting from 2024-05-08T19:53Z to 2024-05-09T01:53Z. The source is a f…"
+     "note": "This CME is visible to the northeast in SOHO LASCO C2/C3 and in STEREO A COR2 for a few frames prior to and following a data gap lasting from 2024-05-08T19:53Z to 2024-05-09T01:53Z. The source is a f…",
+     "first": {
+      "submitted": "2024-05-09T16:10:00Z",
+      "speed": 828.0,
+      "half_angle": 38.0,
+      "lon": -23.0
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.045479,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-08T22:24:00-CME-001",
@@ -582,7 +967,18 @@
       "2024-05-11T09:30:00-IPS-001",
       "2024-05-15T13:55:00-RBE-001"
      ],
-     "note": "Full halo CME with a bulk portion visible to the southwest in SOHO LASCO C2/C3 and STEREO A COR2 imagery following a data gap in STEREO A COR2 lasting from 2024-05-08T19:53Z to 2024-05-09T01:53Z. The…"
+     "note": "Full halo CME with a bulk portion visible to the southwest in SOHO LASCO C2/C3 and STEREO A COR2 imagery following a data gap in STEREO A COR2 lasting from 2024-05-08T19:53Z to 2024-05-09T01:53Z. The…",
+     "first": {
+      "submitted": "2024-05-09T19:28:00Z",
+      "speed": 1130.0,
+      "half_angle": 40.0,
+      "lon": 12.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.250705,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-09T09:24:00-CME-001",
@@ -604,7 +1000,18 @@
       "2024-05-11T09:30:00-IPS-001",
       "2024-05-15T13:55:00-RBE-001"
      ],
-     "note": "Halo CME visible in SOHO LASCO C2, C3, and STEREO A COR2 imagery. This halo is associated with the X2.2 class flare from AR13664 peaking at 2024-05-09T09:13Z. A clear EUV wave is visible in SDO/AIA 1…"
+     "note": "Halo CME visible in SOHO LASCO C2, C3, and STEREO A COR2 imagery. This halo is associated with the X2.2 class flare from AR13664 peaking at 2024-05-09T09:13Z. A clear EUV wave is visible in SDO/AIA 1…",
+     "first": {
+      "submitted": "2024-05-09T16:28:00Z",
+      "speed": 1330.0,
+      "half_angle": 45.0,
+      "lon": 19.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.56712,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-09T18:23:00-CME-001",
@@ -623,7 +1030,18 @@
       "2024-05-10T14:50:00-SEP-001",
       "2024-05-11T20:30:00-IPS-001"
      ],
-     "note": "Partial halo CME associated with an X1.1 flare from AR 3664 (S18W29) with a full halo faint shock and slightly brighter fuzzy-fronted bulk. The start time is possibly earlier that 18:23Z as the start…"
+     "note": "Partial halo CME associated with an X1.1 flare from AR 3664 (S18W29) with a full halo faint shock and slightly brighter fuzzy-fronted bulk. The start time is possibly earlier that 18:23Z as the start…",
+     "first": {
+      "submitted": "2024-05-09T22:30:00Z",
+      "speed": 1236.0,
+      "half_angle": 45.0,
+      "lon": 12.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.383454,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-10T02:12:00-CME-001",
@@ -637,7 +1055,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Slow CME with a myriad of successive front features, culminating in a wide funnel-like flux rope. Source is likely a faint but significant opening of field lines behind the NE limb seen in EUVI A aro…"
+     "note": "Slow CME with a myriad of successive front features, culminating in a wide funnel-like flux rope. Source is likely a faint but significant opening of field lines behind the NE limb seen in EUVI A aro…",
+     "first": {
+      "submitted": "2024-05-12T20:22:00Z",
+      "speed": 232.0,
+      "half_angle": 41.0,
+      "lon": -90.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-10T07:12:00-CME-001",
@@ -657,7 +1086,18 @@
       "2024-05-12T08:55:00-IPS-001",
       "2024-05-12T21:00:00-GST-001"
      ],
-     "note": "This CME is visible as an asymmetrical halo directed primarily towards the west in SOHO LASCO C2/C3 and STEREO A COR2 imagery. The source is an eruption and X3.9 flare from Active Region 13664 (S18W3…"
+     "note": "This CME is visible as an asymmetrical halo directed primarily towards the west in SOHO LASCO C2/C3 and STEREO A COR2 imagery. The source is an eruption and X3.9 flare from Active Region 13664 (S18W3…",
+     "first": {
+      "submitted": "2024-05-10T13:17:00Z",
+      "speed": 1332.0,
+      "half_angle": 45.0,
+      "lon": 15.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.591606,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-10T16:36:00-CME-001",
@@ -671,7 +1111,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Faint slightly assymmetrical CME seen in only in SOHO LASCO C2 and C3 with no front seen in COR2A despite image availability. No clear source found."
+     "note": "Faint slightly assymmetrical CME seen in only in SOHO LASCO C2 and C3 with no front seen in COR2A despite image availability. No clear source found.",
+     "first": {
+      "submitted": "2024-05-12T20:12:00Z",
+      "speed": 393.0,
+      "half_angle": 45.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-10T21:17:00-CME-001",
@@ -685,7 +1136,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "A very faint CME partially overlapping with 2024-05-10T21:28Z CME and other outflows/fronts. No clear source was found on disk but there are some signs of smaller eruptions along a very long filament…"
+     "note": "A very faint CME partially overlapping with 2024-05-10T21:28Z CME and other outflows/fronts. No clear source was found on disk but there are some signs of smaller eruptions along a very long filament…",
+     "first": {
+      "submitted": "2025-02-07T23:24:00Z",
+      "speed": 678.0,
+      "half_angle": 25.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.042325,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-10T21:28:00-CME-001",
@@ -699,7 +1161,18 @@
      "earth_directed": true,
      "earth_arrival": "2024-05-13T12:23:00Z",
      "linked": [],
-     "note": "A narrow faint CME to the south with an uncertain source. It might be associated with some eruptive activities occurring along a very long filament centered loosely around S35E01 to the east of AR 36…"
+     "note": "A narrow faint CME to the south with an uncertain source. It might be associated with some eruptive activities occurring along a very long filament centered loosely around S35E01 to the east of AR 36…",
+     "first": {
+      "submitted": "2025-02-07T23:26:00Z",
+      "speed": 717.0,
+      "half_angle": 18.0,
+      "lon": 2.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-10T23:13:00-CME-001",
@@ -713,7 +1186,18 @@
      "earth_directed": true,
      "earth_arrival": "2024-05-13T12:23:00Z",
      "linked": [],
-     "note": "Super faint halo in C2 only (covered by gap in STA). Possible source is the eruption of the large filament to the S of disk center after 2024-05-10T21Z."
+     "note": "Super faint halo in C2 only (covered by gap in STA). Possible source is the eruption of the large filament to the S of disk center after 2024-05-10T21Z.",
+     "first": {
+      "submitted": "2024-05-12T20:02:00Z",
+      "speed": 445.0,
+      "half_angle": 42.0,
+      "lon": 0.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-11T01:36:00-CME-001",
@@ -731,7 +1215,18 @@
       "2024-05-11T02:10:00-SEP-001",
       "2024-05-11T04:07:00-SEP-001"
      ],
-     "note": "Ear-shaped bright partial halo CME with a very complex shape brighter bulk and a fainter somewhat asymmetric full halo shock. The CME is associated with the X5.8 flare and a significant eruption (mas…"
+     "note": "Ear-shaped bright partial halo CME with a very complex shape brighter bulk and a fainter somewhat asymmetric full halo shock. The CME is associated with the X5.8 flare and a significant eruption (mas…",
+     "first": {
+      "submitted": "2024-05-11T04:41:00Z",
+      "speed": 1372.0,
+      "half_angle": 49.0,
+      "lon": 47.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.860742,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-11T02:36:00-CME-001",
@@ -745,7 +1240,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Textbook \"lightbulb\" 3-part CME seen to the E in all coronagraphs. The source is uncertain, and may be related to a streamer blowout observed as some slow field line movement/loop opening on the NE l…"
+     "note": "Textbook \"lightbulb\" 3-part CME seen to the E in all coronagraphs. The source is uncertain, and may be related to a streamer blowout observed as some slow field line movement/loop opening on the NE l…",
+     "first": {
+      "submitted": "2024-05-11T20:23:00Z",
+      "speed": 485.0,
+      "half_angle": 38.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-11T03:12:00-CME-002",
@@ -759,7 +1265,18 @@
      "earth_directed": true,
      "earth_arrival": "2024-05-13T12:23:00Z",
      "linked": [],
-     "note": "Faint front to the West following the 2024-05-11T01:36Z CME. The source was not found on the disk."
+     "note": "Faint front to the West following the 2024-05-11T01:36Z CME. The source was not found on the disk.",
+     "first": {
+      "submitted": "2025-02-06T21:39:00Z",
+      "speed": 1032.0,
+      "half_angle": 38.0,
+      "lon": 50.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.501319,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-11T16:24:00-CME-001",
@@ -775,7 +1292,18 @@
      "linked": [
       "2024-05-11T14:46:00-FLR-001"
      ],
-     "note": "Narrow CME seen to the west in SOHO LASCO C2, C3, and STEREO A COR2 imagery following M8.8 class flare from AR13664. The source is clearly visible in SDO/AIA wavelengths (193/171/304/211/94/131/335)…"
+     "note": "Narrow CME seen to the west in SOHO LASCO C2, C3, and STEREO A COR2 imagery following M8.8 class flare from AR13664. The source is clearly visible in SDO/AIA wavelengths (193/171/304/211/94/131/335)…",
+     "first": {
+      "submitted": "2024-05-11T20:12:00Z",
+      "speed": 1088.0,
+      "half_angle": 22.0,
+      "lon": 53.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.236341,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-11T18:00:00-CME-001",
@@ -789,7 +1317,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Slow CME with 3-part structure seen to the SW in SOHO LASCO C2/C3 and STEREO A COR2. Source is the eruption of a large filament seen in SDO AIA 304 and GOES SUVI 304 on the SW limb with southern defl…"
+     "note": "Slow CME with 3-part structure seen to the SW in SOHO LASCO C2/C3 and STEREO A COR2. Source is the eruption of a large filament seen in SDO AIA 304 and GOES SUVI 304 on the SW limb with southern defl…",
+     "first": {
+      "submitted": "2024-05-12T17:38:00Z",
+      "speed": 268.0,
+      "half_angle": 34.0,
+      "lon": 90.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-12T02:00:00-CME-001",
@@ -803,7 +1342,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Wide CME seen to the southeast in SOHO LASCO C2/C3 and STEREO A COR2. Source is wide and fast field line movement from well beyond the SE limb, first seen at 2024-05-12T01:36Z in SDO AIA 171 as well…"
+     "note": "Wide CME seen to the southeast in SOHO LASCO C2/C3 and STEREO A COR2. Source is wide and fast field line movement from well beyond the SE limb, first seen at 2024-05-12T01:36Z in SDO AIA 171 as well…",
+     "first": {
+      "submitted": "2024-05-12T18:55:00Z",
+      "speed": 624.0,
+      "half_angle": 35.0,
+      "lon": -147.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.006627,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-12T03:48:00-CME-001",
@@ -817,7 +1367,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This wide flux rope CME is seen to the SW in all three coronagraphs. The source is field line movement and ejecta from well beyond the SW limb: field line movement visible starting around 2024-05-12T…"
+     "note": "This wide flux rope CME is seen to the SW in all three coronagraphs. The source is field line movement and ejecta from well beyond the SW limb: field line movement visible starting around 2024-05-12T…",
+     "first": {
+      "submitted": "2024-05-12T13:11:00Z",
+      "speed": 602.0,
+      "half_angle": 47.0,
+      "lon": 137.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.006844,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-12T13:00:00-CME-001",
@@ -831,7 +1392,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Very high latitude, slow CME seen in all coronagraphs. Source is visible off the high N limb in SDO AIA 171/193/211/304 starting around 2024-05-12T06:46Z, and may be on or near the limb at that point."
+     "note": "Very high latitude, slow CME seen in all coronagraphs. Source is visible off the high N limb in SDO AIA 171/193/211/304 starting around 2024-05-12T06:46Z, and may be on or near the limb at that point.",
+     "first": {
+      "submitted": "2024-05-13T20:18:00Z",
+      "speed": 281.0,
+      "half_angle": 19.0,
+      "lon": 70.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-13T09:12:00-CME-001",
@@ -857,7 +1429,18 @@
       "2024-05-13T18:07:00-SEP-002",
       "2024-05-15T18:13:00-IPS-001"
      ],
-     "note": "Full asymmetric halo CME seen to the SW in all three coronagraphs. Source is a large eruption and several M-class flares from Active Region 13664, including a long-duration M4.9 flare associated with…"
+     "note": "Full asymmetric halo CME seen to the SW in all three coronagraphs. Source is a large eruption and several M-class flares from Active Region 13664, including a long-duration M4.9 flare associated with…",
+     "first": {
+      "submitted": "2024-05-15T19:40:00Z",
+      "speed": 1456.0,
+      "half_angle": 49.0,
+      "lon": 72.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.745655,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-14T02:24:00-CME-001",
@@ -873,7 +1456,18 @@
      "linked": [
       "2024-05-14T02:03:00-FLR-001"
      ],
-     "note": "Lopsided CME seen to the W in all coronagraphs. The CME front has an interesting point-shaped nose, but this is much fainter than the faint bright front which is somewhat lopsided to the S. Source is…"
+     "note": "Lopsided CME seen to the W in all coronagraphs. The CME front has an interesting point-shaped nose, but this is much fainter than the faint bright front which is somewhat lopsided to the S. Source is…",
+     "first": {
+      "submitted": "2024-05-14T15:54:00Z",
+      "speed": 502.0,
+      "half_angle": 34.0,
+      "lon": 95.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0148,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-14T04:48:00-CME-001",
@@ -889,7 +1483,18 @@
      "linked": [
       "2024-05-14T04:05:00-FLR-001"
      ],
-     "note": "Wide CME seen to the SE in all coronagraphs. Source is uncertain, with what could be an on-disk source that does not line up well when used in measurement. Observed well as field line movement over t…"
+     "note": "Wide CME seen to the SE in all coronagraphs. Source is uncertain, with what could be an on-disk source that does not line up well when used in measurement. Observed well as field line movement over t…",
+     "first": {
+      "submitted": "2024-05-14T19:45:00Z",
+      "speed": 567.0,
+      "half_angle": 38.0,
+      "lon": -90.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.013944,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-14T10:09:00-CME-001",
@@ -906,7 +1511,18 @@
       "2024-05-17T11:48:00-IPS-001",
       "2024-05-17T12:40:00-IPS-001"
      ],
-     "note": "Wide CME seen to the NE in all coronagraphs (STEREO A gets first visible frame). Source is an unnumbered region of the solar disk, centered around N23E35. Starting around 2024-05-14T09:07Z, field lin…"
+     "note": "Wide CME seen to the NE in all coronagraphs (STEREO A gets first visible frame). Source is an unnumbered region of the solar disk, centered around N23E35. Starting around 2024-05-14T09:07Z, field lin…",
+     "first": {
+      "submitted": "2024-05-14T18:41:00Z",
+      "speed": 744.0,
+      "half_angle": 34.0,
+      "lon": -34.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.005442,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-14T10:36:00-CME-001",
@@ -922,7 +1538,18 @@
      "linked": [
       "2024-05-17T18:00:00-GST-001"
      ],
-     "note": "This irregularly shaped CME is seen to the SW in SOHO LASCO C2/C3 and STEREO A COR2. Source is likely near Active Region 13664 which was at about W90-95 at the time of this eruption. Source is one of…"
+     "note": "This irregularly shaped CME is seen to the SW in SOHO LASCO C2/C3 and STEREO A COR2. Source is likely near Active Region 13664 which was at about W90-95 at the time of this eruption. Source is one of…",
+     "first": {
+      "submitted": "2024-05-15T22:10:00Z",
+      "speed": 763.0,
+      "half_angle": 23.0,
+      "lon": 92.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.007912,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-14T13:12:00-CME-001",
@@ -938,7 +1565,18 @@
      "linked": [
       "2024-05-14T12:40:00-FLR-001"
      ],
-     "note": "CME seen to the W in all coronagraphs. Source is an X1.2 flare from AR 3664 (located at S19W94 at this time, just beyond the limb) which peaked at 2024-05-14T12:55Z, best seen in SDO AIA 131. Also ob…"
+     "note": "CME seen to the W in all coronagraphs. Source is an X1.2 flare from AR 3664 (located at S19W94 at this time, just beyond the limb) which peaked at 2024-05-14T12:55Z, best seen in SDO AIA 131. Also ob…",
+     "first": {
+      "submitted": "2024-05-14T15:36:00Z",
+      "speed": 676.0,
+      "half_angle": 34.0,
+      "lon": 90.0
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.043739,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-14T17:00:00-CME-001",
@@ -954,7 +1592,18 @@
      "linked": [
       "2024-05-14T16:46:00-FLR-001"
      ],
-     "note": "Bright CME from behind the west limb, the first in a series of two closely following CMEs. Its source is the occulted X8.7 flare from AR 3664, just over the limb. Coronal signatures include a massive…"
+     "note": "Bright CME from behind the west limb, the first in a series of two closely following CMEs. Its source is the occulted X8.7 flare from AR 3664, just over the limb. Coronal signatures include a massive…",
+     "first": {
+      "submitted": "2024-05-14T23:59:00Z",
+      "speed": 2119.0,
+      "half_angle": 37.0,
+      "lon": 96.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.905819,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-14T17:30:00-CME-001",
@@ -968,7 +1617,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME to the west which closely follows the preceding faster and slightly narrower 2024-05-14T17:0Z CME. The source of this second CME could be the long filament eruption off/behind the west limb best…"
+     "note": "CME to the west which closely follows the preceding faster and slightly narrower 2024-05-14T17:0Z CME. The source of this second CME could be the long filament eruption off/behind the west limb best…",
+     "first": {
+      "submitted": "2025-02-07T15:57:00Z",
+      "speed": 1199.0,
+      "half_angle": 38.0,
+      "lon": 96.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.514596,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-14T17:48:00-CME-001",
@@ -984,7 +1644,18 @@
      "linked": [
       "2024-05-14T17:25:00-FLR-001"
      ],
-     "note": "Very wide eruption to the NE in all coronagraphs, notably bright with a twisted flux-rope structure beautifully observed in SOHO LASCO C2. The source is an eruption from new AR 3682, associated with…"
+     "note": "Very wide eruption to the NE in all coronagraphs, notably bright with a twisted flux-rope structure beautifully observed in SOHO LASCO C2. The source is an eruption from new AR 3682, associated with…",
+     "first": {
+      "submitted": "2024-05-15T13:36:00Z",
+      "speed": 1292.0,
+      "half_angle": 43.0,
+      "lon": -72.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.109933,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-15T08:36:00-CME-001",
@@ -998,7 +1669,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Bright CME seen due West in SOHO LASCO C2/C3 and STEREO A COR2. Source is EUV wave seen beyond the SW limb starting at 2024-05-15T08:18Z in SDO AIA 171/193. Widely opening field lines with northern d…"
+     "note": "Bright CME seen due West in SOHO LASCO C2/C3 and STEREO A COR2. Source is EUV wave seen beyond the SW limb starting at 2024-05-15T08:18Z in SDO AIA 171/193. Widely opening field lines with northern d…",
+     "first": {
+      "submitted": "2024-05-15T13:48:00Z",
+      "speed": 1766.0,
+      "half_angle": 31.0,
+      "lon": 105.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.634122,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-15T08:48:00-CME-001",
@@ -1014,7 +1696,18 @@
      "linked": [
       "2024-05-15T08:18:00-FLR-001"
      ],
-     "note": "Fast CME seen to the WSW in all coronagraphs, overlaps with CME 2024-05-15T08:36Z. The source is an X3.4 flare (partially occulted) from AR 3664 that peaked at 2024-05-15T08:37Z, observed in SDO AIA…"
+     "note": "Fast CME seen to the WSW in all coronagraphs, overlaps with CME 2024-05-15T08:36Z. The source is an X3.4 flare (partially occulted) from AR 3664 that peaked at 2024-05-15T08:37Z, observed in SDO AIA…",
+     "first": {
+      "submitted": "2024-05-15T13:59:00Z",
+      "speed": 1082.0,
+      "half_angle": 24.0,
+      "lon": 114.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.13737,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-15T10:00:00-CME-001",
@@ -1028,7 +1721,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is a faint but distinct loop visible to the West in SOHO LASCO C2/C3 and STEREO A COR2. A distinct source for this CME is not discernable in UV imagery, so it is likely beyond the West limb.…"
+     "note": "This CME is a faint but distinct loop visible to the West in SOHO LASCO C2/C3 and STEREO A COR2. A distinct source for this CME is not discernable in UV imagery, so it is likely beyond the West limb.…",
+     "first": {
+      "submitted": "2024-05-15T20:35:00Z",
+      "speed": 1205.0,
+      "half_angle": 37.0,
+      "lon": 113.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.312213,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-15T10:36:00-CME-001",
@@ -1042,7 +1746,18 @@
      "earth_directed": true,
      "earth_arrival": "2024-05-19T04:00:00Z",
      "linked": [],
-     "note": "CME seen to the NNE in all coronagraphs. Observed in SDO AIA 171/193/211 as a loop centered over an unnumbered region on the disk ~N35E35. This loop slowly begins rising around 2024-05-16T06:30Z befo…"
+     "note": "CME seen to the NNE in all coronagraphs. Observed in SDO AIA 171/193/211 as a loop centered over an unnumbered region on the disk ~N35E35. This loop slowly begins rising around 2024-05-16T06:30Z befo…",
+     "first": {
+      "submitted": "2024-05-16T17:15:00Z",
+      "speed": 805.0,
+      "half_angle": 31.0,
+      "lon": -13.0
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.059566,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-15T10:48:00-CME-001",
@@ -1058,7 +1773,18 @@
      "linked": [
       "2024-05-15T09:50:00-FLR-001"
      ],
-     "note": "This CME is seen to the W/SW in SOHO LASCO C2/C3 and STEREO A COR2. Source is a distinct loop of material (a flux rope) seen slowly rising from on or just beyond the SW limb, at an apparent latitude…"
+     "note": "This CME is seen to the W/SW in SOHO LASCO C2/C3 and STEREO A COR2. Source is a distinct loop of material (a flux rope) seen slowly rising from on or just beyond the SW limb, at an apparent latitude…",
+     "first": {
+      "submitted": "2024-05-15T23:43:00Z",
+      "speed": 1162.0,
+      "half_angle": 39.0,
+      "lon": 109.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.329215,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-15T14:53:00-CME-001",
@@ -1074,7 +1800,18 @@
      "linked": [
       "2024-05-15T14:20:00-FLR-001"
      ],
-     "note": "Wide CME seen to the SE in all coronagraphs. A data gap in SOHO that will not backfill from 2024-05-15T13:36Z - 2024-05-15T16:05Z in C2 (T13:40Z-T16:30Z in C3) missed a large portion of the event, bu…"
+     "note": "Wide CME seen to the SE in all coronagraphs. A data gap in SOHO that will not backfill from 2024-05-15T13:36Z - 2024-05-15T16:05Z in C2 (T13:40Z-T16:30Z in C3) missed a large portion of the event, bu…",
+     "first": {
+      "submitted": "2024-05-16T18:54:00Z",
+      "speed": 1570.0,
+      "half_angle": 42.0,
+      "lon": -92.0
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.048985,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-15T17:36:00-CME-001",
@@ -1088,7 +1825,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME visible to the east in SOHO LASCO C2/C3 and STEREO A COR2. The source is not clearly visible in EUV imagery."
+     "note": "CME visible to the east in SOHO LASCO C2/C3 and STEREO A COR2. The source is not clearly visible in EUV imagery.",
+     "first": {
+      "submitted": "2024-05-17T15:16:00Z",
+      "speed": 732.0,
+      "half_angle": 23.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.079436,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-05-15T21:12:00-CME-001",
@@ -1102,7 +1850,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME visible to the west in SOHO LASCO C2/C3. Not visible in STEREO A COR2 due to a data gap. The source can be seen as opening field lines starting at 2024-05-15T20:39Z best seen in SDO AIA 171/193 a…"
+     "note": "CME visible to the west in SOHO LASCO C2/C3. Not visible in STEREO A COR2 due to a data gap. The source can be seen as opening field lines starting at 2024-05-15T20:39Z best seen in SDO AIA 171/193 a…",
+     "first": {
+      "submitted": "2024-05-16T01:45:00Z",
+      "speed": 1269.0,
+      "half_angle": 29.0,
+      "lon": 110.0
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.048299,
+      "model": "sep-v2-rt"
+     }
     }
    ],
    "storms": [
@@ -1161,7 +1920,18 @@
      "earth_directed": true,
      "earth_arrival": "2022-01-28T16:00:00Z",
      "linked": [],
-     "note": "This CME is first visible to the NW in in STEREO A COR2 and to the N in SOHO LASCO C2/C3. The source of this CME is unclear due to a SDO/AIA data outage during the event and a data gap in STEREO A EU…"
+     "note": "This CME is first visible to the NW in in STEREO A COR2 and to the N in SOHO LASCO C2/C3. The source of this CME is unclear due to a SDO/AIA data outage during the event and a data gap in STEREO A EU…",
+     "first": {
+      "submitted": "2022-01-25T19:55:00Z",
+      "speed": 392.0,
+      "half_angle": 25.0,
+      "lon": 6.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-01-25T13:25:00-CME-001",
@@ -1175,7 +1945,18 @@
      "earth_directed": true,
      "earth_arrival": "2022-01-29T00:00:00Z",
      "linked": [],
-     "note": "This CME is faintly visible to the S/SE in SOHO LASCO C2/C3 and to the S/SW in STEREO A COR2. The potential source of this CME is an eruption associated with dimming seen around S40E15 in STEREO A EU…"
+     "note": "This CME is faintly visible to the S/SE in SOHO LASCO C2/C3 and to the S/SW in STEREO A COR2. The potential source of this CME is an eruption associated with dimming seen around S40E15 in STEREO A EU…",
+     "first": {
+      "submitted": "2022-01-26T17:41:00Z",
+      "speed": 470.0,
+      "half_angle": 19.0,
+      "lon": -10.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-01-26T09:53:00-CME-001",
@@ -1189,7 +1970,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "The source of this CME appears to be from an eruption beyond the Eastern limb in STEREO A EUVI 195 with moving/opening field lines first seen starting around 2022-01-26T09:15Z. The front of this CME…"
+     "note": "The source of this CME appears to be from an eruption beyond the Eastern limb in STEREO A EUVI 195 with moving/opening field lines first seen starting around 2022-01-26T09:15Z. The front of this CME…",
+     "first": {
+      "submitted": "2022-01-26T20:07:00Z",
+      "speed": 490.0,
+      "half_angle": 20.0,
+      "lon": -122.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-01-26T11:12:00-CME-001",
@@ -1203,7 +1995,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is faintly seen to the NW in SOHO LASCO C2/C3 and STEREO A COR2. The potential source for this CME is a filament eruption seen along the NW limb in SDO/AIA 304 starting around 2022-01-26T08:…"
+     "note": "This CME is faintly seen to the NW in SOHO LASCO C2/C3 and STEREO A COR2. The potential source for this CME is a filament eruption seen along the NW limb in SDO/AIA 304 starting around 2022-01-26T08:…",
+     "first": {
+      "submitted": "2022-01-27T20:03:00Z",
+      "speed": 369.0,
+      "half_angle": 26.0,
+      "lon": 114.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-01-26T21:23:00-CME-001",
@@ -1217,7 +2020,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is visible to the East in STEREO A COR2 and to the E/SE in SOHO LASCO C2/C3. It is a wide CME with a bright front from STEREO A's point of view. From SOHO's point of view, the CME looks more…"
+     "note": "This CME is visible to the East in STEREO A COR2 and to the E/SE in SOHO LASCO C2/C3. It is a wide CME with a bright front from STEREO A's point of view. From SOHO's point of view, the CME looks more…",
+     "first": {
+      "submitted": "2022-01-27T19:13:00Z",
+      "speed": 544.0,
+      "half_angle": 44.0,
+      "lon": -138.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.002765,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-01-28T02:53:00-CME-001",
@@ -1231,7 +2045,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Visible in the NE in STEREO A COR2 and as a partial halo in SOHO LASCO C2/C3. No definitive source region, appears to be backsided with respect to SDO, and any source would have occurred during the n…"
+     "note": "Visible in the NE in STEREO A COR2 and as a partial halo in SOHO LASCO C2/C3. No definitive source region, appears to be backsided with respect to SDO, and any source would have occurred during the n…",
+     "first": {
+      "submitted": "2022-01-28T13:06:00Z",
+      "speed": 638.0,
+      "half_angle": 31.0,
+      "lon": -174.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.002246,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-01-28T16:48:00-CME-001",
@@ -1245,7 +2070,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Faintly visible, overlapping with streamer in SE of SOHO LASCO C2/C3; not seen in STEREO A COR2. Front vanishes before exiting C2 FOV. No definitive source in SDO, but may possibly be associated with…"
+     "note": "Faintly visible, overlapping with streamer in SE of SOHO LASCO C2/C3; not seen in STEREO A COR2. Front vanishes before exiting C2 FOV. No definitive source in SDO, but may possibly be associated with…",
+     "first": {
+      "submitted": "2022-01-29T13:33:00Z",
+      "speed": 482.0,
+      "half_angle": 13.0,
+      "lon": -125.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-01-29T16:24:00-CME-001",
@@ -1259,7 +2095,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Visible in the east in SOHO LASCO C2 and STEREO A COR2. May be associated with field lines rising visible over the NE limb (near latitude N30) in SDO AIA 171/193 beginning around 2022-01-29T12:30Z an…"
+     "note": "Visible in the east in SOHO LASCO C2 and STEREO A COR2. May be associated with field lines rising visible over the NE limb (near latitude N30) in SDO AIA 171/193 beginning around 2022-01-29T12:30Z an…",
+     "first": {
+      "submitted": "2022-01-29T20:08:00Z",
+      "speed": 286.0,
+      "half_angle": 22.0,
+      "lon": -105.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-01-29T23:36:00-CME-001",
@@ -1280,7 +2127,18 @@
       "2022-02-03T07:40:00-MPC-001",
       "2022-02-04T13:10:00-RBE-001"
      ],
-     "note": "Visible as a halo in SOHO LASCO C2/C3 and as a partial halo to the W in STEREO A COR2. Associated with an eruption from AR 12936 (N17E10), visible in SDO AIA 171/193 (eruption/EUV wave) and SDO AIA 3…"
+     "note": "Visible as a halo in SOHO LASCO C2/C3 and as a partial halo to the W in STEREO A COR2. Associated with an eruption from AR 12936 (N17E10), visible in SDO AIA 171/193 (eruption/EUV wave) and SDO AIA 3…",
+     "first": {
+      "submitted": "2022-01-30T12:58:00Z",
+      "speed": 628.0,
+      "half_angle": 45.0,
+      "lon": -9.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.01676,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-01-30T11:09:00-CME-001",
@@ -1294,7 +2152,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Visible in the NE in STEREO A COR2, in N in SOHO LASCO C2/C3. No definitive source, but may possibly be associated with a filament eruption faintly visible over the NNE limb (latitude N65) in SDO AIA…"
+     "note": "Visible in the NE in STEREO A COR2, in N in SOHO LASCO C2/C3. No definitive source, but may possibly be associated with a filament eruption faintly visible over the NNE limb (latitude N65) in SDO AIA…",
+     "first": {
+      "submitted": "2022-01-30T17:13:00Z",
+      "speed": 359.0,
+      "half_angle": 38.0,
+      "lon": -163.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-01-31T15:12:00-CME-001",
@@ -1308,7 +2177,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Source location has not been found."
+     "note": "Source location has not been found.",
+     "first": {
+      "submitted": "2022-02-01T21:31:00Z",
+      "speed": 352.0,
+      "half_angle": 28.0,
+      "lon": 39.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-01-31T20:38:00-CME-001",
@@ -1322,7 +2202,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This slow CME is likely associated with very faint field line movement observed towards the east in STEREO A EUVI 195 between 2022-01-31T18:55Z-19:55Z. The event is only seen in approximately six fra…"
+     "note": "This slow CME is likely associated with very faint field line movement observed towards the east in STEREO A EUVI 195 between 2022-01-31T18:55Z-19:55Z. The event is only seen in approximately six fra…",
+     "first": {
+      "submitted": "2022-02-01T20:20:00Z",
+      "speed": 207.0,
+      "half_angle": 32.0,
+      "lon": -124.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-01T00:24:00-CME-001",
@@ -1336,7 +2227,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is associated with a prominence eruption visible toward the SW limb of the Earth-facing disk as seen in SDO AIA 304 starting around 2022-01-31T23:34Z. The eruption signature also exhibits op…"
+     "note": "This CME is associated with a prominence eruption visible toward the SW limb of the Earth-facing disk as seen in SDO AIA 304 starting around 2022-01-31T23:34Z. The eruption signature also exhibits op…",
+     "first": {
+      "submitted": "2022-02-01T17:13:00Z",
+      "speed": 487.0,
+      "half_angle": 27.0,
+      "lon": 92.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-01T07:12:00-CME-001",
@@ -1350,7 +2252,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "The source location of the CME is not clear. It could possibly be AR 12936 or an area to the West from it but no clear coronal signatures are seen."
+     "note": "The source location of the CME is not clear. It could possibly be AR 12936 or an area to the West from it but no clear coronal signatures are seen.",
+     "first": {
+      "submitted": "2022-02-01T19:34:00Z",
+      "speed": 483.0,
+      "half_angle": 22.0,
+      "lon": 34.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-01T21:23:00-CME-001",
@@ -1364,7 +2277,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Visible in the NW in STEREO A COR2 and in SOHO LASCO C2. May be associated with an eruption from AR 12936 (N16W33), visible in SDO AIA 171/193/304 beginning 2022-02-01T20:56Z."
+     "note": "Visible in the NW in STEREO A COR2 and in SOHO LASCO C2. May be associated with an eruption from AR 12936 (N16W33), visible in SDO AIA 171/193/304 beginning 2022-02-01T20:56Z.",
+     "first": {
+      "submitted": "2022-02-02T14:06:00Z",
+      "speed": 382.0,
+      "half_angle": 20.0,
+      "lon": 61.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-02T00:53:00-CME-001",
@@ -1378,7 +2302,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Visible in the NE in STEREO A COR2 and in SOHO LASCO C2/C3; overlaps with streamer. May be associated with a field line opening faintly visible over NE limb in SDO AIA 171 around 2022-02-01T23:00Z an…"
+     "note": "Visible in the NE in STEREO A COR2 and in SOHO LASCO C2/C3; overlaps with streamer. May be associated with a field line opening faintly visible over NE limb in SDO AIA 171 around 2022-02-01T23:00Z an…",
+     "first": {
+      "submitted": "2022-02-02T14:08:00Z",
+      "speed": 403.0,
+      "half_angle": 25.0,
+      "lon": -95.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-02T01:25:00-CME-001",
@@ -1392,7 +2327,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Visible in the SW in SOHO LASCO C2/C3 and in STEREO A COR2; some overlap with streamer. May be associated with a field line opening over the SW limb in SDO AIA 193 beginning 2022-02-02T00:21Z."
+     "note": "Visible in the SW in SOHO LASCO C2/C3 and in STEREO A COR2; some overlap with streamer. May be associated with a field line opening over the SW limb in SDO AIA 193 beginning 2022-02-02T00:21Z.",
+     "first": {
+      "submitted": "2022-02-02T14:11:00Z",
+      "speed": 488.0,
+      "half_angle": 19.0,
+      "lon": 99.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-02T09:23:00-CME-001",
@@ -1406,7 +2352,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Visible in the SW in STEREO A COR2 and in SOHO LASCO C2; overlaps with streamer. May possibly be associated with dimming near S25W70, visible in SDO AIA 193 as a difference between frames at 2022-02-…"
+     "note": "Visible in the SW in STEREO A COR2 and in SOHO LASCO C2; overlaps with streamer. May possibly be associated with dimming near S25W70, visible in SDO AIA 193 as a difference between frames at 2022-02-…",
+     "first": {
+      "submitted": "2022-02-02T14:13:00Z",
+      "speed": 344.0,
+      "half_angle": 22.0,
+      "lon": 54.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-03T03:53:00-CME-001",
@@ -1420,7 +2377,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Visible in the SW in STEREO A COR2; visible in SOHO LASCO C3 beginning 2022-02-03T09:18Z. Associated with a filament eruption visible over the SW limb in SDO AIA 131/171/193/304 beginning 2022-02-03T…"
+     "note": "Visible in the SW in STEREO A COR2; visible in SOHO LASCO C3 beginning 2022-02-03T09:18Z. Associated with a filament eruption visible over the SW limb in SDO AIA 131/171/193/304 beginning 2022-02-03T…",
+     "first": {
+      "submitted": "2022-02-03T18:11:00Z",
+      "speed": 564.0,
+      "half_angle": 33.0,
+      "lon": 90.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.00387,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-03T12:12:00-CME-001",
@@ -1434,7 +2402,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Faintly visible in the WNW in SOHO LASCO C2/C3, faint feature seen in STEREO A COR2 beginning 2022-02-03T12:24Z. Associated with a filament-type eruption from AR 12936 (N17W55), visible in SDO AIA 13…"
+     "note": "Faintly visible in the WNW in SOHO LASCO C2/C3, faint feature seen in STEREO A COR2 beginning 2022-02-03T12:24Z. Associated with a filament-type eruption from AR 12936 (N17W55), visible in SDO AIA 13…",
+     "first": {
+      "submitted": "2022-02-03T17:01:00Z",
+      "speed": 451.0,
+      "half_angle": 33.0,
+      "lon": 55.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-03T15:23:00-CME-001",
@@ -1448,7 +2427,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Faintly visible in the E in STEREO A COR2 and in SOHO LASCO C2, overlapped with streamer. Associated with an eruption over NE limb (near N20E95), dimming visible in STEREO A EUVI 195 beginning 2022-0…"
+     "note": "Faintly visible in the E in STEREO A COR2 and in SOHO LASCO C2, overlapped with streamer. Associated with an eruption over NE limb (near N20E95), dimming visible in STEREO A EUVI 195 beginning 2022-0…",
+     "first": {
+      "submitted": "2022-02-03T17:04:00Z",
+      "speed": 628.0,
+      "half_angle": 16.0,
+      "lon": -87.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-03T21:24:00-CME-001",
@@ -1462,7 +2452,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Visible in the W in SOHO LASCO C2/C3 and as a very faint halo in STEREO A COR2 (just after STA data gap). No definitive source region, and this may be a backsided event."
+     "note": "Visible in the W in SOHO LASCO C2/C3 and as a very faint halo in STEREO A COR2 (just after STA data gap). No definitive source region, and this may be a backsided event.",
+     "first": {
+      "submitted": "2022-02-04T16:20:00Z",
+      "speed": 604.0,
+      "half_angle": 30.0,
+      "lon": 142.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.002854,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-04T00:12:00-CME-001",
@@ -1476,7 +2477,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Visible in the W in SOHO LASCO C2 and STEREO A COR2; overlaps with but faster than earlier CME. No definitive source location due to data gaps in both SDO AIA and STEREO A EUVI imagery, but may be as…"
+     "note": "Visible in the W in SOHO LASCO C2 and STEREO A COR2; overlaps with but faster than earlier CME. No definitive source location due to data gaps in both SDO AIA and STEREO A EUVI imagery, but may be as…",
+     "first": {
+      "submitted": "2022-02-04T16:05:00Z",
+      "speed": 547.0,
+      "half_angle": 28.0,
+      "lon": 53.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.003107,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-04T07:24:00-CME-001",
@@ -1492,7 +2504,18 @@
      "linked": [
       "2022-02-04T05:56:00-FLR-001"
      ],
-     "note": "Visible in the W in SOHO LASCO C2 and STEREO A COR2. Associated with an eruption from AR 12936, visible in SDO AIA 131/171/193/304 beginning 2022-02-04T06:00Z."
+     "note": "Visible in the W in SOHO LASCO C2 and STEREO A COR2. Associated with an eruption from AR 12936, visible in SDO AIA 131/171/193/304 beginning 2022-02-04T06:00Z.",
+     "first": {
+      "submitted": "2022-02-04T16:09:00Z",
+      "speed": 462.0,
+      "half_angle": 28.0,
+      "lon": 58.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-04T17:09:00-CME-001",
@@ -1506,7 +2529,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Visible in the NE in STEREO A COR2 and in SOHO LASCO C2; just S of NE streamer. May possibly be associated with field line rising visible in SDO AIA 171/193 beginning 2022-02-04T16:00Z. Dimming near…"
+     "note": "Visible in the NE in STEREO A COR2 and in SOHO LASCO C2; just S of NE streamer. May possibly be associated with field line rising visible in SDO AIA 171/193 beginning 2022-02-04T16:00Z. Dimming near…",
+     "first": {
+      "submitted": "2022-02-04T19:35:00Z",
+      "speed": 321.0,
+      "half_angle": 10.0,
+      "lon": -107.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-04T17:12:00-CME-001",
@@ -1522,7 +2556,18 @@
      "linked": [
       "2022-02-04T15:39:00-FLR-001"
      ],
-     "note": "This CME is faint. The source is an eruption from AR 2936 associated with a C5.8 flare best seen in SDO AIA 193 and 304 beginning around 2022-02-04T15:42Z."
+     "note": "This CME is faint. The source is an eruption from AR 2936 associated with a C5.8 flare best seen in SDO AIA 193 and 304 beginning around 2022-02-04T15:42Z.",
+     "first": {
+      "submitted": "2022-02-05T16:34:00Z",
+      "speed": 250.0,
+      "half_angle": 33.0,
+      "lon": 70.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-04T22:24:00-CME-001",
@@ -1538,7 +2583,18 @@
      "linked": [
       "2022-02-04T21:42:00-FLR-001"
      ],
-     "note": "This CME is faint and not visible in STEREO A COR2. The source is a C2.6 flare and an eruption starting around 2022-02-04T21:45Z characterized by an ejection of material best seen in SDO AIA 304 as w…"
+     "note": "This CME is faint and not visible in STEREO A COR2. The source is a C2.6 flare and an eruption starting around 2022-02-04T21:45Z characterized by an ejection of material best seen in SDO AIA 304 as w…",
+     "first": {
+      "submitted": "2022-02-05T15:15:00Z",
+      "speed": 414.0,
+      "half_angle": 34.0,
+      "lon": 80.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-06T05:12:00-CME-001",
@@ -1552,7 +2608,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "The source is a filament eruption centered around S30W65 seen in SDO AIA 304. The filament starts lifting off around 04:12Z. It is also seen as dimming in SDO AIA 193."
+     "note": "The source is a filament eruption centered around S30W65 seen in SDO AIA 304. The filament starts lifting off around 04:12Z. It is also seen as dimming in SDO AIA 193.",
+     "first": {
+      "submitted": "2022-02-06T15:00:00Z",
+      "speed": 467.0,
+      "half_angle": 25.0,
+      "lon": 75.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-06T11:09:00-CME-001",
@@ -1566,7 +2633,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is faintly visible in the west of STEREO A COR2 and is not visible in SOHO LASCO C2/C3. The potential source is a filament eruption around S30W40, but this is uncertain due to the faint natu…"
+     "note": "This CME is faintly visible in the west of STEREO A COR2 and is not visible in SOHO LASCO C2/C3. The potential source is a filament eruption around S30W40, but this is uncertain due to the faint natu…",
+     "first": {
+      "submitted": "2022-02-07T17:04:00Z",
+      "speed": 444.0,
+      "half_angle": 35.0,
+      "lon": -22.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-06T12:09:00-CME-001",
@@ -1580,7 +2658,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is visible along the northwest streamer as seen from STEREO A COR2 and in the NW of SOHO LASCO C2. A data gap in the available SOHO LASCO imagery from 2022-02-06T08:48Z - 2022-02-06T14:46Z m…"
+     "note": "This CME is visible along the northwest streamer as seen from STEREO A COR2 and in the NW of SOHO LASCO C2. A data gap in the available SOHO LASCO imagery from 2022-02-06T08:48Z - 2022-02-06T14:46Z m…",
+     "first": {
+      "submitted": "2022-02-06T19:45:00Z",
+      "speed": 444.0,
+      "half_angle": 18.0,
+      "lon": 90.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-06T14:09:00-CME-001",
@@ -1598,7 +2687,18 @@
       "2022-02-09T20:10:00-IPS-001",
       "2022-02-10T09:25:00-RBE-001"
      ],
-     "note": "This is a partial halo CME as seen in the west of STEREO A COR2 and is seen in the far south of SOHO LASCO C2/C3. The source is an eruption beginning around 2022-02-06T12:04Z near AR 12939 characteri…"
+     "note": "This is a partial halo CME as seen in the west of STEREO A COR2 and is seen in the far south of SOHO LASCO C2/C3. The source is an eruption beginning around 2022-02-06T12:04Z near AR 12939 characteri…",
+     "first": {
+      "submitted": "2022-02-07T16:30:00Z",
+      "speed": 555.0,
+      "half_angle": 40.0,
+      "lon": -5.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.005692,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-06T15:38:00-CME-001",
@@ -1615,7 +2715,18 @@
       "2022-02-09T20:10:00-IPS-001",
       "2022-02-10T09:25:00-RBE-001"
      ],
-     "note": "This CME is visible in the far north of SOHO LASCO C2 and in the northwest of STEREO A COR2. It overlaps in STEREO A COR2 with the CME first seen in STEREO A COR2 at 2022-02-06T14:09Z. The source is…"
+     "note": "This CME is visible in the far north of SOHO LASCO C2 and in the northwest of STEREO A COR2. It overlaps in STEREO A COR2 with the CME first seen in STEREO A COR2 at 2022-02-06T14:09Z. The source is…",
+     "first": {
+      "submitted": "2022-02-06T20:32:00Z",
+      "speed": 401.0,
+      "half_angle": 31.0,
+      "lon": -2.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-07T02:00:00-CME-001",
@@ -1629,7 +2740,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is faintly visible in the NNE of STEREO A COR2 and the NE of SOHO LASCO C2/C3. The source is an eruption starting around 2022-02-07T01:27Z in the NE as seen in SDO AIA 304. It can also be se…"
+     "note": "This CME is faintly visible in the NNE of STEREO A COR2 and the NE of SOHO LASCO C2/C3. The source is an eruption starting around 2022-02-07T01:27Z in the NE as seen in SDO AIA 304. It can also be se…",
+     "first": {
+      "submitted": "2022-02-07T18:05:00Z",
+      "speed": 434.0,
+      "half_angle": 21.0,
+      "lon": -38.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-07T07:23:00-CME-001",
@@ -1643,7 +2765,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is visible along a western streamer in STEREO A COR2 and in the west of SOHO LASCO C2. There is no definitive source region. It is possible that the source eruption occurred during the SDO d…"
+     "note": "This CME is visible along a western streamer in STEREO A COR2 and in the west of SOHO LASCO C2. There is no definitive source region. It is possible that the source eruption occurred during the SDO d…",
+     "first": {
+      "submitted": "2022-02-07T18:16:00Z",
+      "speed": 265.0,
+      "half_angle": 20.0,
+      "lon": 48.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-07T10:09:00-CME-001",
@@ -1657,7 +2790,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is visible in the southwest in STEREO A COR2. It is not visible in SOHO LASCO C2/C3, possibly due to a data gap. The potential source is a filament eruption on the southwest limb as seen in…"
+     "note": "This CME is visible in the southwest in STEREO A COR2. It is not visible in SOHO LASCO C2/C3, possibly due to a data gap. The potential source is a filament eruption on the southwest limb as seen in…",
+     "first": {
+      "submitted": "2022-02-07T18:49:00Z",
+      "speed": 346.0,
+      "half_angle": 26.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-07T16:24:00-CME-001",
@@ -1671,7 +2815,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This faint/narrow CME is likely associated with a filament eruption observed off the SW limb of the Earth-facing disk as seen in SDO AIA 171/304 starting around 2022-02-07T14:00Z."
+     "note": "This faint/narrow CME is likely associated with a filament eruption observed off the SW limb of the Earth-facing disk as seen in SDO AIA 171/304 starting around 2022-02-07T14:00Z.",
+     "first": {
+      "submitted": "2022-02-08T18:50:00Z",
+      "speed": 312.0,
+      "half_angle": 12.0,
+      "lon": 85.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-08T06:12:00-CME-001",
@@ -1685,7 +2840,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is associated with a prominence eruption visible to the SE limb in STEREO A EUVI 195 starting around 2022-02-08T05:00Z. The eruption also exhibits field line openings and a notable dimming.…"
+     "note": "This CME is associated with a prominence eruption visible to the SE limb in STEREO A EUVI 195 starting around 2022-02-08T05:00Z. The eruption also exhibits field line openings and a notable dimming.…",
+     "first": {
+      "submitted": "2022-02-08T16:48:00Z",
+      "speed": 476.0,
+      "half_angle": 40.0,
+      "lon": -63.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2022-02-08T14:36:00-CME-001",
@@ -1699,7 +2865,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is visible to the East in SOHO LASCO C2 and STEREO A COR2 with a faint/diffuse front. The source of this CME appears to be a small eruption on the NE limb of STEREO A EUVI 195 starting aroun…"
+     "note": "This CME is visible to the East in SOHO LASCO C2 and STEREO A COR2 with a faint/diffuse front. The source of this CME appears to be a small eruption on the NE limb of STEREO A EUVI 195 starting aroun…",
+     "first": {
+      "submitted": "2022-02-10T21:52:00Z",
+      "speed": 331.0,
+      "half_angle": 10.0,
+      "lon": -103.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     }
    ],
    "storms": [
@@ -1738,7 +2915,18 @@
      "linked": [
       "2015-03-09T23:29:00-FLR-001"
      ],
-     "note": "eruption visible in AIA during flare from 2297"
+     "note": "eruption visible in AIA during flare from 2297",
+     "first": {
+      "submitted": "2015-03-10T12:02:00Z",
+      "speed": 820.0,
+      "half_angle": 59.0,
+      "lon": -39.0
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.082325,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-10T03:36:00-CME-001",
@@ -1754,7 +2942,18 @@
      "linked": [
       "2015-03-10T03:19:00-FLR-001"
      ],
-     "note": "There was a compact flare observed at 03:20UT from the NW portion of AR 2297, also a wave."
+     "note": "There was a compact flare observed at 03:20UT from the NW portion of AR 2297, also a wave.",
+     "first": {
+      "submitted": "2017-05-31T21:56:00Z",
+      "speed": 1525.0,
+      "half_angle": 37.0,
+      "lon": -45.0
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.090805,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-10T04:12:00-CME-001",
@@ -1768,7 +2967,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "No obvious solar source. This is a very faint loop to the north that is hard to distinguish in LASCO C2, but in LASCO C3 it has a more distinct loop structure."
+     "note": "No obvious solar source. This is a very faint loop to the north that is hard to distinguish in LASCO C2, but in LASCO C3 it has a more distinct loop structure.",
+     "first": {
+      "submitted": "2015-03-10T13:41:00Z",
+      "speed": 430.0,
+      "half_angle": 40.0,
+      "lon": 999.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-11T00:24:00-CME-001",
@@ -1782,7 +2992,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "No clear source in AIA images."
+     "note": "No clear source in AIA images.",
+     "first": {
+      "submitted": "2015-03-13T17:06:00Z",
+      "speed": 545.0,
+      "half_angle": 24.0,
+      "lon": -80.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.003681,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-11T10:24:00-CME-001",
@@ -1796,7 +3017,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "The event is associated with a filament eruption in the north-west quadrant at about 2015-03-11T06:30Z. (SOHO DG between 07:00-10:24)"
+     "note": "The event is associated with a filament eruption in the north-west quadrant at about 2015-03-11T06:30Z. (SOHO DG between 07:00-10:24)",
+     "first": {
+      "submitted": "2015-03-11T18:31:00Z",
+      "speed": 600.0,
+      "half_angle": 40.0,
+      "lon": 45.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.024225,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-11T17:00:00-CME-002",
@@ -1810,7 +3042,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Small filament eruption and off-limb dimming observed near small AR in AIA 193 images starting around 16:25 UT. May be associated with X2 flare - tough to tell. This CME is very similar to the 2015-0…"
+     "note": "Small filament eruption and off-limb dimming observed near small AR in AIA 193 images starting around 16:25 UT. May be associated with X2 flare - tough to tell. This CME is very similar to the 2015-0…",
+     "first": {
+      "submitted": "2015-03-13T17:17:00Z",
+      "speed": 375.0,
+      "half_angle": 24.0,
+      "lon": -80.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-11T18:00:00-CME-001",
@@ -1826,7 +3069,18 @@
      "linked": [
       "2015-03-11T16:11:00-FLR-001"
      ],
-     "note": null
+     "note": null,
+     "first": {
+      "submitted": "2015-03-13T16:50:00Z",
+      "speed": 1500.0,
+      "half_angle": 45.0,
+      "lon": -30.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.290675,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-11T19:00:00-CME-001",
@@ -1840,7 +3094,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME is very high latitude and source could not be located on the Earth's facing side. Hence, CME may be back-sided. VERY SLOW"
+     "note": "CME is very high latitude and source could not be located on the Earth's facing side. Hence, CME may be back-sided. VERY SLOW",
+     "first": {
+      "submitted": "2015-03-13T16:41:00Z",
+      "speed": 338.0,
+      "half_angle": 35.0,
+      "lon": 999.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-11T22:00:00-CME-001",
@@ -1854,7 +3119,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME may be back-sided. Source could not be located. VERY SLOW"
+     "note": "CME may be back-sided. Source could not be located. VERY SLOW",
+     "first": {
+      "submitted": "2015-03-13T16:52:00Z",
+      "speed": 289.0,
+      "half_angle": 26.0,
+      "lon": 999.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-12T00:48:00-CME-001",
@@ -1868,7 +3144,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "No clear source, this CME is very gradual so it's not clear whether it's front-sided or back-sided."
+     "note": "No clear source, this CME is very gradual so it's not clear whether it's front-sided or back-sided.",
+     "first": {
+      "submitted": "2015-03-13T21:13:00Z",
+      "speed": 80.0,
+      "half_angle": 36.0,
+      "lon": 999.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-12T03:12:00-CME-001",
@@ -1882,7 +3169,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "There was a small active region near the E limb, nice flare, dimming and wave starting at 02:13UT."
+     "note": "There was a small active region near the E limb, nice flare, dimming and wave starting at 02:13UT.",
+     "first": {
+      "submitted": "2015-03-12T18:57:00Z",
+      "speed": 151.0,
+      "half_angle": 16.0,
+      "lon": -78.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-14T17:06:00-CME-001",
@@ -1896,7 +3194,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "probably connected to a C2.6 flare in AR 12297 with peak GOES x-ray emission at 11.55, some dimming is visible in 193 and part of a filament in the western part of the AR is erupting"
+     "note": "probably connected to a C2.6 flare in AR 12297 with peak GOES x-ray emission at 11.55, some dimming is visible in 193 and part of a filament in the western part of the AR is erupting",
+     "first": {
+      "submitted": "2015-03-15T04:07:00Z",
+      "speed": 282.0,
+      "half_angle": 34.0,
+      "lon": 15.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-15T02:00:00-CME-001",
@@ -1916,7 +3225,18 @@
       "2015-03-17T06:00:00-GST-001",
       "2015-03-17T06:23:00-MPC-001"
      ],
-     "note": "This CME is connected to the long duration C9.1 flare with start at 01:15 and peak at 02:13, flare is centered in AR 2297, large part of the filament W of AR is also erupting, bright post-flare arcad…"
+     "note": "This CME is connected to the long duration C9.1 flare with start at 01:15 and peak at 02:13, flare is centered in AR 2297, large part of the filament W of AR is also erupting, bright post-flare arcad…",
+     "first": {
+      "submitted": "2017-05-31T21:58:00Z",
+      "speed": 750.0,
+      "half_angle": 45.0,
+      "lon": 32.0
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.047793,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-15T08:36:00-CME-001",
@@ -1930,7 +3250,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Source is a small rising and opening loop visible in SDO 304 imagery starting 07:30Z"
+     "note": "Source is a small rising and opening loop visible in SDO 304 imagery starting 07:30Z",
+     "first": {
+      "submitted": "2015-03-15T22:47:00Z",
+      "speed": 192.0,
+      "half_angle": 21.0,
+      "lon": -92.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-18T00:12:00-CME-001",
@@ -1946,7 +3277,18 @@
      "linked": [
       "2015-03-17T22:49:00-FLR-001"
      ],
-     "note": "Associated with a flare and eruption visible in 304/193 starting 2015-03-17T23:30Z"
+     "note": "Associated with a flare and eruption visible in 304/193 starting 2015-03-17T23:30Z",
+     "first": {
+      "submitted": "2015-03-18T03:59:00Z",
+      "speed": 498.0,
+      "half_angle": 20.0,
+      "lon": 64.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-18T15:12:00-CME-001",
@@ -1960,7 +3302,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME could be associated with a small eruption visible in SDO 193 starting around 14UT."
+     "note": "CME could be associated with a small eruption visible in SDO 193 starting around 14UT.",
+     "first": {
+      "submitted": "2015-03-19T18:21:00Z",
+      "speed": 552.0,
+      "half_angle": 15.0,
+      "lon": -40.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-18T21:42:00-CME-001",
@@ -1974,7 +3327,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME could be associated with some eruptions visible on the East limb in SDO AIA 193."
+     "note": "CME could be associated with some eruptions visible on the East limb in SDO AIA 193.",
+     "first": {
+      "submitted": "2015-03-19T18:09:00Z",
+      "speed": 499.0,
+      "half_angle": 33.0,
+      "lon": -87.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-20T02:00:00-CME-001",
@@ -1988,7 +3352,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Source location supported by opening-closing field lines in AIA 193 after 1:30. the CME is associated with a very long duration C7.9 flare from AR2297 at W limb at 01:3. CME seems to have a higher la…"
+     "note": "Source location supported by opening-closing field lines in AIA 193 after 1:30. the CME is associated with a very long duration C7.9 flare from AR2297 at W limb at 01:3. CME seems to have a higher la…",
+     "first": {
+      "submitted": "2015-03-20T14:32:00Z",
+      "speed": 825.0,
+      "half_angle": 39.0,
+      "lon": 88.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.025347,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-20T18:36:00-CME-001",
@@ -2002,7 +3377,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Associated with a small eruption visible in SDO 193 imagery starting around 18:20Z"
+     "note": "Associated with a small eruption visible in SDO 193 imagery starting around 18:20Z",
+     "first": {
+      "submitted": "2015-03-21T03:13:00Z",
+      "speed": 445.0,
+      "half_angle": 15.0,
+      "lon": 72.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-21T07:36:00-CME-001",
@@ -2016,7 +3402,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": null
+     "note": null,
+     "first": {
+      "submitted": "2015-03-21T23:55:00Z",
+      "speed": 162.0,
+      "half_angle": 10.0,
+      "lon": 58.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-22T11:48:00-CME-001",
@@ -2030,7 +3427,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Seems to be very slow and started potentially long before as an even slower buildup in C2. Unclear for the source as well"
+     "note": "Seems to be very slow and started potentially long before as an even slower buildup in C2. Unclear for the source as well",
+     "first": {
+      "submitted": "2015-03-23T17:36:00Z",
+      "speed": 200.0,
+      "half_angle": 55.0,
+      "lon": 999.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-22T19:36:00-CME-001",
@@ -2044,7 +3452,18 @@
      "earth_directed": true,
      "earth_arrival": "2015-03-26T12:00:00Z",
      "linked": [],
-     "note": "Associated with filament eruption seen in AIA 304 after 2015-03-22T16:30Z. There is some associated darkening in AIA 193. Dim CME with unpronounced front in C2 and C3 coronagraph."
+     "note": "Associated with filament eruption seen in AIA 304 after 2015-03-22T16:30Z. There is some associated darkening in AIA 193. Dim CME with unpronounced front in C2 and C3 coronagraph.",
+     "first": {
+      "submitted": "2015-03-23T16:08:00Z",
+      "speed": 236.0,
+      "half_angle": 27.0,
+      "lon": 20.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-23T18:48:00-CME-001",
@@ -2058,7 +3477,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME was off the SE limb, and there was filament activity and possible eruption most visible in AIA 193 starting around 17:00 UT."
+     "note": "CME was off the SE limb, and there was filament activity and possible eruption most visible in AIA 193 starting around 17:00 UT.",
+     "first": {
+      "submitted": "2015-03-24T14:51:00Z",
+      "speed": 320.0,
+      "half_angle": 22.0,
+      "lon": 999.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2015-03-24T08:36:00-CME-001",
@@ -2072,7 +3502,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME came from behind the West limb - a large dimming and outflows are observable from AIA 193 images starting around 08:00Z, where the (former) AR 2297 is located."
+     "note": "This CME came from behind the West limb - a large dimming and outflows are observable from AIA 193 images starting around 08:00Z, where the (former) AR 2297 is located.",
+     "first": {
+      "submitted": "2015-03-24T20:28:00Z",
+      "speed": 1450.0,
+      "half_angle": 50.0,
+      "lon": 100.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.243313,
+      "model": "sep-v2-rt"
+     }
     }
    ],
    "storms": [
@@ -2120,7 +3561,18 @@
      "linked": [
       "2017-09-02T15:23:00-FLR-001"
      ],
-     "note": "Source was an eruption off of the west limb beginning at 15:30, showing brightening in SDO AIA 193 and 304 and quickly opening field lines visible in AIA 171. The eruption also caused a C7.7 flare be…"
+     "note": "Source was an eruption off of the west limb beginning at 15:30, showing brightening in SDO AIA 193 and 304 and quickly opening field lines visible in AIA 171. The eruption also caused a C7.7 flare be…",
+     "first": {
+      "submitted": "2017-09-02T19:05:00Z",
+      "speed": 625.0,
+      "half_angle": 32.0,
+      "lon": 90.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.010567,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2017-09-04T19:39:00-CME-001",
@@ -2139,7 +3591,18 @@
       "2017-09-06T23:08:00-IPS-001",
       "2017-09-06T23:45:00-SEP-001"
      ],
-     "note": "The signatures of this CME are somewhat subtle, flare and some loop expansion visible in AIA 171/193 starting after the M1.0 flare (2017-09-04 15:25) lifting off during the M1.5 flare (2017-09-04 18:…"
+     "note": "The signatures of this CME are somewhat subtle, flare and some loop expansion visible in AIA 171/193 starting after the M1.0 flare (2017-09-04 15:25) lifting off during the M1.5 flare (2017-09-04 18:…",
+     "first": {
+      "submitted": "2017-09-05T13:53:00Z",
+      "speed": 710.0,
+      "half_angle": 25.0,
+      "lon": 26.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.016879,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2017-09-04T20:36:00-CME-001",
@@ -2160,7 +3623,18 @@
       "2017-09-06T23:08:00-IPS-001",
       "2017-09-06T23:45:00-SEP-001"
      ],
-     "note": "Flare, dimming and expanding loops and wave from AR 2673 starting 19:19UT, signatures visible in all AIA wavelengths."
+     "note": "Flare, dimming and expanding loops and wave from AR 2673 starting 19:19UT, signatures visible in all AIA wavelengths.",
+     "first": {
+      "submitted": "2017-09-05T01:45:00Z",
+      "speed": 1550.0,
+      "half_angle": 46.0,
+      "lon": 10.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.523131,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2017-09-06T10:00:00-CME-001",
@@ -2174,7 +3648,18 @@
      "earth_directed": true,
      "earth_arrival": "2017-09-08T18:35:00Z",
      "linked": [],
-     "note": null
+     "note": null,
+     "first": {
+      "submitted": "2017-09-06T22:56:00Z",
+      "speed": 260.0,
+      "half_angle": 24.0,
+      "lon": 83.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2017-09-06T12:24:00-CME-001",
@@ -2195,7 +3680,18 @@
       "2017-09-07T23:58:00-MPC-001",
       "2017-09-08T12:00:00-GST-001"
      ],
-     "note": "Though the X9.3 flare disturbed some of the AIA images, it was still clear a strong CME with wave had taken place in the AIA data after the flare peak (12:02Z)."
+     "note": "Though the X9.3 flare disturbed some of the AIA images, it was still clear a strong CME with wave had taken place in the AIA data after the flare peak (12:02Z).",
+     "first": {
+      "submitted": "2017-09-06T16:07:00Z",
+      "speed": 1816.0,
+      "half_angle": 34.0,
+      "lon": 28.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.862511,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2017-09-06T13:09:00-CME-001",
@@ -2211,7 +3707,18 @@
      "linked": [
       "2017-09-09T07:10:00-RBE-001"
      ],
-     "note": null
+     "note": null,
+     "first": {
+      "submitted": "2017-09-06T23:19:00Z",
+      "speed": 1178.0,
+      "half_angle": 30.0,
+      "lon": 99.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.385835,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2017-09-07T10:48:00-CME-001",
@@ -2227,7 +3734,18 @@
      "linked": [
       "2017-09-07T10:11:00-FLR-001"
      ],
-     "note": null
+     "note": null,
+     "first": {
+      "submitted": "2017-09-07T18:53:00Z",
+      "speed": 597.0,
+      "half_angle": 13.0,
+      "lon": 51.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2017-09-07T15:12:00-CME-001",
@@ -2243,7 +3761,18 @@
      "linked": [
       "2017-09-07T14:20:00-FLR-001"
      ],
-     "note": null
+     "note": null,
+     "first": {
+      "submitted": "2017-09-07T19:02:00Z",
+      "speed": 560.0,
+      "half_angle": 15.0,
+      "lon": 54.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2017-09-07T22:54:00-CME-001",
@@ -2257,7 +3786,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Very faint and narrow CME, very roughly measured in SWPC_CAT. Only appeared in Cor2 difference imaging, and the source is unknown."
+     "note": "Very faint and narrow CME, very roughly measured in SWPC_CAT. Only appeared in Cor2 difference imaging, and the source is unknown.",
+     "first": {
+      "submitted": "2017-09-08T21:28:00Z",
+      "speed": 282.0,
+      "half_angle": 20.0,
+      "lon": -71.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2017-09-07T23:36:00-CME-001",
@@ -2273,7 +3813,18 @@
      "linked": [
       "2017-09-07T23:51:00-FLR-001"
      ],
-     "note": "CME start time may not be totally accurate. CME is very faint. Measurements were done with SWPC_CAT."
+     "note": "CME start time may not be totally accurate. CME is very faint. Measurements were done with SWPC_CAT.",
+     "first": {
+      "submitted": "2017-09-08T16:30:00Z",
+      "speed": 395.0,
+      "half_angle": 21.0,
+      "lon": 51.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2017-09-08T04:17:00-CME-001",
@@ -2289,7 +3840,18 @@
      "linked": [
       "2017-09-08T03:39:00-FLR-001"
      ],
-     "note": "CME start time may not be completely accurate. The CME front is very faint and it can be mixed with previous material from the same region. Measurements are rough and were done with SWPC_CAT."
+     "note": "CME start time may not be completely accurate. The CME front is very faint and it can be mixed with previous material from the same region. Measurements are rough and were done with SWPC_CAT.",
+     "first": {
+      "submitted": "2017-09-08T16:33:00Z",
+      "speed": 442.0,
+      "half_angle": 21.0,
+      "lon": 53.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2017-09-08T07:24:00-CME-001",
@@ -2305,7 +3867,18 @@
      "linked": [
       "2017-09-08T07:40:00-FLR-001"
      ],
-     "note": "CME is very faint and difficult to measure. Measurements are very rough and done with SWPC_CAT."
+     "note": "CME is very faint and difficult to measure. Measurements are very rough and done with SWPC_CAT.",
+     "first": {
+      "submitted": "2017-09-08T16:35:00Z",
+      "speed": 450.0,
+      "half_angle": 20.0,
+      "lon": 54.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2017-09-09T16:48:00-CME-001",
@@ -2319,7 +3892,18 @@
      "earth_directed": true,
      "earth_arrival": "2017-09-13T02:00:00Z",
      "linked": [],
-     "note": "Measured with mostly C3 and only two frames in STA Cor2 as data had not come in yet."
+     "note": "Measured with mostly C3 and only two frames in STA Cor2 as data had not come in yet.",
+     "first": {
+      "submitted": "2017-09-09T23:39:00Z",
+      "speed": 406.0,
+      "half_angle": 36.0,
+      "lon": 83.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2017-09-09T23:12:00-CME-001",
@@ -2333,7 +3917,18 @@
      "earth_directed": true,
      "earth_arrival": "2017-09-13T02:00:00Z",
      "linked": [],
-     "note": null
+     "note": null,
+     "first": {
+      "submitted": "2017-09-10T15:50:00Z",
+      "speed": 333.0,
+      "half_angle": 33.0,
+      "lon": 92.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2017-09-10T16:09:00-CME-001",
@@ -2354,7 +3949,18 @@
       "2017-09-12T19:26:00-IPS-001",
       "2017-09-13T05:33:00-SEP-001"
      ],
-     "note": "Clear flare, eruption, EUV wave, dimming around ~ 15:52Z off-limb and in SW."
+     "note": "Clear flare, eruption, EUV wave, dimming around ~ 15:52Z off-limb and in SW.",
+     "first": {
+      "submitted": "2023-10-18T19:33:00Z",
+      "speed": 2314.0,
+      "half_angle": 58.0,
+      "lon": 68.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.992623,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2017-09-11T13:34:00-CME-001",
@@ -2368,7 +3974,9 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "The CME was barely visible due to intense noise from SEPs in the images."
+     "note": "The CME was barely visible due to intense noise from SEPs in the images.",
+     "first": null,
+     "sep_risk": null
     },
     {
      "id": "2017-09-12T08:09:00-CME-001",
@@ -2384,7 +3992,18 @@
      "linked": [
       "2017-09-12T07:23:00-FLR-001"
      ],
-     "note": "The source is an eruption in the east-center of SDO 193 around 07:31. This was accompanied by a C3.0 class flare as well."
+     "note": "The source is an eruption in the east-center of SDO 193 around 07:31. This was accompanied by a C3.0 class flare as well.",
+     "first": {
+      "submitted": "2017-09-12T18:53:00Z",
+      "speed": 450.0,
+      "half_angle": 22.0,
+      "lon": -36.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2017-09-12T14:48:00-CME-001",
@@ -2398,7 +4017,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "The source is unclear. There is an eruption in the central-east of SDO around 07:31, accompanied by a C3.0 class flare, that may have had some influence, but there is no obvious eruption responsible."
+     "note": "The source is unclear. There is an eruption in the central-east of SDO around 07:31, accompanied by a C3.0 class flare, that may have had some influence, but there is no obvious eruption responsible.",
+     "first": {
+      "submitted": "2017-09-13T15:54:00Z",
+      "speed": 358.0,
+      "half_angle": 29.0,
+      "lon": 119.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2017-09-12T20:42:00-CME-001",
@@ -2412,7 +4042,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "The source is an eruption off the SW limb of SDO 171, visible as a rising loop/opening field line around 18:04."
+     "note": "The source is an eruption off the SW limb of SDO 171, visible as a rising loop/opening field line around 18:04.",
+     "first": {
+      "submitted": "2017-09-13T15:07:00Z",
+      "speed": 741.0,
+      "half_angle": 25.0,
+      "lon": 119.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.00558,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2017-09-13T18:00:00-CME-001",
@@ -2426,7 +4067,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This is very faint and was hard to measure."
+     "note": "This is very faint and was hard to measure.",
+     "first": {
+      "submitted": "2017-09-14T13:31:00Z",
+      "speed": 300.0,
+      "half_angle": 21.0,
+      "lon": 139.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     }
    ],
    "storms": [
@@ -2484,7 +4136,18 @@
      "linked": [
       "2024-09-30T23:37:00-FLR-001"
      ],
-     "note": "Faint CME first seen to the SE in STEREO A COR2 starting at 2024-10-01T01:09Z. Also seen to the SE in SOHO LASCO C2 for a few frames. The source of this CME is likely an M7.6 flare from AR 3842 (S18E…"
+     "note": "Faint CME first seen to the SE in STEREO A COR2 starting at 2024-10-01T01:09Z. Also seen to the SE in SOHO LASCO C2 for a few frames. The source of this CME is likely an M7.6 flare from AR 3842 (S18E…",
+     "first": {
+      "submitted": "2024-10-01T13:45:00Z",
+      "speed": 276.0,
+      "half_angle": 31.0,
+      "lon": -26.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-01T01:25:00-CME-001",
@@ -2498,7 +4161,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME first seen to the SW in SOHO LASCO C2 starting at 2024-10-01T01:25Z. Also seen to the SW in SOHO LASCO C3 and STEREO A COR2. The source of this CME is most likely some ejecta from AR 3834 (~S15W6…"
+     "note": "CME first seen to the SW in SOHO LASCO C2 starting at 2024-10-01T01:25Z. Also seen to the SW in SOHO LASCO C3 and STEREO A COR2. The source of this CME is most likely some ejecta from AR 3834 (~S15W6…",
+     "first": {
+      "submitted": "2024-10-01T15:51:00Z",
+      "speed": 566.0,
+      "half_angle": 11.0,
+      "lon": 69.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-01T14:00:00-CME-001",
@@ -2512,7 +4186,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Narrow, fairly slow CME seen only in SOHO LASCO imagery to the northwest along the northwest streamer, not seen in STEREO A due to a data gap as well as poor image quality/graininess. Likely associat…"
+     "note": "Narrow, fairly slow CME seen only in SOHO LASCO imagery to the northwest along the northwest streamer, not seen in STEREO A due to a data gap as well as poor image quality/graininess. Likely associat…",
+     "first": {
+      "submitted": "2024-10-01T20:44:00Z",
+      "speed": 333.0,
+      "half_angle": 12.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-01T19:24:00-CME-001",
@@ -2526,7 +4211,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME seen to the south-southwest in SOHO LASCO C2 and not seen in STEREO A due to low quality imagery; the source appears to be associated with Active Region 3835 (S21W55) despite an ongoing flare and…"
+     "note": "CME seen to the south-southwest in SOHO LASCO C2 and not seen in STEREO A due to low quality imagery; the source appears to be associated with Active Region 3835 (S21W55) despite an ongoing flare and…",
+     "first": {
+      "submitted": "2024-10-02T02:38:00Z",
+      "speed": 318.0,
+      "half_angle": 23.0,
+      "lon": 54.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-01T23:09:00-CME-001",
@@ -2542,7 +4238,18 @@
      "linked": [
       "2024-10-01T21:58:00-FLR-001"
      ],
-     "note": "Developing CME with bulk seen predominantly to the southeast in early frames with a very faint, oval-shaped/asymmetric halo shock portion, associated with an X7.1-class flare and associated eruption…"
+     "note": "Developing CME with bulk seen predominantly to the southeast in early frames with a very faint, oval-shaped/asymmetric halo shock portion, associated with an X7.1-class flare and associated eruption…",
+     "first": {
+      "submitted": "2024-10-02T00:22:00Z",
+      "speed": 679.0,
+      "half_angle": 65.0,
+      "lon": -10.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.218258,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-02T06:36:00-CME-001",
@@ -2558,7 +4265,18 @@
      "linked": [
       "2024-10-02T05:30:00-FLR-001"
      ],
-     "note": "This CME is visible to the southeast in SOHO LASCO C2/C3 and STEREO A imagery. The source is likely an eruption and rising loops visible starting around 2024-10-02T04:30Z from Active Region 13842 (S1…"
+     "note": "This CME is visible to the southeast in SOHO LASCO C2/C3 and STEREO A imagery. The source is likely an eruption and rising loops visible starting around 2024-10-02T04:30Z from Active Region 13842 (S1…",
+     "first": {
+      "submitted": "2024-10-02T13:54:00Z",
+      "speed": 356.0,
+      "half_angle": 24.0,
+      "lon": -15.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-02T14:24:00-CME-001",
@@ -2574,7 +4292,18 @@
      "linked": [
       "2024-10-02T13:22:00-FLR-001"
      ],
-     "note": "This CME is visible to the S/SE in SOHO LASCO C2/C3 and in a few frames of STEREO A imagery. The source is an eruption and subsequent M3.2 flare from AR 3842 (S18E09) starting around 2024-10-02T13:30…"
+     "note": "This CME is visible to the S/SE in SOHO LASCO C2/C3 and in a few frames of STEREO A imagery. The source is an eruption and subsequent M3.2 flare from AR 3842 (S18E09) starting around 2024-10-02T13:30…",
+     "first": {
+      "submitted": "2024-10-02T23:58:00Z",
+      "speed": 437.0,
+      "half_angle": 20.0,
+      "lon": -7.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-02T17:12:00-CME-001",
@@ -2588,7 +4317,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME visible to the N/NW in SOHO LASCO C2/C3 and STEREO A COR2. Source is opening field lines seen at a high northern latitude and beyond the N/NW limb in SDO AIA 171 starting at 2024-10-02T16:17Z."
+     "note": "CME visible to the N/NW in SOHO LASCO C2/C3 and STEREO A COR2. Source is opening field lines seen at a high northern latitude and beyond the N/NW limb in SDO AIA 171 starting at 2024-10-02T16:17Z.",
+     "first": {
+      "submitted": "2024-10-03T01:49:00Z",
+      "speed": 340.0,
+      "half_angle": 26.0,
+      "lon": 147.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-03T08:24:00-CME-001",
@@ -2602,7 +4342,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME first seen in the NE by SOHO LASCO C2 beginning at 2024-10-03T08:24Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The source of this event is a filament eruption centered at ap…"
+     "note": "CME first seen in the NE by SOHO LASCO C2 beginning at 2024-10-03T08:24Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The source of this event is a filament eruption centered at ap…",
+     "first": {
+      "submitted": "2024-10-03T17:59:00Z",
+      "speed": 573.0,
+      "half_angle": 36.0,
+      "lon": -70.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.005939,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-03T09:48:00-CME-001",
@@ -2616,7 +4367,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME first seen to the SW by SOHO LASCO C2 beginning at 2020-10-03T09:48Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The source of this event is a filament eruption beginning at a…"
+     "note": "CME first seen to the SW by SOHO LASCO C2 beginning at 2020-10-03T09:48Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The source of this event is a filament eruption beginning at a…",
+     "first": {
+      "submitted": "2024-10-03T18:55:00Z",
+      "speed": 599.0,
+      "half_angle": 19.0,
+      "lon": 7.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-03T12:48:00-CME-001",
@@ -2635,7 +4397,18 @@
       "2024-10-06T06:55:00-IPS-001",
       "2024-10-07T12:00:00-GST-001"
      ],
-     "note": "Full halo CME observed in SOHO LASCO, and full halo directed slightly more eastward in STEREO COR2A. The source is an X9.0 flare from AR 3842 observed in many wavelengths but mainly SDO AIA 131, star…"
+     "note": "Full halo CME observed in SOHO LASCO, and full halo directed slightly more eastward in STEREO COR2A. The source is an X9.0 flare from AR 3842 observed in many wavelengths but mainly SDO AIA 131, star…",
+     "first": {
+      "submitted": "2024-10-03T17:16:00Z",
+      "speed": 863.0,
+      "half_angle": 53.0,
+      "lon": -3.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.288208,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-03T13:26:00-CME-001",
@@ -2649,7 +4422,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME seen to the NW within the outflow of the halo CME: 2024-10-03T12:48Z associated with a filament eruption lifting off near N25W52 or so seen best in SDO AIA/GOES SUVI 304. The CME is not seen in S…"
+     "note": "CME seen to the NW within the outflow of the halo CME: 2024-10-03T12:48Z associated with a filament eruption lifting off near N25W52 or so seen best in SDO AIA/GOES SUVI 304. The CME is not seen in S…",
+     "first": {
+      "submitted": "2024-10-03T21:10:00Z",
+      "speed": 371.0,
+      "half_angle": 39.0,
+      "lon": 53.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-03T13:27:00-CME-001",
@@ -2663,7 +4447,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Large loop CME seen to the NE in SOHO/STEREO A embedded in outflow of halo CME: 2024-10-03T12:48Z. Associated with a filament eruption/snapping of magnetic field lines and surge seen best in SDO AIA/…"
+     "note": "Large loop CME seen to the NE in SOHO/STEREO A embedded in outflow of halo CME: 2024-10-03T12:48Z. Associated with a filament eruption/snapping of magnetic field lines and surge seen best in SDO AIA/…",
+     "first": {
+      "submitted": "2024-10-03T21:56:00Z",
+      "speed": 706.0,
+      "half_angle": 36.0,
+      "lon": -62.0
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.040353,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-03T20:36:00-CME-001",
@@ -2680,7 +4475,18 @@
       "2024-10-03T20:09:00-FLR-001",
       "2024-10-06T08:00:00-IPS-001"
      ],
-     "note": "CME with an auriform presentation in both the outline of its bulk and shock, seen to the west in SOHO. Associated with a strong eruption from AR 13844 near S10W50 following an M6.7-class flare; an EU…"
+     "note": "CME with an auriform presentation in both the outline of its bulk and shock, seen to the west in SOHO. Associated with a strong eruption from AR 13844 near S10W50 following an M6.7-class flare; an EU…",
+     "first": {
+      "submitted": "2024-10-04T00:59:00Z",
+      "speed": 646.0,
+      "half_angle": 45.0,
+      "lon": 51.0
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.063764,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-03T22:12:00-CME-001",
@@ -2694,7 +4500,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Narrow, faint CME first seen in the NE by SOHO LASCO C2 beginning at 2024-10-03T22:12Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The source of this CME is a minor filament erupt…"
+     "note": "Narrow, faint CME first seen in the NE by SOHO LASCO C2 beginning at 2024-10-03T22:12Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The source of this CME is a minor filament erupt…",
+     "first": {
+      "submitted": "2024-10-04T16:14:00Z",
+      "speed": 606.0,
+      "half_angle": 10.0,
+      "lon": -41.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-03T23:12:00-CME-001",
@@ -2708,7 +4525,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Narrow CME first seen in the NE by SOHO LASCO C2 beginning at 2024-10-03T23:12Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. There is no clear source seen on the disk for this erup…"
+     "note": "Narrow CME first seen in the NE by SOHO LASCO C2 beginning at 2024-10-03T23:12Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. There is no clear source seen on the disk for this erup…",
+     "first": {
+      "submitted": "2024-10-04T16:49:00Z",
+      "speed": 531.0,
+      "half_angle": 14.0,
+      "lon": -80.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-04T04:13:00-CME-001",
@@ -2724,7 +4552,18 @@
      "linked": [
       "2024-10-07T22:12:00-IPS-001"
      ],
-     "note": "This CME is faintly visible to the SW in SOHO LASCO C2, C3, and to the south in STEREO A COR2 imagery. The source appears to be two eruptions in close proximity to each other in the SW quadrant of th…"
+     "note": "This CME is faintly visible to the SW in SOHO LASCO C2, C3, and to the south in STEREO A COR2 imagery. The source appears to be two eruptions in close proximity to each other in the SW quadrant of th…",
+     "first": {
+      "submitted": "2024-10-04T20:38:00Z",
+      "speed": 832.0,
+      "half_angle": 45.0,
+      "lon": 22.0
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.031698,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-04T05:12:00-CME-001",
@@ -2740,7 +4579,18 @@
      "linked": [
       "2024-10-04T04:36:00-FLR-001"
      ],
-     "note": "A southern CME with a somewhat uncertain front seen with some uncertainty overlapping with the earlier 2024-10-04T04:13Z CME and discernible mostly in difference imagery (not clearly seen in white li…"
+     "note": "A southern CME with a somewhat uncertain front seen with some uncertainty overlapping with the earlier 2024-10-04T04:13Z CME and discernible mostly in difference imagery (not clearly seen in white li…",
+     "first": {
+      "submitted": "2024-10-04T21:18:00Z",
+      "speed": 564.0,
+      "half_angle": 29.0,
+      "lon": 15.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.010295,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-04T06:24:00-CME-001",
@@ -2754,7 +4604,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME first seen in the NW by SOHO LASCO C2 beginning at 2024-10-04T06:24Z as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The likely source of this CME is a very minor eruption from AR…"
+     "note": "CME first seen in the NW by SOHO LASCO C2 beginning at 2024-10-04T06:24Z as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The likely source of this CME is a very minor eruption from AR…",
+     "first": {
+      "submitted": "2024-10-04T17:19:00Z",
+      "speed": 315.0,
+      "half_angle": 11.0,
+      "lon": 35.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-04T10:00:00-CME-001",
@@ -2768,7 +4629,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Faint loop CME first seen in the SW by SOHO LASCO C2 beginning at 2024-10-04T10:00Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The likely source of this CME is field line movemen…"
+     "note": "Faint loop CME first seen in the SW by SOHO LASCO C2 beginning at 2024-10-04T10:00Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The likely source of this CME is field line movemen…",
+     "first": {
+      "submitted": "2024-10-04T19:04:00Z",
+      "speed": 543.0,
+      "half_angle": 19.0,
+      "lon": 22.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-04T13:25:00-CME-001",
@@ -2782,7 +4654,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME first seen in the SW by SOHO LASCO C2 beginning at 2024-10-04T13:25Z as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The source of this event is an eruption from the vicinity of AR…"
+     "note": "CME first seen in the SW by SOHO LASCO C2 beginning at 2024-10-04T13:25Z as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The source of this event is an eruption from the vicinity of AR…",
+     "first": {
+      "submitted": "2024-10-04T19:29:00Z",
+      "speed": 921.0,
+      "half_angle": 15.0,
+      "lon": 37.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-04T20:48:00-CME-001",
@@ -2796,7 +4679,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "A wide CME directly north in STEREO A coronagraph and a bit towards NNE in SOHO. There is a wider shock and a narrower brighter bulk. The shock looks like an asymmetric halo with additional part seen…"
+     "note": "A wide CME directly north in STEREO A coronagraph and a bit towards NNE in SOHO. There is a wider shock and a narrower brighter bulk. The shock looks like an asymmetric halo with additional part seen…",
+     "first": {
+      "submitted": "2024-10-05T00:54:00Z",
+      "speed": 827.0,
+      "half_angle": 24.0,
+      "lon": -173.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.004953,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-05T02:12:00-CME-001",
@@ -2810,7 +4704,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "A very diffuse front with many follow up emission. The source may be a broad field line movement over the NW limb beginning as early as 2024-10-04T23Z but the source is unclear."
+     "note": "A very diffuse front with many follow up emission. The source may be a broad field line movement over the NW limb beginning as early as 2024-10-04T23Z but the source is unclear.",
+     "first": {
+      "submitted": "2024-10-05T22:37:00Z",
+      "speed": 314.0,
+      "half_angle": 23.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-05T06:00:00-CME-001",
@@ -2824,7 +4729,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "A very faint front only seen in running difference imagery from SOHO (C2 and C3), but not discernible in the white light SOHO LASCO and STEREO A COR2 imagery (which is sparse and low quality because…"
+     "note": "A very faint front only seen in running difference imagery from SOHO (C2 and C3), but not discernible in the white light SOHO LASCO and STEREO A COR2 imagery (which is sparse and low quality because…",
+     "first": {
+      "submitted": "2024-10-05T21:41:00Z",
+      "speed": 384.0,
+      "half_angle": 34.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-05T07:12:00-CME-001",
@@ -2838,7 +4754,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "A very faint and narrow outflow to the south and southwest. The source has not been found - but there is a lot of activity in the SW quadrant which may be obscuring the source."
+     "note": "A very faint and narrow outflow to the south and southwest. The source has not been found - but there is a lot of activity in the SW quadrant which may be obscuring the source.",
+     "first": {
+      "submitted": "2024-10-05T19:40:00Z",
+      "speed": 669.0,
+      "half_angle": 14.0,
+      "lon": 76.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-05T12:00:00-CME-001",
@@ -2852,7 +4779,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME seen to the SW in all coronagraphs. The source for this CME is uncertain, with no one distinct eruptive source and the entire southwest quadrant of SDO AIA 171 imagery observing broad field line…"
+     "note": "CME seen to the SW in all coronagraphs. The source for this CME is uncertain, with no one distinct eruptive source and the entire southwest quadrant of SDO AIA 171 imagery observing broad field line…",
+     "first": {
+      "submitted": "2025-01-08T19:41:00Z",
+      "speed": 675.0,
+      "half_angle": 24.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.012055,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-05T13:48:00-CME-001",
@@ -2866,7 +4804,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME seen to the SW in SOHO LASCO C2/C3, and in STEREO COR2A white light imagery. The source is a thin jet-like filament eruption from on or just beyond the SW limb, best observed erupting at 2024-10-…"
+     "note": "CME seen to the SW in SOHO LASCO C2/C3, and in STEREO COR2A white light imagery. The source is a thin jet-like filament eruption from on or just beyond the SW limb, best observed erupting at 2024-10-…",
+     "first": {
+      "submitted": "2025-01-08T19:41:00Z",
+      "speed": 614.0,
+      "half_angle": 24.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.011978,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-05T16:48:00-CME-001",
@@ -2880,7 +4829,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "A very faint front - one of multiple faint fronts today - that is mainly seen in difference imagery and has no clear source in EUV imagery."
+     "note": "A very faint front - one of multiple faint fronts today - that is mainly seen in difference imagery and has no clear source in EUV imagery.",
+     "first": {
+      "submitted": "2024-10-05T23:15:00Z",
+      "speed": 298.0,
+      "half_angle": 27.0,
+      "lon": 44.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-05T19:24:00-CME-001",
@@ -2894,7 +4854,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Bright CME to the northwest. Its source is likely the inconspicuous opening of field lines in the northwest behind the limb seen in AIA 193/171 after 2024-10-05T19:05Z."
+     "note": "Bright CME to the northwest. Its source is likely the inconspicuous opening of field lines in the northwest behind the limb seen in AIA 193/171 after 2024-10-05T19:05Z.",
+     "first": {
+      "submitted": "2024-10-06T00:13:00Z",
+      "speed": 540.0,
+      "half_angle": 25.0,
+      "lon": 110.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.001955,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-06T04:48:00-CME-001",
@@ -2908,7 +4879,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Faint, narrow CME first seen in the SW by SOHO LASCO C2 beginning at 2024-10-06T04:48Z as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. This CME appears to get overtaken by CME: 2024-10…"
+     "note": "Faint, narrow CME first seen in the SW by SOHO LASCO C2 beginning at 2024-10-06T04:48Z as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. This CME appears to get overtaken by CME: 2024-10…",
+     "first": {
+      "submitted": "2024-10-06T14:50:00Z",
+      "speed": 641.0,
+      "half_angle": 10.0,
+      "lon": 80.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-06T05:48:00-CME-001",
@@ -2922,7 +4904,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Faint, fast CME first seen in the SW by SOHO LASCO C2 beginning at 2024-10-06T05:48Z as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. This CME is seen overlapping with CME: 2024-10-06T0…"
+     "note": "Faint, fast CME first seen in the SW by SOHO LASCO C2 beginning at 2024-10-06T05:48Z as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. This CME is seen overlapping with CME: 2024-10-06T0…",
+     "first": {
+      "submitted": "2024-10-06T15:58:00Z",
+      "speed": 775.0,
+      "half_angle": 20.0,
+      "lon": 105.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.005965,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-06T06:12:00-CME-001",
@@ -2936,7 +4929,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME first seen in the SW by SOHO LASCO C2 beginning at 2024-10-06T06:12Z as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. There is no abundantly clear source seen on the disk, however s…"
+     "note": "CME first seen in the SW by SOHO LASCO C2 beginning at 2024-10-06T06:12Z as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. There is no abundantly clear source seen on the disk, however s…",
+     "first": {
+      "submitted": "2024-10-06T15:19:00Z",
+      "speed": 355.0,
+      "half_angle": 30.0,
+      "lon": 64.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-06T16:12:00-CME-001",
@@ -2950,7 +4954,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Faint, somewhat asymmetric, CME first seen in the SW by SOHO LASCO C2 beginning at 2024-10-06T16:12Z. No clear source has been found for this CME."
+     "note": "Faint, somewhat asymmetric, CME first seen in the SW by SOHO LASCO C2 beginning at 2024-10-06T16:12Z. No clear source has been found for this CME.",
+     "first": {
+      "submitted": "2024-10-07T00:22:00Z",
+      "speed": 281.0,
+      "half_angle": 25.0,
+      "lon": 50.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-06T21:48:00-CME-001",
@@ -2964,7 +4979,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "A faint narrow outflow towards northwest. No clear source have been found for it, although there is a lot of activity in the western part of the disk today. The CME is not seen in STEREO imagery beca…"
+     "note": "A faint narrow outflow towards northwest. No clear source have been found for it, although there is a lot of activity in the western part of the disk today. The CME is not seen in STEREO imagery beca…",
+     "first": {
+      "submitted": "2024-10-07T01:43:00Z",
+      "speed": 817.0,
+      "half_angle": 17.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-07T03:48:00-CME-001",
@@ -2978,7 +5004,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME first seen to the NW in SOHO LASCO C2 starting at 2024-10-07T03:48Z. Also seen in SOHO LASCO C3 and STEREO A COR2. The source of this CME is like some activity from the vicinity of AR 3841. There…"
+     "note": "CME first seen to the NW in SOHO LASCO C2 starting at 2024-10-07T03:48Z. Also seen in SOHO LASCO C3 and STEREO A COR2. The source of this CME is like some activity from the vicinity of AR 3841. There…",
+     "first": {
+      "submitted": "2024-10-07T12:47:00Z",
+      "speed": 529.0,
+      "half_angle": 28.0,
+      "lon": 71.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.002542,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-07T04:36:00-CME-001",
@@ -2992,7 +5029,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME first seen to the S in SOHO LASCO C2 starting at 2024-10-07T04:36Z. The source of this CME is possibility related to some faint field line movement from beyond the SW limb best seen in SDO AIA 17…"
+     "note": "CME first seen to the S in SOHO LASCO C2 starting at 2024-10-07T04:36Z. The source of this CME is possibility related to some faint field line movement from beyond the SW limb best seen in SDO AIA 17…",
+     "first": {
+      "submitted": "2024-10-07T18:36:00Z",
+      "speed": 389.0,
+      "half_angle": 13.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-07T20:12:00-CME-001",
@@ -3009,7 +5057,18 @@
       "2024-10-07T19:02:00-FLR-001",
       "2024-10-07T19:31:00-FLR-001"
      ],
-     "note": "Wide, bright CME seen to the southwest in SOHO C2/C3 seemingly composed of two or more overlapping loops with internal structure clearly visible and no cavity. Presence of very faint shock may possib…"
+     "note": "Wide, bright CME seen to the southwest in SOHO C2/C3 seemingly composed of two or more overlapping loops with internal structure clearly visible and no cavity. Presence of very faint shock may possib…",
+     "first": {
+      "submitted": "2024-10-08T00:28:00Z",
+      "speed": 757.0,
+      "half_angle": 46.0,
+      "lon": 89.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.142329,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-08T02:12:00-CME-001",
@@ -3023,7 +5082,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is visible to the west in SOHO LASCO C2/C3 and STEREO A COR2 imagery for a few frames prior to a data gap starting at 2024-10-08T03:38Z. The source may be related to field line movement visi…"
+     "note": "This CME is visible to the west in SOHO LASCO C2/C3 and STEREO A COR2 imagery for a few frames prior to a data gap starting at 2024-10-08T03:38Z. The source may be related to field line movement visi…",
+     "first": {
+      "submitted": "2024-10-08T16:13:00Z",
+      "speed": 638.0,
+      "half_angle": 31.0,
+      "lon": 82.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.016211,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-08T02:36:00-CME-001",
@@ -3037,7 +5107,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is visible in SOHO LASCO C2/C3 imagery and is visible in STEREO A COR2 for a few frames prior to a data gap beginning at 2024-10-08T03:38Z. The source is likely related to an eruption near S…"
+     "note": "This CME is visible in SOHO LASCO C2/C3 imagery and is visible in STEREO A COR2 for a few frames prior to a data gap beginning at 2024-10-08T03:38Z. The source is likely related to an eruption near S…",
+     "first": {
+      "submitted": "2024-10-08T13:20:00Z",
+      "speed": 499.0,
+      "half_angle": 22.0,
+      "lon": 56.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-08T06:12:00-CME-001",
@@ -3051,7 +5132,18 @@
      "earth_directed": true,
      "earth_arrival": "2024-10-11T04:00:00Z",
      "linked": [],
-     "note": "This CME is visible to the southwest in SOHO LASCO C2/C3 imagery, and is only visible in STEREO A COR2 after the leading edge is out of the field of view due to a data gap from 2024-10-08T03:38Z to 0…"
+     "note": "This CME is visible to the southwest in SOHO LASCO C2/C3 imagery, and is only visible in STEREO A COR2 after the leading edge is out of the field of view due to a data gap from 2024-10-08T03:38Z to 0…",
+     "first": {
+      "submitted": "2024-10-08T13:04:00Z",
+      "speed": 1124.0,
+      "half_angle": 45.0,
+      "lon": 32.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.123774,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-08T12:12:00-CME-001",
@@ -3065,7 +5157,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME visible to the east in SOHO LASCO C2/C3 and a few frames of STEREO A COR2 prior to a data gap starting at 2024-10-08T13:23Z. The source is likely far-sided, and seen as faint opening of field lin…"
+     "note": "CME visible to the east in SOHO LASCO C2/C3 and a few frames of STEREO A COR2 prior to a data gap starting at 2024-10-08T13:23Z. The source is likely far-sided, and seen as faint opening of field lin…",
+     "first": {
+      "submitted": "2024-10-08T19:34:00Z",
+      "speed": 537.0,
+      "half_angle": 34.0,
+      "lon": -129.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.001595,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-09T02:09:00-CME-001",
@@ -3079,7 +5182,18 @@
      "earth_directed": true,
      "earth_arrival": "2024-10-10T16:24:00Z",
      "linked": [],
-     "note": "Relatively narrow CME first seen in the East initially by STEREO A COR2, as well as by SOHO LASCO C2/C3 in later frames. This event gets quickly overtaken by the X1.8-flare-associated halo 2024-10-09…"
+     "note": "Relatively narrow CME first seen in the East initially by STEREO A COR2, as well as by SOHO LASCO C2/C3 in later frames. This event gets quickly overtaken by the X1.8-flare-associated halo 2024-10-09…",
+     "first": {
+      "submitted": "2024-10-15T13:29:00Z",
+      "speed": 1054.0,
+      "half_angle": 14.0,
+      "lon": -64.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-09T02:12:00-CME-001",
@@ -3108,7 +5222,18 @@
       "2024-10-10T15:00:00-GST-001",
       "2024-10-10T17:13:00-MPC-001"
      ],
-     "note": "Bright, fast and complex-shaped full halo CME associated with the X1.8 class flare from the Active Region 13848 (N13W08). The CME has two lobes or fronts: the more western, slightly earlier one, and…"
+     "note": "Bright, fast and complex-shaped full halo CME associated with the X1.8 class flare from the Active Region 13848 (N13W08). The CME has two lobes or fronts: the more western, slightly earlier one, and…",
+     "first": {
+      "submitted": "2024-10-11T16:43:00Z",
+      "speed": 2112.0,
+      "half_angle": 46.0,
+      "lon": 19.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.887234,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-09T02:23:00-CME-001",
@@ -3122,7 +5247,18 @@
      "earth_directed": true,
      "earth_arrival": "2024-10-10T16:19:00Z",
      "linked": [],
-     "note": "A clear, more western loop especially well seen in SOHO C2 (starting at 2024-10-09T02:12Z) and overlapping with a more central front associated with the Xclass flare. The start time was set to 02:23Z…"
+     "note": "A clear, more western loop especially well seen in SOHO C2 (starting at 2024-10-09T02:12Z) and overlapping with a more central front associated with the Xclass flare. The start time was set to 02:23Z…",
+     "first": {
+      "submitted": "2024-10-11T16:30:00Z",
+      "speed": 1348.0,
+      "half_angle": 41.0,
+      "lon": 32.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.609282,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-09T16:12:00-CME-001",
@@ -3138,7 +5274,18 @@
      "linked": [
       "2024-10-09T15:44:00-FLR-001"
      ],
-     "note": "CME visible to the W/NW in SOHO LASCO C2, C3, and a few frames of STEREO A COR2 after a data gap in STEREO A COR2 lasting from 2024-10-09T13:53Z to 2024-10-09T18:53Z. This CME is associated with the…"
+     "note": "CME visible to the W/NW in SOHO LASCO C2, C3, and a few frames of STEREO A COR2 after a data gap in STEREO A COR2 lasting from 2024-10-09T13:53Z to 2024-10-09T18:53Z. This CME is associated with the…",
+     "first": {
+      "submitted": "2024-10-10T02:47:00Z",
+      "speed": 986.0,
+      "half_angle": 28.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.079113,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-09T18:12:00-CME-001",
@@ -3152,7 +5299,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Likely a streamer blowout, this CME is seen to the N/NE in SOHO LASCO C2/C3 and STEREO A COR2. There is no discernable source in UV imagery, so this event is likely on the far side. This CME was affe…"
+     "note": "Likely a streamer blowout, this CME is seen to the N/NE in SOHO LASCO C2/C3 and STEREO A COR2. There is no discernable source in UV imagery, so this event is likely on the far side. This CME was affe…",
+     "first": {
+      "submitted": "2024-10-10T22:42:00Z",
+      "speed": 223.0,
+      "half_angle": 33.0,
+      "lon": -140.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-10T09:53:00-CME-001",
@@ -3166,7 +5324,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Halo CME first seen by STEREO A COR2 beginning at 2024-10-01-T09:53Z, as well as in the East by SOHO LASCO C2/C3. There is no clear source seen for this event, however spacecraft triangulation (curre…"
+     "note": "Halo CME first seen by STEREO A COR2 beginning at 2024-10-01-T09:53Z, as well as in the East by SOHO LASCO C2/C3. There is no clear source seen for this event, however spacecraft triangulation (curre…",
+     "first": {
+      "submitted": "2024-10-11T12:05:00Z",
+      "speed": 1323.0,
+      "half_angle": 45.0,
+      "lon": -163.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.00957,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-10T18:12:00-CME-001",
@@ -3180,7 +5349,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Fast jet CME first seen in the NW by SOHO LASCO C2 beginning at 2024-10-10T18:12Z, as well as by SOHO LASCO C3 and STEREO A COR2. The source of this event is clear opening field lines seen on or just…"
+     "note": "Fast jet CME first seen in the NW by SOHO LASCO C2 beginning at 2024-10-10T18:12Z, as well as by SOHO LASCO C3 and STEREO A COR2. The source of this event is clear opening field lines seen on or just…",
+     "first": {
+      "submitted": "2024-10-11T13:29:00Z",
+      "speed": 694.0,
+      "half_angle": 18.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-11T12:24:00-CME-001",
@@ -3194,7 +5374,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME first seen in the NW by SOHO LASCO C2 beginning at 2024-10-11T12:24Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The source of this event is a filament eruption seen on or jus…"
+     "note": "CME first seen in the NW by SOHO LASCO C2 beginning at 2024-10-11T12:24Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The source of this event is a filament eruption seen on or jus…",
+     "first": {
+      "submitted": "2024-10-11T16:39:00Z",
+      "speed": 808.0,
+      "half_angle": 12.0,
+      "lon": 95.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-11T13:09:00-CME-001",
@@ -3208,7 +5399,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Narrow CME first seen in the SW by STEREO A COR2 beginning at 2024-10-11T13:09Z, as well as by SOHO LASCO C2/C3 in later frames. The source of this event is likely an area of opening field lines seen…"
+     "note": "Narrow CME first seen in the SW by STEREO A COR2 beginning at 2024-10-11T13:09Z, as well as by SOHO LASCO C2/C3 in later frames. The source of this event is likely an area of opening field lines seen…",
+     "first": {
+      "submitted": "2024-10-11T18:07:00Z",
+      "speed": 691.0,
+      "half_angle": 12.0,
+      "lon": 169.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-11T16:48:00-CME-001",
@@ -3222,7 +5424,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is faintly visible to the northwest in SOHO LASCO C2/C3 imagery and is not seen in STEREO A COR2 imagery due to a data gap. The source is likely far-sided and may be related to faint field l…"
+     "note": "This CME is faintly visible to the northwest in SOHO LASCO C2/C3 imagery and is not seen in STEREO A COR2 imagery due to a data gap. The source is likely far-sided and may be related to faint field l…",
+     "first": {
+      "submitted": "2024-10-12T00:38:00Z",
+      "speed": 404.0,
+      "half_angle": 21.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-11T17:38:00-CME-001",
@@ -3238,7 +5451,18 @@
      "linked": [
       "2024-10-11T16:07:00-FLR-001"
      ],
-     "note": "This CME is visible to the east/southeast in SOHO LASCO C2/C3 and is visible in STEREO A COR2 prior to a data gap lasting from 2024-10-11T17:48Z to 23:38Z. The source is likely an M2.1 flare and subs…"
+     "note": "This CME is visible to the east/southeast in SOHO LASCO C2/C3 and is visible in STEREO A COR2 prior to a data gap lasting from 2024-10-11T17:48Z to 23:38Z. The source is likely an M2.1 flare and subs…",
+     "first": {
+      "submitted": "2024-10-12T00:24:00Z",
+      "speed": 333.0,
+      "half_angle": 38.0,
+      "lon": -29.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-12T02:36:00-CME-001",
@@ -3252,7 +5476,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is visible to the south in SOHO LASCO C2/C3 and southwest in STEREO A COR2 imagery. The source is likely far-sided as there are no source signatures on the Earth-facing disk at the time of t…"
+     "note": "This CME is visible to the south in SOHO LASCO C2/C3 and southwest in STEREO A COR2 imagery. The source is likely far-sided as there are no source signatures on the Earth-facing disk at the time of t…",
+     "first": {
+      "submitted": "2024-10-12T15:30:00Z",
+      "speed": 395.0,
+      "half_angle": 12.0,
+      "lon": 172.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-12T04:00:00-CME-001",
@@ -3266,7 +5501,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is visible to the south in SOHO LASCO C2/C3 and southwest in STEREO A COR2 imagery. The source is likely far-sided as there are no source signatures on the Earth-facing disk at the time of t…"
+     "note": "This CME is visible to the south in SOHO LASCO C2/C3 and southwest in STEREO A COR2 imagery. The source is likely far-sided as there are no source signatures on the Earth-facing disk at the time of t…",
+     "first": {
+      "submitted": "2024-10-12T15:33:00Z",
+      "speed": 443.0,
+      "half_angle": 15.0,
+      "lon": 173.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-12T11:23:00-CME-001",
@@ -3280,7 +5526,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is faintly visible to the south in SOHO LASCO C2/C3 and southwest in STEREO A COR2 imagery. The source is likely far-sided as there are no source signatures visible on the Earth-facing disk…"
+     "note": "This CME is faintly visible to the south in SOHO LASCO C2/C3 and southwest in STEREO A COR2 imagery. The source is likely far-sided as there are no source signatures visible on the Earth-facing disk…",
+     "first": {
+      "submitted": "2024-10-12T15:42:00Z",
+      "speed": 662.0,
+      "half_angle": 31.0,
+      "lon": 175.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.002677,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-12T11:36:00-CME-001",
@@ -3294,7 +5551,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "This CME is visible to the southwest in SOHO LASCO C2/C3 and STEREO A COR2 imagery. The source is likely an eruption and opening of field lines visible beyond the southwest limb starting around 2024-…"
+     "note": "This CME is visible to the southwest in SOHO LASCO C2/C3 and STEREO A COR2 imagery. The source is likely an eruption and opening of field lines visible beyond the southwest limb starting around 2024-…",
+     "first": {
+      "submitted": "2024-10-12T15:38:00Z",
+      "speed": 536.0,
+      "half_angle": 36.0,
+      "lon": 99.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.003478,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-12T20:09:00-CME-001",
@@ -3308,7 +5576,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Faint CME seen to the ESE in STEREO COR2A, and very faintly/diffusely to the SE in SOHO LASCO C2/C3. Given the observed time of this CME no on-disk source was observed in SDO or GOES imagery, with th…"
+     "note": "Faint CME seen to the ESE in STEREO COR2A, and very faintly/diffusely to the SE in SOHO LASCO C2/C3. Given the observed time of this CME no on-disk source was observed in SDO or GOES imagery, with th…",
+     "first": {
+      "submitted": "2024-10-14T01:45:00Z",
+      "speed": 335.0,
+      "half_angle": 19.0,
+      "lon": -37.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-12T22:12:00-CME-001",
@@ -3322,7 +5601,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Slow CME that speeds up in later frames. Appears to be a streamer blowout with a very small streamer to the SW of it. There is no clear source for this CME and due to it's directionality directly sou…"
+     "note": "Slow CME that speeds up in later frames. Appears to be a streamer blowout with a very small streamer to the SW of it. There is no clear source for this CME and due to it's directionality directly sou…",
+     "first": {
+      "submitted": "2024-10-13T19:53:00Z",
+      "speed": 343.0,
+      "half_angle": 39.0,
+      "lon": -102.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-13T01:36:00-CME-001",
@@ -3336,7 +5626,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Large messy CME to the W/NW in SOHO LASCO C2, C3, and STEREO A COR2 imagery. There is no clear source for this CME. There may be a wide shock feature associated with this CME that is faintly visible…"
+     "note": "Large messy CME to the W/NW in SOHO LASCO C2, C3, and STEREO A COR2 imagery. There is no clear source for this CME. There may be a wide shock feature associated with this CME that is faintly visible…",
+     "first": {
+      "submitted": "2024-10-13T15:43:00Z",
+      "speed": 1184.0,
+      "half_angle": 33.0,
+      "lon": 156.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.013836,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-13T02:48:00-CME-001",
@@ -3350,7 +5651,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Faint CME to the SW in SOHO LASCO C2, C3, and STEREO A COR2 imagery. This CME slightly overlaps the CME at 2024-10-13T01:36Z. There is no clear source for this CME."
+     "note": "Faint CME to the SW in SOHO LASCO C2, C3, and STEREO A COR2 imagery. This CME slightly overlaps the CME at 2024-10-13T01:36Z. There is no clear source for this CME.",
+     "first": {
+      "submitted": "2024-10-13T18:29:00Z",
+      "speed": 1001.0,
+      "half_angle": 21.0,
+      "lon": 155.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.005324,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-13T17:36:00-CME-001",
@@ -3364,7 +5676,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Faint CME first seen in the SW by SOHO LASCO C2 beginning at 2024-10-13T17:36Z, as well as by SOHO LASCO C3 in later frames. There is no STEREO A COR2 imagery available for this event due to a data g…"
+     "note": "Faint CME first seen in the SW by SOHO LASCO C2 beginning at 2024-10-13T17:36Z, as well as by SOHO LASCO C3 in later frames. There is no STEREO A COR2 imagery available for this event due to a data g…",
+     "first": {
+      "submitted": "2024-10-14T14:20:00Z",
+      "speed": 535.0,
+      "half_angle": 17.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-14T00:48:00-CME-001",
@@ -3380,7 +5703,18 @@
      "linked": [
       "2024-10-14T00:04:00-FLR-001"
      ],
-     "note": "Bright loop CME first seen in the NW by SOHO LASCO C2 beginning at 2024-10-14T00:48Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The source of this event is an M3.4 class flare fr…"
+     "note": "Bright loop CME first seen in the NW by SOHO LASCO C2 beginning at 2024-10-14T00:48Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The source of this event is an M3.4 class flare fr…",
+     "first": {
+      "submitted": "2024-10-14T13:01:00Z",
+      "speed": 577.0,
+      "half_angle": 33.0,
+      "lon": 78.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.015141,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-14T09:24:00-CME-001",
@@ -3394,7 +5728,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME first seen in the SW by SOHO LASCO C2 beginning at 2024-10-14T09:24Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The source of this event is a very long filament eruption begi…"
+     "note": "CME first seen in the SW by SOHO LASCO C2 beginning at 2024-10-14T09:24Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The source of this event is a very long filament eruption begi…",
+     "first": {
+      "submitted": "2024-10-14T16:22:00Z",
+      "speed": 829.0,
+      "half_angle": 24.0,
+      "lon": 71.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.016551,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-14T10:12:00-CME-001",
@@ -3408,7 +5753,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Faint CME first seen in the NW by SOHO LASCO C2 beginning at 2024-10-14T10:12Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The source of this CME is minor field line movement seen…"
+     "note": "Faint CME first seen in the NW by SOHO LASCO C2 beginning at 2024-10-14T10:12Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The source of this CME is minor field line movement seen…",
+     "first": {
+      "submitted": "2024-10-14T18:02:00Z",
+      "speed": 340.0,
+      "half_angle": 23.0,
+      "lon": 77.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-14T10:36:00-CME-001",
@@ -3422,7 +5778,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Streamer blowout CME to the NE in SOHO LASCO C2, C3, and STEREO A COR2 imagery. The exact source is not clear, but may be associated with moving/opening field lines in the NE of SDO/AIA 171 and 193 s…"
+     "note": "Streamer blowout CME to the NE in SOHO LASCO C2, C3, and STEREO A COR2 imagery. The exact source is not clear, but may be associated with moving/opening field lines in the NE of SDO/AIA 171 and 193 s…",
+     "first": {
+      "submitted": "2024-10-15T01:37:00Z",
+      "speed": 285.0,
+      "half_angle": 36.0,
+      "lon": -61.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-14T14:36:00-CME-001",
@@ -3438,7 +5805,18 @@
      "linked": [
       "2024-10-14T13:22:00-FLR-001"
      ],
-     "note": "CME first seen in the NW by SOHO LASCO C2 beginning at 2024-10-14T14:36Z, although this event likely began sooner but was not visible due to the cadence of SOHO LASCO C2 imagery. The source of this C…"
+     "note": "CME first seen in the NW by SOHO LASCO C2 beginning at 2024-10-14T14:36Z, although this event likely began sooner but was not visible due to the cadence of SOHO LASCO C2 imagery. The source of this C…",
+     "first": {
+      "submitted": "2024-10-15T00:23:00Z",
+      "speed": 741.0,
+      "half_angle": 30.0,
+      "lon": 88.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.026865,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-14T17:36:00-CME-001",
@@ -3452,7 +5830,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME visible to the NW in SOHO LASCO C2/C3 and STEREO A COR2. It overlaps in the field of view with CME: 2024-10-14T20:36Z. The source can be seen as brightening seen near AR 3848 just beyond the west…"
+     "note": "CME visible to the NW in SOHO LASCO C2/C3 and STEREO A COR2. It overlaps in the field of view with CME: 2024-10-14T20:36Z. The source can be seen as brightening seen near AR 3848 just beyond the west…",
+     "first": {
+      "submitted": "2024-10-15T19:49:00Z",
+      "speed": 717.0,
+      "half_angle": 24.0,
+      "lon": 79.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.007661,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-14T20:36:00-CME-001",
@@ -3466,7 +5855,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME visible to the NW in SOHO LASCO C2/C3 and STEREO A COR2. Overlaps in the field of view with CME: 2024-10-14T17:36Z. The source is likely on the west limb, and some possible post-eruption brighten…"
+     "note": "CME visible to the NW in SOHO LASCO C2/C3 and STEREO A COR2. Overlaps in the field of view with CME: 2024-10-14T17:36Z. The source is likely on the west limb, and some possible post-eruption brighten…",
+     "first": {
+      "submitted": "2024-10-15T19:52:00Z",
+      "speed": 510.0,
+      "half_angle": 29.0,
+      "lon": 78.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.002196,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-15T00:36:00-CME-001",
@@ -3480,7 +5880,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Faint CME seen to the S in C2, C3 and to the SW in COR2A. There is no discernable source in UV imagery found. This CME is likely far-sided, based on the lack of source on the Earth-facing disk and wh…"
+     "note": "Faint CME seen to the S in C2, C3 and to the SW in COR2A. There is no discernable source in UV imagery found. This CME is likely far-sided, based on the lack of source on the Earth-facing disk and wh…",
+     "first": {
+      "submitted": "2024-10-15T13:07:00Z",
+      "speed": 746.0,
+      "half_angle": 22.0,
+      "lon": 174.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.002151,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-15T02:36:00-CME-001",
@@ -3494,7 +5905,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "CME visible in the SE of SOHO LASCO C2/C3 and STEREO A COR2. The source is likely the liftoff of filamentary material from a long filament stretching along the S/SE limb, seen in SDO AIA 304 around 2…"
+     "note": "CME visible in the SE of SOHO LASCO C2/C3 and STEREO A COR2. The source is likely the liftoff of filamentary material from a long filament stretching along the S/SE limb, seen in SDO AIA 304 around 2…",
+     "first": {
+      "submitted": "2024-10-15T23:25:00Z",
+      "speed": 234.0,
+      "half_angle": 36.0,
+      "lon": -50.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-15T11:09:00-CME-001",
@@ -3508,7 +5930,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Narrow CME visible to the NW in STEREO A COR2. Not visible in real-time in SOHO LASCO imagery due to a data gap from approximately 2024-10-15T08:30Z-22:15Z. The potential source is some faint field l…"
+     "note": "Narrow CME visible to the NW in STEREO A COR2. Not visible in real-time in SOHO LASCO imagery due to a data gap from approximately 2024-10-15T08:30Z-22:15Z. The potential source is some faint field l…",
+     "first": {
+      "submitted": "2024-10-16T01:57:00Z",
+      "speed": 576.0,
+      "half_angle": 14.0,
+      "lon": null
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-15T22:06:00-CME-001",
@@ -3524,7 +5957,18 @@
      "linked": [
       "2024-10-15T18:00:00-FLR-001"
      ],
-     "note": "CME first visible in the NW by SOHO LASCO C2 at 2024-10-15T22:06Z, as well as by SOHO LASCO C2 and STEREO A COR2 in later frames. The start time of this CME is delayed due to data gaps in SOHO LASCO…"
+     "note": "CME first visible in the NW by SOHO LASCO C2 at 2024-10-15T22:06Z, as well as by SOHO LASCO C2 and STEREO A COR2 in later frames. The start time of this CME is delayed due to data gaps in SOHO LASCO…",
+     "first": {
+      "submitted": "2024-10-16T17:09:00Z",
+      "speed": 470.0,
+      "half_angle": 30.0,
+      "lon": 100.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2024-10-15T23:12:00-CME-001",
@@ -3538,7 +5982,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Faint CME first seen in the NW by SOHO LASCO C2 beginning at 2024-10-15T23:12Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The source of thus CME is a small eruption seen on NW Li…"
+     "note": "Faint CME first seen in the NW by SOHO LASCO C2 beginning at 2024-10-15T23:12Z, as well as by SOHO LASCO C3 and STEREO A COR2 in later frames. The source of thus CME is a small eruption seen on NW Li…",
+     "first": {
+      "submitted": "2024-10-16T19:26:00Z",
+      "speed": 465.0,
+      "half_angle": 16.0,
+      "lon": 109.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     }
    ],
    "storms": [
@@ -3589,7 +6044,18 @@
       "2012-07-19T04:17:00-FLR-001",
       "2012-07-20T22:43:00-IPS-001"
      ],
-     "note": null
+     "note": null,
+     "first": {
+      "submitted": "2015-06-01T19:06:00Z",
+      "speed": 1550.0,
+      "half_angle": 60.0,
+      "lon": 94.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.790458,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2012-07-23T02:36:00-CME-001",
@@ -3607,7 +6073,18 @@
       "2012-07-23T14:00:00-SEP-001",
       "2012-07-24T18:27:00-SEP-001"
      ],
-     "note": null
+     "note": null,
+     "first": {
+      "submitted": "2013-07-19T15:09:00Z",
+      "speed": 2900.0,
+      "half_angle": 80.0,
+      "lon": 144.0
+     },
+     "sep_risk": {
+      "level": "high",
+      "p": 0.682186,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2012-07-27T04:13:00-CME-001",
@@ -3621,7 +6098,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": null
+     "note": null,
+     "first": {
+      "submitted": "2013-08-09T14:02:00Z",
+      "speed": 323.0,
+      "half_angle": 32.0,
+      "lon": 145.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2012-07-27T17:48:00-CME-001",
@@ -3635,7 +6123,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": null
+     "note": null,
+     "first": {
+      "submitted": "2013-08-09T14:02:00Z",
+      "speed": 423.0,
+      "half_angle": 49.0,
+      "lon": -67.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2012-07-28T05:36:00-CME-001",
@@ -3649,7 +6148,9 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": "Dimming then filament eruption from N5E140"
+     "note": "Dimming then filament eruption from N5E140",
+     "first": null,
+     "sep_risk": null
     },
     {
      "id": "2012-07-28T21:24:00-CME-001",
@@ -3665,7 +6166,18 @@
      "linked": [
       "2012-07-28T20:44:00-FLR-001"
      ],
-     "note": null
+     "note": null,
+     "first": {
+      "submitted": "2013-07-19T15:26:00Z",
+      "speed": 802.0,
+      "half_angle": 60.0,
+      "lon": -45.0
+     },
+     "sep_risk": {
+      "level": "medium",
+      "p": 0.076872,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2012-07-31T09:24:00-CME-001",
@@ -3679,7 +6191,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": null
+     "note": null,
+     "first": {
+      "submitted": "2013-08-09T14:06:00Z",
+      "speed": 380.0,
+      "half_angle": 22.0,
+      "lon": 65.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.0,
+      "model": "sep-v2-rt"
+     }
     },
     {
      "id": "2012-07-31T11:25:00-CME-001",
@@ -3693,7 +6216,18 @@
      "earth_directed": false,
      "earth_arrival": null,
      "linked": [],
-     "note": null
+     "note": null,
+     "first": {
+      "submitted": "2013-08-09T14:06:00Z",
+      "speed": 750.0,
+      "half_angle": 50.0,
+      "lon": -78.0
+     },
+     "sep_risk": {
+      "level": "low",
+      "p": 0.006532,
+      "model": "sep-v2-rt"
+     }
     }
    ],
    "storms": []
