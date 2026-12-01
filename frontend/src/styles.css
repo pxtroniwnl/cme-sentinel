@@ -520,3 +520,42 @@ html, body, #root { margin: 0; min-height: 100%; background: var(--bg); }
   .earth { animation: none; }
   .event-img, .chev, .btn { transition: none; }
 }
+
+.src-tag {
+  display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin: 4px 0 0; padding: 2px 7px;
+  font: 500 10px/1.4 var(--f-body); letter-spacing: 0.01em; text-transform: none; color: var(--text-3);
+  background: transparent; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+}
+.src-tag:hover, .src-tag[aria-expanded="true"] { color: var(--text); border-color: var(--line-3); }
+.src-tag i { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--text-3); }
+.src-measured i { background: var(--live); }
+.src-physics i { background: #5ec8ff; }
+.src-statistical i { background: #b28cff; }
+.src-rule i { background: var(--yellow); }
+.src-curated i { background: #ff9f6b; }
+.src-row { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 6px 0 0; }
+.src-row .src-tag { margin: 0; }
+.now-risks dt .src-tag { display: flex; width: fit-content; }
+.cme-card dd .src-tag, .weather .src-tag { margin-top: 4px; }
+.src-pop {
+  position: fixed; z-index: 20; box-sizing: border-box; padding: var(--s-3) var(--s-4);
+  background: var(--panel-solid); box-shadow: 0 14px 36px #000c; color: var(--text); font-size: 12px;
+  animation: pop-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.src-pop.up { transform: translateY(-100%); }
+.src-pop-name { margin: 0 0 var(--s-2); font: 600 13px/1.3 var(--f-title); }
+.src-pop dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; }
+.src-pop dt { color: var(--text-3); font-size: 11px; }
+.src-pop dd { margin: 0; color: var(--text-2); line-height: 1.45; }
+.src-pop a { display: inline-flex; align-items: center; gap: 4px; color: var(--earth); text-decoration: none; }
+.src-pop a:hover { text-decoration: underline; text-underline-offset: 2px; }
+@keyframes pop-in { from { opacity: 0; translate: 0 4px; } }
+.help-sources li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+.help-sources b { color: var(--text); font-weight: 600; }
+.help-sources .src-tag { margin: 0; }
+.source-group { margin: var(--s-6) 0 var(--s-3); font: 600 13px var(--f-title); color: var(--text-3); }
+.source-group:first-of-type { margin-top: 0; }
+.source-list.models { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s-5) var(--s-6); }
+.source-list dd.source-tags { margin-top: var(--s-2); }
+@media (prefers-reduced-motion: reduce) { .src-pop { animation: none; } }

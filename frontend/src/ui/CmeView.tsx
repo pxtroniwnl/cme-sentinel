@@ -9,6 +9,7 @@ import { caseAt, cmeWindow, covered, winRange, type Win } from "../lib/cmeWindow
 import { parseUtc } from "../lib/freshness";
 import { geometry } from "../lib/helio";
 import { parseCaso } from "../lib/route";
+import SourceTag from "./SourceTag";
 import TimeControls from "./TimeControls";
 
 export type CmeContext = { cmes: CmeEvent[]; clockT: number; active: FeaturedCase | null };
@@ -170,7 +171,7 @@ export default function CmeView({ viewer, layer, left }: Props) {
         <aside className="panel cme-panel" aria-labelledby="cme-title">
           <header>
             <h2 id="cme-title" className="panel-title">{t("cmeTitle")}</h2>
-            <span className="cme-src">{!active && want ? t("cmeLoading") : !active && data && !data.ok ? t("cmeError") : "DONKI"}</span>
+            {!active && want ? <span className="cme-src">{t("cmeLoading")}</span> : !active && data && !data.ok ? <span className="cme-src">{t("cmeError")}</span> : <SourceTag id="donki" />}
           </header>
           <p className="cme-intro">{t("cmeIntro")}</p>
           {selected && (
@@ -203,6 +204,7 @@ export default function CmeView({ viewer, layer, left }: Props) {
                       <>
                         <span className="num">{iso(parseUtc(selected.earth_arrival).getTime()).slice(0, 16).replace("T", " ")} UTC</span>
                         <small className="cme-eta">{arrivalLabel(t, parseUtc(selected.earth_arrival).getTime(), clock.t)}</small>
+                        <SourceTag id="enlil" />
                       </>
                     ) : (
                       t("cmeNoArrival")
@@ -212,10 +214,17 @@ export default function CmeView({ viewer, layer, left }: Props) {
                 {selected.sep_risk && (
                   <div>
                     <dt>{t("cmeSep")}</dt>
-                    <dd className={`sep-${selected.sep_risk.level}`}>{t(`sepLevel_${selected.sep_risk.level}`)}</dd>
+                    <dd className={`sep-${selected.sep_risk.level}`}>
+                      {t(`sepLevel_${selected.sep_risk.level}`)}
+                      <SourceTag id="sepModel" />
+                    </dd>
                   </div>
                 )}
               </dl>
+              <p className="src-row">
+                <SourceTag id="donki" />
+                <SourceTag id="helio" />
+              </p>
               <p className="cme-est">{t("cmeEstimated")}</p>
               {selected.sep_risk && <p className="cme-est cme-sep-note">{t("cmeSepNote")}</p>}
             </div>

@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { loadCases } from "../data/load";
 import type { FeaturedCase } from "../data/types";
 import { useLang, useT, type Messages } from "../i18n";
+import { MODELS } from "../lib/provenance";
 import { CASE_IDS } from "../lib/route";
+import SourceTag from "../ui/SourceTag";
 import Logo from "../ui/Logo";
 import TopBar from "../ui/TopBar";
 import NowStrip from "./NowStrip";
@@ -109,6 +111,7 @@ export default function Landing() {
           <div className="band-head">
             <h2 id="sources-title">{t("sourcesTitle")}</h2>
           </div>
+          <h3 className="source-group">{t("sourcesPortals")}</h3>
           <dl className="source-list">
             {(
               [
@@ -120,6 +123,18 @@ export default function Landing() {
               <div key={name}>
                 <dt>{t(name)}</dt>
                 <dd>{t(text)}</dd>
+              </div>
+            ))}
+          </dl>
+          <h3 className="source-group">{t("sourcesModels")}</h3>
+          <dl className="source-list models">
+            {MODELS.map((id) => (
+              <div key={id}>
+                <dt>{t(`src_${id}_name` as keyof Messages)}</dt>
+                <dd>{t(`src_${id}_what` as keyof Messages)}</dd>
+                <dd className="source-tags">
+                  <SourceTag id={id} />
+                </dd>
               </div>
             ))}
           </dl>

@@ -6,6 +6,7 @@ import { es } from "../i18n/es";
 import { REGIME_COLORS } from "../globe/satelliteLayer";
 import type { ModelInfo } from "../globe/models";
 import TypeIcon from "./TypeIcon";
+import SourceTag from "./SourceTag";
 
 const fmt = (v: number, lang: string, digits = 1) => v.toLocaleString(lang, { maximumFractionDigits: digits });
 const age = (ms: number, t: T, lang: string) => {
@@ -142,11 +143,18 @@ export default function SatelliteCard({ obj, model, positionOf, onClose }: Props
         {tab === "about" ? (
           <div className="sheet-grid" role="tabpanel">
             <p className="regime-desc">{t(`regimeDesc_${obj.regime}` as keyof Messages)}</p>
+            <p className="src-row">
+              <SourceTag id="satPosition" />
+              <SourceTag id="orbitClass" />
+            </p>
             <Section title={t("secOrbit")} rows={orbit} />
             <Section title={t("secIdentity")} rows={identity} />
           </div>
         ) : (
           <div className="sheet-grid" role="tabpanel">
+            <p className="src-row">
+              <SourceTag id="satPosition" />
+            </p>
             <Section title={t("secIdentity")} rows={ids} />
             <Section title={t("secElements")} rows={elements} />
           </div>

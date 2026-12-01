@@ -2,7 +2,16 @@ import { useId } from "react";
 import type { Catalog, SpaceWeatherPayload } from "../data/types";
 import { useLang, useT, type T } from "../i18n";
 import { NOAA, STALE_MINUTES, freshness, formatSample, scaleView } from "../lib/freshness";
+import type { SourceId } from "../lib/provenance";
 import FreshnessBadge from "./FreshnessBadge";
+import SourceTag from "./SourceTag";
+
+const ROW_SOURCE: Record<"swpc_wind" | "swpc_mag" | "swpc_kp" | "swpc_protons", SourceId> = {
+  swpc_wind: "solarWind",
+  swpc_mag: "solarWind",
+  swpc_kp: "kp",
+  swpc_protons: "protons",
+};
 
 type Pt = { x: number; y: number | null };
 
@@ -84,6 +93,7 @@ export default function SpaceWeatherPanel({ catalog, sw, now }: Props) {
         {spark}
       </div>
       {help && <p className="wx-help">{help}</p>}
+      {help && <SourceTag id={ROW_SOURCE[key]} />}
     </div>
   );
   const sparkOf = (rows: { t: string; v: number | null }[], label: string, zero?: boolean) => {
@@ -126,6 +136,7 @@ export default function SpaceWeatherPanel({ catalog, sw, now }: Props) {
         </p>
       )}
       <div className="scales">
+        <SourceTag id="noaaScales" />
         {chip("G", "swpc_kp", sw?.status.g, t("wxG"))}
         {chip("S", "swpc_protons", sw?.status.s, t("wxS"))}
       </div>

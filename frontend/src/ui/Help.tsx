@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { Regime } from "../data/types";
 import { REGIME_COLORS } from "../globe/satelliteLayer";
-import { useT } from "../i18n";
+import { useT, type Messages } from "../i18n";
+import { SOURCE_IDS } from "../lib/provenance";
+import SourceTag from "./SourceTag";
 
 const KEYS = ["creditsCesium", "creditsTextures", "creditsCelestrak", "creditsSwpc", "creditsDonki", "creditsModels", "creditsScale"] as const;
 const REGIMES: Regime[] = ["LEO", "MEO", "GEO", "HEO"];
@@ -53,6 +55,15 @@ export default function Help() {
               <i className="tick" aria-hidden="true" />
               <span>{t("helpTimeline")}</span>
             </li>
+          </ul>
+          <h3>{t("sourcesMethods")}</h3>
+          <ul className="help-sources">
+            {SOURCE_IDS.map((id) => (
+              <li key={id}>
+                <b>{t(`src_${id}_name` as keyof Messages)}</b>
+                <SourceTag id={id} />
+              </li>
+            ))}
           </ul>
           <h3>{t("creditsTitle")}</h3>
           <ul>
