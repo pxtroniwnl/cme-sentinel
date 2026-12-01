@@ -88,6 +88,13 @@ export interface CmeEvent {
   earth_arrival: string | null;
   linked?: string[];
   note?: string | null;
+  sep_risk?: SepRisk | null;
+}
+
+export interface SepRisk {
+  level: "low" | "medium" | "high";
+  p: number;
+  model: string;
 }
 
 export interface Storm {

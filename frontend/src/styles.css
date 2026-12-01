@@ -284,6 +284,10 @@ html, body, #root { margin: 0; min-height: 100%; background: var(--bg); }
 .cme-card dd { margin: 0; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .cme-eta { color: var(--yellow); font-size: 11px; }
 .cme-est { margin: 6px 0 0; font: 600 9.5px/1.4 var(--f-title); letter-spacing: var(--track-sm); text-transform: uppercase; color: var(--yellow); }
+.cme-sep-note { color: var(--text-3); }
+.sep-low { color: var(--text-2); }
+.sep-medium { color: var(--yellow); }
+.sep-high { color: var(--south); font-weight: 600; }
 
 .cme-tags, .sat-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .cme-tags span {

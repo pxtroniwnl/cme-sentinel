@@ -202,8 +202,15 @@ export default function CmeView({ viewer, layer, side }: Props) {
                     )}
                   </dd>
                 </div>
+                {selected.sep_risk && (
+                  <div>
+                    <dt>{t("cmeSep")}</dt>
+                    <dd className={`sep-${selected.sep_risk.level}`}>{t(`sepLevel_${selected.sep_risk.level}`)}</dd>
+                  </div>
+                )}
               </dl>
               <p className="cme-est">{t("cmeEstimated")}</p>
+              {selected.sep_risk && <p className="cme-est cme-sep-note">{t("cmeSepNote")}</p>}
             </div>
           )}
           {cmes.length === 0 ? (

@@ -8,6 +8,7 @@ import pytest
 from sentinel import build, cases
 from sentinel import http as sentinel_http
 from sentinel.__main__ import main
+from sentinel import sep
 from sentinel.donki import normalize_cmes, normalize_storms
 from sentinel.http import SourceError
 
@@ -95,7 +96,7 @@ def fake(down=()):
 def test_payload_primary():
     fetch, calls = fake()
     p = build.cme_payload(fetch, "2024-05-08", "2024-05-12", lambda: NOW)
-    assert all("ccmc.gsfc.nasa.gov" in u for u in calls) and len(calls) == 2
+    assert all("ccmc.gsfc.nasa.gov" in u for u in calls) and len(calls) == 3
     assert p["source"]["ok"] and p["storms_source"]["ok"]
     assert p["source"]["latest_sample"] == "2024-05-08T12:24:00Z"
     assert len(p["cmes"]) == 3 and p["storms"][0]["kp_max"] == 9.0
@@ -169,3 +170,14 @@ def test_case_windows_are_valid():
     for c in cases.CASES:
         build.check_window(c["start"], c["end"], NOW.date())
         assert c["start"] <= c["focus"] <= c["end"]
+
+
+def test_payload_sep_risk():
+    fetch, _ = fake()
+    p = build.cme_payload(fetch, "2024-05-08", "2024-05-12", lambda: NOW)
+    assert p["flares_source"]["ok"]
+    assert all(c["sep_risk"] is None or c["sep_risk"]["level"] in sep.LEVELS for c in p["cmes"])
+    assert any(c["sep_risk"] for c in p["cmes"])
+    fetch, _ = fake(down=("FLR",))
+    p = build.cme_payload(fetch, "2024-05-08", "2024-05-12", lambda: NOW)
+    assert p["flares_source"]["ok"] is False and all(c["sep_risk"] is None for c in p["cmes"])

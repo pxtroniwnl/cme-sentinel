@@ -135,12 +135,16 @@ def synthetic_obs(start, n_days, kp=1.0, p10=0.5, e2=1e6):
 def test_outcomes_quiet_then_storm():
     obs = synthetic_obs(date(2026, 9, 25), 14)
     inputs = {"t0": "2026-10-01T00:00:00Z", "speed": 1000.0}
-    assert hazard.outcomes(inputs, obs) == {"protons": 0.0, "electrons": 0.0, "kp5": 0.0, "any": 0.0}
+    assert hazard.outcomes(inputs, obs) == {"protons": 0.0, "electrons": 0.0, "kp5": 0.0, "any": 0.0,
+                                             "sep24": 0.0}
     storm = {r["day"]: r for r in obs}
     storm["2026-10-02"]["kp"][6] = 6.0
     storm["2026-10-03"]["p10_hourly_max"][4] = 25.0
     storm["2026-10-05"]["e2_fluence"] = 3e8
-    assert hazard.outcomes(inputs, list(storm.values())) == {"protons": 1.0, "electrons": 1.0, "kp5": 1.0, "any": 1.0}
+    assert hazard.outcomes(inputs, list(storm.values())) == {"protons": 1.0, "electrons": 1.0, "kp5": 1.0, "any": 1.0,
+                                                             "sep24": 0.0}
+    storm["2026-10-01"]["p10_hourly_max"][20] = 12.0
+    assert hazard.outcomes(inputs, list(storm.values()))["sep24"] == 1.0
 
 
 def test_outcomes_exclude_conditions_already_active():
@@ -149,7 +153,7 @@ def test_outcomes_exclude_conditions_already_active():
     obs["2026-09-30"]["e2_fluence"] = 2e8
     obs["2026-09-29"]["p10_hourly_max"][12] = 40.0
     out = hazard.outcomes({"t0": "2026-10-01T00:00:00Z", "speed": 1000.0}, list(obs.values()))
-    assert out == {"protons": None, "electrons": None, "kp5": None, "any": None}
+    assert out == {"protons": None, "electrons": None, "kp5": None, "any": None, "sep24": None}
 
 
 def test_outcomes_unknown_when_data_missing():
@@ -201,13 +205,15 @@ def test_cli_predict_observe_score(tmp_path, monkeypatch):
             cme("2026-10-30T18:00:00-CME-001", [])]
     (tmp_path / "cmes.json").write_text(json.dumps(cmes))
     monkeypatch.setattr(hazard, "fetch_feeds", lambda: FEEDS)
+    monkeypatch.setattr(hazard, "fetch_donki", lambda *a: [{"classType": "X1.0", "peakTime": "2026-10-30T11:00Z"}])
     monkeypatch.setattr(cli, "utcnow", lambda: datetime(2026, 10, 31, 6, tzinfo=timezone.utc))
     log, obs = tmp_path / "shadow" / "predictions.jsonl", tmp_path / "shadow" / "observations.jsonl"
     args = ["hazard", "predict", "--log", str(log), "--cmes-file", str(tmp_path / "cmes.json")]
     assert cli.main(args) == 0
     assert cli.main(args) == 0
     rows = hazard.read_jsonl(log)
-    assert len(rows) == 1 and rows[0]["model_version"] == "1.0.0"
+    assert [r["model_version"] for r in rows] == ["1.0.0", "sep-v2-rt"]
+    assert rows[1]["inputs"]["flare_log_peak"] == -4.0 and 0 < rows[1]["p"]["sep24"] < 1
     assert set(rows[0]["p"]) == {"protons", "electrons", "kp5", "any"}
     assert rows[0]["p"]["any"] >= max(rows[0]["p"][k] for k in hazard.TARGETS)
 
@@ -222,7 +228,7 @@ def test_cli_predict_observe_score(tmp_path, monkeypatch):
     assert cli.main(score) == 0
     assert cli.main(score) == 0
     scored = hazard.read_jsonl(out)
-    assert len(scored) == 1 and set(scored[0]["observed"]) == {"protons", "electrons", "kp5", "any"}
+    assert len(scored) == 2 and set(scored[0]["observed"]) == {"protons", "electrons", "kp5", "any", "sep24"}
     assert "1.0.0" in json.loads(met.read_text())["by_version"]
 
 

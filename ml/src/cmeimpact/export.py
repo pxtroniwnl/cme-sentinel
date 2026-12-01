@@ -1,0 +1,92 @@
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from cmeimpact import flare_alert, protons, swpc
+from cmeimpact.download import RAW
+from cmeimpact.evaluate import (
+    UNIVERSE_HALF_ANGLE,
+    UNIVERSE_SPEED,
+    best_tss_threshold,
+    oof_by_year,
+    universe,
+)
+from cmeimpact.geometry import connection_sep
+from cmeimpact.models import logit_design, make_logit
+
+VERSION = "sep-v2-rt"
+V_WIND = 400.0
+HIGH_PRECISION = 1 / 3
+OUT = Path(__file__).resolve().parents[3] / "backend" / "src" / "sentinel" / "sep_v2.json"
+FLARE_VERSION = "sep-flare-v1"
+FLARE_OUT = OUT.with_name("sep_flare_v1.json")
+FLARES = protons.PROTONS_5M.parent / "flares_m.parquet"
+
+
+def realtime_frame(df: pd.DataFrame) -> pd.DataFrame:
+    return df.assign(flare_log_peak=df["flare_auto_log_peak"], tiene_flare=df["flare_auto_log_peak"].notna().astype(int),
+                     sep_conexion=connection_sep(df["lon"], V_WIND))
+
+
+def high_threshold(y: pd.Series, p: np.ndarray, floor: float) -> float:
+    for t in np.unique(p[p >= floor]):
+        hit = p >= t
+        if y[hit].mean() >= HIGH_PRECISION:
+            return float(t)
+    return float(p.max())
+
+
+def logit_spec(model, features: list) -> dict:
+    scaler, lr = model[0], model[-1]
+    return {"features": list(features), "mean": scaler.mean_.tolist(), "scale": scaler.scale_.tolist(),
+            "coef": lr.coef_[0].tolist(), "intercept": float(lr.intercept_[0])}
+
+
+def fit(df: pd.DataFrame) -> dict:
+    principal = (df["sin_dato"] == 0) & (df["evento_en_curso"] == 0)
+    tr = principal & df["particion"].isin(["ajuste", "calibración"]) & universe(df)
+    x = logit_design(realtime_frame(df[tr]))
+    y = df.loc[tr, "y"]
+    oof = oof_by_year(make_logit(), x, y, df.loc[tr, "t0"].dt.year).to_numpy()
+    medium = best_tss_threshold(y, oof)
+    return {"version": VERSION, "trained_on": "2010-2022", "target": "SEP >10 MeV >=10 pfu within 24 h",
+            **logit_spec(make_logit()().fit(x, y), x.columns),
+            "universe": {"speed": UNIVERSE_SPEED, "half_angle": UNIVERSE_HALF_ANGLE}, "v_wind": V_WIND,
+            "flare_window_h": [3.0, 0.5], "no_flare_log_peak": -7.0,
+            "levels": {"medium": medium, "high": high_threshold(y, oof, medium)}}
+
+
+def fit_flare(fl: pd.DataFrame) -> dict:
+    tr = (fl["sin_dato"] == 0) & (fl["evento_en_curso"] == 0) & fl["particion"].isin(["ajuste", "calibración"])
+    x, y = flare_alert.design_fast(fl[tr]), fl.loc[tr, "y"].astype(int)
+    oof = oof_by_year(make_logit(), x, y, fl.loc[tr, "peak"].dt.year).to_numpy()
+    medium = best_tss_threshold(y, oof)
+    return {"version": FLARE_VERSION, "trained_on": "2010-2022", "target": "SEP >10 MeV >=10 pfu within 24 h of flare peak",
+            **logit_spec(make_logit()().fit(x, y), x.columns), "min_flux": flare_alert.MIN_FLUX,
+            "default_dur_min": flare_alert.DEFAULT_DUR_MIN,
+            "levels": {"medium": medium, "high": high_threshold(y, oof, medium)}}
+
+
+def flare_dataset() -> pd.DataFrame:
+    days = pd.date_range("2010-04-01", pd.Timestamp.now(tz="UTC").date(), freq="D")
+    xra, fla = swpc.parse_events(swpc.fetch_daily("events", days))
+    srs = swpc.parse_srs(swpc.fetch_daily("srs", flare_alert.srs_days(xra, fla)))
+    fl = flare_alert.noaa_flares(xra, fla, srs)
+    fl.index.name = "id"
+    fl = flare_alert.availability(fl, json.loads((RAW / "donki_FLR.json").read_text()))
+    p5 = pd.read_parquet(protons.PROTONS_5M)
+    events = pd.read_parquet(protons.PROTONS_5M.parent / "sep_events.parquet")
+    return flare_alert.build(fl, p5[["p10e", "p10w"]].max(axis=1), events)
+
+
+def main() -> None:
+    df = pd.read_parquet(protons.PROTONS_5M.parent / "dataset_sep_v2.parquet")
+    for spec, out in ((fit(df), OUT), (fit_flare(pd.read_parquet(FLARES)), FLARE_OUT)):
+        out.write_text(json.dumps(spec, indent=2) + "\n")
+        print(f"{spec['version']} -> {out}  levels={spec['levels']}")
+
+
+if __name__ == "__main__":
+    main()

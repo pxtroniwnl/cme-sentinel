@@ -159,12 +159,16 @@ def fetch_feeds(fetch=get_json) -> dict:
 
 
 def fetch_cmes(start: date, end: date, fetch=None) -> list:
+    return fetch_donki("CME", start, end, fetch)
+
+
+def fetch_donki(kind: str, start: date, end: date, fetch=None) -> list:
     from sentinel.build import DONKI_FALLBACK, DONKI_PRIMARY, donki_fetch
     fetch = fetch or donki_fetch
     key = os.environ.get("NASA_API_KEY") or "DEMO_KEY"
     errors = []
     for tpl in (DONKI_PRIMARY, DONKI_FALLBACK):
-        url = tpl.format(kind="CME", start=start.isoformat(), end=end.isoformat(), key=key)
+        url = tpl.format(kind=kind, start=start.isoformat(), end=end.isoformat(), key=key)
         try:
             rows = fetch(url)
             if isinstance(rows, list):
@@ -256,8 +260,8 @@ def _window_max(series, a: datetime, b: datetime, span_h: int):
     return max(vals)
 
 
-def transit_hours(speed: float) -> float:
-    return min(96.0, max(36.0, AU_KM / speed / 3600))
+def transit_hours(speed: float | None) -> float:
+    return 72.0 if not speed else min(96.0, max(36.0, AU_KM / speed / 3600))
 
 
 def window_end(inputs: dict) -> datetime:
@@ -276,6 +280,8 @@ def outcomes(inputs: dict, observations: list[dict]) -> dict:
     before = _window_max(p10, t0 - timedelta(hours=48), t0, 1)
     after = _window_max(p10, t0, t0 + timedelta(hours=72), 1)
     out["protons"] = None if before is None or after is None or before >= 10 else float(after >= 10)
+    after24 = _window_max(p10, t0, t0 + timedelta(hours=24), 1)
+    out["sep24"] = None if before is None or after24 is None or before >= 10 else float(after24 >= 10)
     d0 = _day(t0)
     yesterday = (obs.get(d0 - timedelta(days=1)) or {}).get("e2_fluence")
     window = [(obs.get(d0 + timedelta(days=k)) or {}).get("e2_fluence") for k in range(2, 6)]
@@ -319,7 +325,7 @@ def average_precision(y: list[float], p: list[float]) -> float | None:
 
 def metrics(scored: list[dict]) -> dict:
     out = {}
-    for target in (*TARGETS, "any"):
+    for target in (*TARGETS, "any", "sep24"):
         pairs = [(r["p"][target], r["observed"][target]) for r in scored
                  if r["observed"].get(target) is not None and target in r["p"]]
         if not pairs:
