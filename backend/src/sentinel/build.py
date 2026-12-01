@@ -4,15 +4,21 @@ import json
 import os
 import re
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
+from sentinel import sep
 from sentinel.catalog import build_catalog
 from sentinel.donki import normalize_cmes, normalize_storms
 from sentinel.http import SourceError, get_json, get_text
 from sentinel.spaceweather import (
-    _iso, _parse, aggregate_wind, build_spaceweather, kp_series, protons10_series,
+    _iso,
+    _parse,
+    aggregate_wind,
+    build_spaceweather,
+    kp_series,
+    protons10_series,
 )
 
 GP_URL = "https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=json"
@@ -144,11 +150,19 @@ def cme_payload(fetch: Callable[[str], object], start: str, end: str,
                 now: Callable[[], datetime] = utcnow) -> dict:
     t = now()
     s, e = check_window(start, end, t.date())
-    with ThreadPoolExecutor(2) as ex:
+    with ThreadPoolExecutor(3) as ex:
         cmes = ex.submit(_donki, fetch, "CME", normalize_cmes, s.isoformat(), e.isoformat(), t)
         storms = ex.submit(_donki, fetch, "GST", normalize_storms, s.isoformat(), e.isoformat(), t)
+        flares = ex.submit(_donki, fetch, "FLR", sep.normalize_flares, (s - timedelta(days=1)).isoformat(),
+                           e.isoformat(), t)
         cmes, source = cmes.result()
         storms, storms_source = storms.result()
+        flares, flares_source = flares.result()
+    model = sep.load_model()
+    for c in cmes:
+        f = c["first"]
+        c["sep_risk"] = sep.risk(sep.inputs(_parse(c["id"][:19] + "Z"), f["speed"], f["half_angle"], f["lon"],
+                                            flares, model), model) if f and flares_source["ok"] else None
     return {
         "generated_at": _iso(t),
         "start": s.isoformat(),
@@ -157,4 +171,5 @@ def cme_payload(fetch: Callable[[str], object], start: str, end: str,
         "cmes": cmes,
         "storms_source": storms_source,
         "storms": storms,
+        "flares_source": flares_source,
     }

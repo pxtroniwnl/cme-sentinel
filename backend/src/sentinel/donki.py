@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from sentinel.hazard import first_analysis
 from sentinel.spaceweather import _iso, _parse
 
 NOTE_MAX = 200
@@ -34,6 +35,14 @@ def _note(text) -> str | None:
     return text if len(text) <= NOTE_MAX else text[:NOTE_MAX - 1].rstrip() + "…"
 
 
+def _first(cme: dict) -> dict | None:
+    a = first_analysis(cme)
+    if a is None:
+        return None
+    return {"submitted": _ts(a.get("submissionTime")), "speed": _num(a.get("speed")),
+            "half_angle": _num(a.get("halfAngle")), "lon": _num(a.get("longitude"))}
+
+
 def normalize_cmes(raw: list) -> list[dict]:
     out = []
     for c in raw:
@@ -57,6 +66,7 @@ def normalize_cmes(raw: list) -> list[dict]:
             "earth_arrival": arrivals[-1] if arrivals else None,
             "linked": _linked(c),
             "note": _note(c.get("note")),
+            "first": _first(c),
         })
     return out
 
