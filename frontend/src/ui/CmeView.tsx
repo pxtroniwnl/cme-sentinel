@@ -11,7 +11,10 @@ import { geometry } from "../lib/helio";
 import { parseCaso } from "../lib/route";
 import TimeControls from "./TimeControls";
 
-type Props = { viewer: Viewer; layer: CmeLayer; side?: ReactNode };
+export type CmeContext = { cmes: CmeEvent[]; clockT: number; active: FeaturedCase | null };
+type Props = { viewer: Viewer; layer: CmeLayer; left?: (ctx: CmeContext) => ReactNode };
+
+const relevant = (c: CmeEvent) => c.earth_directed || c.sep_risk?.level === "medium" || c.sep_risk?.level === "high";
 type Api = { win: Win; cmes: CmeEvent[]; ok: boolean };
 
 const WEEK = 7 * 864e5;
@@ -30,7 +33,7 @@ const arrivalLabel = (t: T, arrival: number, now: number) =>
 const direction = (lat: number, lon: number) =>
   `${lat >= 0 ? "N" : "S"}${Math.abs(Math.round(lat))} ${lon >= 0 ? "W" : "E"}${Math.abs(Math.round(lon))}`;
 
-export default function CmeView({ viewer, layer, side }: Props) {
+export default function CmeView({ viewer, layer, left }: Props) {
   const t = useT();
   const [lang] = useLang();
   const clock = useClock(viewer, 1000);
@@ -39,6 +42,7 @@ export default function CmeView({ viewer, layer, side }: Props) {
   const [sel, setSel] = useState<string | null>(null);
   const [mode, setMode] = useState<ViewMode>(layer.mode);
   const [casesOpen, setCasesOpen] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const booted = useRef(false);
   const now = Date.now();
 
@@ -122,6 +126,7 @@ export default function CmeView({ viewer, layer, side }: Props) {
   );
 
   const selected = cmes.find((c) => c.id === sel) ?? null;
+  const shown = showAll ? cmes : cmes.filter((c) => relevant(c) || c.id === sel);
   const caseTitle = (c: FeaturedCase) => t(`case_${c.id}_title` as keyof Messages);
   const fmtDay = (ms: number) =>
     new Intl.DateTimeFormat(lang, { timeZone: "UTC", day: "2-digit", month: "short" }).format(new Date(ms)).replace(".", "");
@@ -159,13 +164,15 @@ export default function CmeView({ viewer, layer, side }: Props) {
         </div>
       </nav>
 
+      {left && <div className="left-col">{left({ cmes, clockT: clock.t, active })}</div>}
+
       <div className="side">
-        {side}
-        <aside className="panel cme-panel" aria-label={t("cmeTitle")}>
+        <aside className="panel cme-panel" aria-labelledby="cme-title">
           <header>
-            <h2 className="eyebrow">{t("cmeTitle")}</h2>
-            <span className="cme-src">{active ? caseTitle(active) : want ? t("cmeLoading") : data && !data.ok ? t("cmeError") : "DONKI"}</span>
+            <h2 id="cme-title" className="panel-title">{t("cmeTitle")}</h2>
+            <span className="cme-src">{!active && want ? t("cmeLoading") : !active && data && !data.ok ? t("cmeError") : "DONKI"}</span>
           </header>
+          <p className="cme-intro">{t("cmeIntro")}</p>
           {selected && (
             <div className="cme-card">
               <div className="cme-card-head">
@@ -216,22 +223,55 @@ export default function CmeView({ viewer, layer, side }: Props) {
           {cmes.length === 0 ? (
             <p className="cme-none">{want ? t("cmeLoading") : t("cmeNone")}</p>
           ) : (
-            <ol className="cme-list">
-              {cmes.map((c) => {
-                const at = parseUtc(c.start).getTime();
-                return (
-                  <li key={c.id}>
-                    <button type="button" aria-current={c.id === sel} className={geometry(c) ? undefined : "nogeo"} onClick={() => pick(c)}>
-                      <span className="num cme-when">
-                        {fmtDay(at)} {iso(at).slice(11, 16)}
-                      </span>
-                      <span className="num cme-v">{c.speed == null ? "—" : Math.round(c.speed)}</span>
-                      <i className={c.earth_directed ? "earth" : undefined} title={c.earth_directed ? t("cmeEarthDirected") : undefined} />
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
+            <>
+              <p className="cme-legend">
+                <span>
+                  <i className="is-earth" aria-hidden="true" />
+                  {t("cmeLegendEarth")}
+                </span>
+                <span>
+                  <b className="risk sep-high" aria-hidden="true">
+                    {t("sepLevel_high")}
+                  </b>
+                  {t("cmeLegendRisk")}
+                </span>
+              </p>
+              {shown.length === 0 && <p className="cme-none">{t("cmeNoneRelevant")}</p>}
+              <ol className="cme-list">
+                {shown.map((c) => {
+                  const at = parseUtc(c.start).getTime();
+                  const risk = c.sep_risk && c.sep_risk.level !== "low" ? c.sep_risk.level : null;
+                  return (
+                    <li key={c.id}>
+                      <button type="button" aria-current={c.id === sel} className={geometry(c) ? undefined : "nogeo"} onClick={() => pick(c)}>
+                        <span className="num cme-when">
+                          {fmtDay(at)} {iso(at).slice(11, 16)}
+                        </span>
+                        <span className="num cme-v">{c.speed == null ? "—" : Math.round(c.speed)}</span>
+                        {risk ? (
+                          <b className={`risk sep-${risk}`} title={`${t("cmeSep")}: ${t(`sepLevel_${risk}`)}`}>
+                            {t(`sepLevel_${risk}`)}
+                          </b>
+                        ) : (
+                          <span aria-hidden="true" />
+                        )}
+                        <i
+                          className={c.earth_directed ? "is-earth" : undefined}
+                          title={c.earth_directed ? t("cmeEarthDirected") : undefined}
+                          role={c.earth_directed ? "img" : undefined}
+                          aria-label={c.earth_directed ? t("cmeEarthDirected") : undefined}
+                        />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+              {shown.length < cmes.length || showAll ? (
+                <button type="button" className="link cme-all" onClick={() => setShowAll(!showAll)}>
+                  {showAll ? t("cmeShowRelevant") : t("cmeShowAll", { n: cmes.length })}
+                </button>
+              ) : null}
+            </>
           )}
         </aside>
       </div>
