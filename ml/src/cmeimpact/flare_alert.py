@@ -17,7 +17,7 @@ V_WIND = 400.0
 DEFAULT_DUR_MIN = 20.0
 FAST_FEATURES = ["log_flux", "log_dur"]
 FAST_DELAY_MIN = 5
-CUTS = {"ajuste": "2010-01-01", "calibración": "2020-01-01", "prueba": "2023-01-01", "posterior": "2026-08-01"}
+CUTS = {"ciclo 23": "1996-01-01", "ajuste": "2010-01-01", "calibración": "2020-01-01", "prueba": "2023-01-01", "posterior": "2026-08-01"}
 
 
 def submissions(flr_raw: list) -> pd.Series:
@@ -51,10 +51,8 @@ def availability(fl: pd.DataFrame, flr_raw: list, tol_min: float = 30) -> pd.Dat
 
 
 def build(fl: pd.DataFrame, p10: pd.Series, events: pd.DataFrame) -> pd.DataFrame:
-    fl = fl[(fl["flux"] >= MIN_FLUX) & fl["peak"].notna()].sort_values("peak").copy()
+    fl = fast_features(fl)
     t = fl["peak"]
-    fl["log_flux"] = np.log10(fl["flux"])
-    fl["log_dur"] = np.log10(fl["dur_min"].clip(1, 720)).fillna(np.log10(DEFAULT_DUR_MIN))
     fl["sep_conexion"] = connection_sep(fl["lon"], V_WIND)
     hourly = p10.resample("1h").mean()
     pre = _window_mean(p10, t, 6)
@@ -62,11 +60,29 @@ def build(fl: pd.DataFrame, p10: pd.Series, events: pd.DataFrame) -> pd.DataFram
     fl["proton_fondo_rel"] = np.log10(pre / base)
     fl["proton_pendiente"] = np.log10(_window_mean(p10, t, 1) / _window_mean(p10, t - pd.Timedelta(hours=1), 5))
     fl["h_hasta_disponible"] = (fl["t_disponible"] - t).dt.total_seconds() / 3600
-    _, lab = attribute(events, fl.assign(t0=t, speed=fl["flux"]), WINDOW_H)
-    fl[["y", "ambigua", "evento_en_curso", "evento"]] = lab[["y", "ambigua", "evento_en_curso", "evento"]]
+    fl = label(fl, events)
     fl["sin_dato"] = (window_coverage(p10, t, WINDOW_H) < 0.5).astype(int)
-    fl["particion"] = partition(t)
     return fl
+
+
+def fast_features(fl: pd.DataFrame) -> pd.DataFrame:
+    fl = fl[(fl["flux"] >= MIN_FLUX) & fl["peak"].notna()].sort_values("peak").copy()
+    fl["log_flux"] = np.log10(fl["flux"])
+    fl["log_dur"] = np.log10(fl["dur_min"].clip(1, 720)).fillna(np.log10(DEFAULT_DUR_MIN))
+    return fl
+
+
+def label(fl: pd.DataFrame, events: pd.DataFrame) -> pd.DataFrame:
+    _, lab = attribute(events, fl.assign(t0=fl["peak"], speed=fl["flux"]), WINDOW_H)
+    fl = fl.copy()
+    fl[["y", "ambigua", "evento_en_curso", "evento"]] = lab[["y", "ambigua", "evento_en_curso", "evento"]]
+    fl["particion"] = partition(fl["peak"])
+    return fl
+
+
+def noaa_event_list(spe: pd.DataFrame) -> pd.DataFrame:
+    """NOAA SPE list as events: onset known, end unknown, so the in-progress window closes at the peak."""
+    return pd.DataFrame({"inicio": spe["inicio"], "fin": spe["pico"].fillna(spe["inicio"]).clip(lower=spe["inicio"])})
 
 
 def design(df: pd.DataFrame, extra: tuple = ()) -> pd.DataFrame:

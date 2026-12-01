@@ -43,3 +43,14 @@ def test_lead_and_false_alarms():
     assert r["avisado"].all() and r["avisado_antes"].tolist() == [True, False]
     assert r["h_antes"].iloc[0] == 4.0
     assert fa.false_alarms_per_year(alerts, events, years=1.0) == 1.0
+
+
+def test_noaa_event_list_and_label():
+    spe = pd.DataFrame({"inicio": [T("2001-04-02 23:40", tz="UTC")], "pico": pd.Series([pd.NaT], dtype="datetime64[ns, UTC]")})
+    ev = fa.noaa_event_list(spe)
+    assert ev.loc[0, "fin"] == ev.loc[0, "inicio"]
+    fl = pd.DataFrame({"peak": [T("2001-04-02 21:51", tz="UTC"), T("2001-04-02 10:00", tz="UTC"), T("2001-04-05 10:00", tz="UTC")],
+                       "flux": [2e-3, 5e-5, 1e-4]}, index=["x20", "m5", "x1"])
+    out = fa.label(fl, ev)
+    assert out["y"].tolist() == [1, 0, 0] and out["ambigua"].tolist() == [0, 1, 0]
+    assert (out["particion"] == "ciclo 23").all()

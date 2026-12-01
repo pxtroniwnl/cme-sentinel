@@ -21,6 +21,9 @@ V_WIND = 400.0
 HIGH_PRECISION = 1 / 3
 OUT = Path(__file__).resolve().parents[3] / "backend" / "src" / "sentinel" / "sep_v2.json"
 FLARE_VERSION = "sep-flare-v1"
+FLARE2_VERSION = "sep-flare-v2"
+FLARE2_OUT = OUT.with_name("sep_flare_v2.json")
+CYCLE23 = ("1996-08-01", "2010-03-31")
 FLARE_OUT = OUT.with_name("sep_flare_v1.json")
 FLARES = protons.PROTONS_5M.parent / "flares_m.parquet"
 
@@ -58,22 +61,35 @@ def fit(df: pd.DataFrame) -> dict:
             "levels": {"medium": medium, "high": high_threshold(y, oof, medium)}}
 
 
-def fit_flare(fl: pd.DataFrame) -> dict:
-    tr = (fl["sin_dato"] == 0) & (fl["evento_en_curso"] == 0) & fl["particion"].isin(["ajuste", "calibración"])
+def fit_flare(fl: pd.DataFrame, parts=("ajuste", "calibración"), version: str = FLARE_VERSION,
+              trained_on: str = "2010-2022") -> dict:
+    tr = (fl["sin_dato"] == 0) & (fl["evento_en_curso"] == 0) & fl["particion"].isin(parts)
     x, y = flare_alert.design_fast(fl[tr]), fl.loc[tr, "y"].astype(int)
     oof = oof_by_year(make_logit(), x, y, fl.loc[tr, "peak"].dt.year).to_numpy()
     medium = best_tss_threshold(y, oof)
-    return {"version": FLARE_VERSION, "trained_on": "2010-2022", "target": "SEP >10 MeV >=10 pfu within 24 h of flare peak",
+    return {"version": version, "trained_on": trained_on, "target": "SEP >10 MeV >=10 pfu within 24 h of flare peak",
             **logit_spec(make_logit()().fit(x, y), x.columns), "min_flux": flare_alert.MIN_FLUX,
             "default_dur_min": flare_alert.DEFAULT_DUR_MIN,
             "levels": {"medium": medium, "high": high_threshold(y, oof, medium)}}
 
 
-def flare_dataset() -> pd.DataFrame:
-    days = pd.date_range("2010-04-01", pd.Timestamp.now(tz="UTC").date(), freq="D")
-    xra, fla = swpc.parse_events(swpc.fetch_daily("events", days))
+def noaa_catalog(start: str, end) -> pd.DataFrame:
+    days = pd.date_range(start, end, freq="D")
+    keys = set(days.strftime("%Y%m%d"))
+    xra, fla = swpc.parse_events({k: v for k, v in swpc.fetch_daily("events", days).items() if k in keys})
     srs = swpc.parse_srs(swpc.fetch_daily("srs", flare_alert.srs_days(xra, fla)))
-    fl = flare_alert.noaa_flares(xra, fla, srs)
+    return flare_alert.noaa_flares(xra, fla, srs)
+
+
+def flare_dataset_cycle23() -> pd.DataFrame:
+    fl = flare_alert.fast_features(noaa_catalog(CYCLE23[0], CYCLE23[1]))
+    fl = flare_alert.label(fl, flare_alert.noaa_event_list(protons.parse_noaa_spe()))
+    fl["sin_dato"] = 0
+    return fl
+
+
+def flare_dataset() -> pd.DataFrame:
+    fl = noaa_catalog("2010-04-01", pd.Timestamp.now(tz="UTC").date())
     fl.index.name = "id"
     fl = flare_alert.availability(fl, json.loads((RAW / "donki_FLR.json").read_text()))
     p5 = pd.read_parquet(protons.PROTONS_5M)
