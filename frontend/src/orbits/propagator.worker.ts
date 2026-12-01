@@ -1,5 +1,5 @@
 import type { CatalogObject } from "../data/types";
-import { buildSatrecs, positionsEcf, type SatEntry } from "./propagate";
+import { buildSatrecs, statesEcf, type SatEntry } from "./propagate";
 
 type In =
   | { type: "init"; omms: CatalogObject["omm"][] }
@@ -23,9 +23,9 @@ ctx.onmessage = (e) => {
   } else if (m.type === "recycle") {
     spare = m.buf;
   } else {
-    const buf = spare && spare.length === satrecs.length * 3 ? spare : new Float64Array(satrecs.length * 3);
+    const buf = spare && spare.length === satrecs.length * 6 ? spare : new Float64Array(satrecs.length * 6);
     spare = null;
-    positionsEcf(satrecs, new Date(m.t), buf);
+    statesEcf(satrecs, new Date(m.t), buf);
     ctx.postMessage({ type: "positions", t: m.t, buf }, [buf.buffer]);
   }
 };

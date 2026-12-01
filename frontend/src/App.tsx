@@ -105,7 +105,7 @@ export default function App() {
               w.postMessage({ type: "tick", t: JulianDate.toDate(clock.currentTime).getTime() });
             });
           } else if (m.type === "positions") {
-            l.setPositions(m.buf);
+            l.setPositions(m.buf, m.t);
             w.postMessage({ type: "recycle", buf: m.buf }, [m.buf.buffer]);
             busy = false;
           }
