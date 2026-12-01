@@ -16,8 +16,8 @@ import FilterPanel from "./ui/FilterPanel";
 import SearchBox from "./ui/SearchBox";
 import SatelliteCard from "./ui/SatelliteCard";
 import TopBar from "./ui/TopBar";
-import Credits from "./ui/Credits";
-import SpaceWeatherPanel from "./ui/SpaceWeatherPanel";
+import Help from "./ui/Help";
+import NowCard from "./ui/NowCard";
 
 const noFilters = (): Filters => ({
   regimes: new Set(),
@@ -170,16 +170,22 @@ export default function App() {
       <div id="globe" ref={ref} />
       <TopBar>
         {cat && <SearchBox objs={cat.objects} onSelect={select} onQuery={setQuery} />}
-        <Credits />
+        <Help />
       </TopBar>
       {failed && <div id="catalog-error" role="alert">{t("catalogError")}</div>}
       <div className="hud">
-        {cat && facets && <FilterPanel filters={filters} onChange={setFilters} count={count} {...facets} />}
         {cme && (
           <CmeView
             viewer={cme.viewer}
             layer={cme.layer}
-            side={cat && <SpaceWeatherPanel catalog={cat} compact />}
+            left={(ctx) =>
+              cat && (
+                <>
+                  <NowCard catalog={cat} viewer={cme.viewer} {...ctx} />
+                  {facets && <FilterPanel filters={filters} onChange={setFilters} count={count} {...facets} />}
+                </>
+              )
+            }
           />
         )}
         {cat && selected !== null && (

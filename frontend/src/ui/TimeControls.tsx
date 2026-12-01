@@ -60,7 +60,7 @@ export default function TimeControls({ viewer, cmes, range, selected, onPick, ap
                 <button
                   key={m.id}
                   type="button"
-                  className={`tc-tick${m.earth_directed ? " earth" : ""}${m.id === selected ? " sel" : ""}`}
+                  className={`tc-tick${m.earth_directed ? " is-earth" : ""}${m.id === selected ? " sel" : ""}`}
                   style={{ left: `${pos(at)}%` }}
                   title={`CME ${iso(at).slice(0, 16).replace("T", " ")} UTC${m.speed ? ` · ${Math.round(m.speed)} km/s` : ""}`}
                   aria-label={`CME ${iso(at).slice(0, 16).replace("T", " ")} UTC`}
@@ -72,6 +72,7 @@ export default function TimeControls({ viewer, cmes, range, selected, onPick, ap
             <span className="tc-edge num">{iso(range[1] - 1).slice(5, 10)}</span>
           </div>
         )}
+        {range && ticks.length > 0 && <p className="tc-legend">{t("timelineLegend")}</p>}
         <div className="tc-main">
           <svg className="tc-arc" viewBox="0 0 560 70" preserveAspectRatio="none" aria-hidden="true">
             <defs>

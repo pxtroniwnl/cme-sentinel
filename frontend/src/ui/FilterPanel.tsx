@@ -20,7 +20,7 @@ type Props = {
 export default function FilterPanel({ filters, onChange, count, types, owners, groups }: Props) {
   const t = useT();
   const [lang] = useLang();
-  const [open, setOpen] = useState(() => typeof window === "undefined" || window.innerWidth > 700);
+  const [open, setOpen] = useState(false);
   const bodyId = useId();
   const toggle = (key: Key, v: string) => {
     const next = new Set<string>(filters[key]);
@@ -50,7 +50,7 @@ export default function FilterPanel({ filters, onChange, count, types, owners, g
     <aside className="panel filters" aria-label={t("filtersTitle")}>
       <header>
         <button type="button" className="panel-toggle" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
-          <span className="eyebrow">{t("filtersTitle")}</span>
+          <span className="panel-title">{t("filtersTitle")}</span>
           <svg className="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
             <path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
           </svg>
@@ -79,7 +79,7 @@ export default function FilterPanel({ filters, onChange, count, types, owners, g
         <h3>{t("group")}</h3>
         {chips("groups", groups, (v) => v)}
         <h3>{t("owner")}</h3>
-        {chips("owners", owners, (v) => v)}
+        {chips("owners", owners, (v) => lookup(t, "owner", v))}
       </div>
     </aside>
   );

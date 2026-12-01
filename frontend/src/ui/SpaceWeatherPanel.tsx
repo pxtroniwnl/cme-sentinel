@@ -1,11 +1,8 @@
-import { useEffect, useId, useState } from "react";
-import { loadSpaceWeather } from "../data/load";
+import { useId } from "react";
 import type { Catalog, SpaceWeatherPayload } from "../data/types";
 import { useLang, useT, type T } from "../i18n";
 import { NOAA, STALE_MINUTES, freshness, formatSample, scaleView } from "../lib/freshness";
 import FreshnessBadge from "./FreshnessBadge";
-
-const REFRESH_MS = 5 * 60 * 1000;
 
 type Pt = { x: number; y: number | null };
 
@@ -53,35 +50,12 @@ const num = (v: number | null | undefined, digits: number, lang: string, t: T) =
 
 const ts = (s: string) => new Date(/Z|[+-]\d\d:?\d\d$/.test(s) ? s : `${s}Z`).getTime();
 
-type Props = { catalog: Catalog; compact?: boolean };
+type Props = { catalog: Catalog; sw: SpaceWeatherPayload | null; now: Date };
 
-export default function SpaceWeatherPanel({ catalog, compact }: Props) {
+export default function SpaceWeatherPanel({ catalog, sw, now }: Props) {
   const t = useT();
   const [lang] = useLang();
   const n = (v: number | null | undefined, digits = 0) => num(v, digits, lang, t);
-  const [sw, setSw] = useState<SpaceWeatherPayload | null>(null);
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    let dead = false;
-    const run = () =>
-      loadSpaceWeather()
-        .then((p) => !dead && setSw(p))
-        .catch(() => !dead && setSw(null))
-        .finally(() => !dead && setNow(new Date()));
-    run();
-    const i = setInterval(run, REFRESH_MS);
-    return () => {
-      dead = true;
-      clearInterval(i);
-    };
-  }, []);
-
-  useEffect(() => {
-    const i = setInterval(() => setNow(new Date()), 60_000);
-    return () => clearInterval(i);
-  }, []);
-
   const src = sw?.sources;
   const allLive =
     !!src &&
@@ -97,6 +71,7 @@ export default function SpaceWeatherPanel({ catalog, compact }: Props) {
     key: "swpc_wind" | "swpc_mag" | "swpc_kp" | "swpc_protons",
     spark?: React.ReactNode,
     neg?: boolean,
+    help?: string,
   ) => (
     <div className={`wx-row${name === t("wxDensity") || name === t("wxBt") ? " extra" : ""}`} key={name}>
       <div className="wx-head">
@@ -108,6 +83,7 @@ export default function SpaceWeatherPanel({ catalog, compact }: Props) {
         {value !== t("wxNone") && <small>{unit}</small>}
         {spark}
       </div>
+      {help && <p className="wx-help">{help}</p>}
     </div>
   );
   const sparkOf = (rows: { t: string; v: number | null }[], label: string, zero?: boolean) => {
@@ -142,14 +118,13 @@ export default function SpaceWeatherPanel({ catalog, compact }: Props) {
   };
 
   return (
-    <aside className={`panel weather${compact ? " compact" : ""}`} aria-label={t("wxTitle")}>
-      <header>
-        <h2 className="eyebrow">{t("wxTitle")}</h2>
-        <span className={`state ${allLive ? "live" : "partial"}`}>
+    <div className="weather compact">
+      {!allLive && sw && (
+        <p className="state partial">
           <i aria-hidden="true" />
-          {allLive ? t("fresh_live") : t("wxPartial")}
-        </span>
-      </header>
+          {t("wxPartial")}
+        </p>
+      )}
       <div className="scales">
         {chip("G", "swpc_kp", sw?.status.g, t("wxG"))}
         {chip("S", "swpc_protons", sw?.status.s, t("wxS"))}
@@ -160,6 +135,8 @@ export default function SpaceWeatherPanel({ catalog, compact }: Props) {
         t("unitSpeed"),
         "swpc_wind",
         sparkOf(wind.map((w) => ({ t: w.t, v: w.speed })), t("wxSpeed")),
+        false,
+        t("wxSpeedHelp"),
       )}
       {row(t("wxDensity"), n(L?.density, 1), t("unitDensity"), "swpc_wind")}
       {row(
@@ -169,6 +146,7 @@ export default function SpaceWeatherPanel({ catalog, compact }: Props) {
         "swpc_mag",
         sparkOf(wind.map((w) => ({ t: w.t, v: w.bz_min })), t("wxBz"), true),
         (L?.bz_min ?? 0) < 0,
+        t("wxBzHelp"),
       )}
       {row(t("wxBt"), n(L?.bt_max, 1), t("unitField"), "swpc_mag")}
       {row(
@@ -177,12 +155,14 @@ export default function SpaceWeatherPanel({ catalog, compact }: Props) {
         "",
         "swpc_kp",
         sparkOf((sw?.series.kp ?? []).map((k) => ({ t: k.t, v: k.kp })), t("wxKp")),
+        false,
+        t("wxKpHelp"),
       )}
-      {row(t("wxProtons"), n(L?.protons10, 2), t("unitFlux"), "swpc_protons")}
+      {row(t("wxProtons"), n(L?.protons10, 2), t("unitFlux"), "swpc_protons", undefined, false, t("wxProtonsHelp"))}
       <footer>
         <span>{t("wxCatalog")}</span>
         <FreshnessBadge catalog src={catalog.source} maxMin={STALE_MINUTES.celestrak} now={now} />
       </footer>
-    </aside>
+    </div>
   );
 }
