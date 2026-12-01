@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 
-export const BASE_KMS = 400;
+const BASE_KMS = 400;
 
-export function windFactor(speedKms: number | null | undefined): number {
+function windFactor(speedKms: number | null | undefined): number {
   const v = speedKms && speedKms > 0 ? speedKms : BASE_KMS;
   return Math.min(Math.max(v / BASE_KMS, 0.6), 2.5);
 }
@@ -14,7 +14,10 @@ type P = { x: number; y: number; vy: number; life: number };
 export default function SolarWind({ speed, cmeIncoming, target }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const live = useRef({ speed, cmeIncoming, target });
-  live.current = { speed, cmeIncoming, target };
+
+  useEffect(() => {
+    live.current = { speed, cmeIncoming, target };
+  });
 
   useEffect(() => {
     const canvas = ref.current!;
