@@ -39,22 +39,15 @@ export default function Landing() {
         <Starfield />
         <div className="earth" aria-hidden="true" />
         <div className="hero-copy">
-          <h1>{t("heroTitle")}</h1>
-          <p className="lead">{t("heroLead")}</p>
-          <div className="hero-actions">
-            <a className="btn btn-primary" href="/visor">
-              {t("openViewer")}
-            </a>
-            <span className="hero-note">{t("heroNote")}</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="band now" aria-labelledby="now-title">
-        <div className="wrap">
-          <div className="band-head">
-            <h2 id="now-title">{t("nowTitle")}</h2>
-            <p>{t("nowLead")}</p>
+          <div className="hero-text">
+            <h1>{t("heroTitle")}</h1>
+            <p className="lead">{t("heroLead")}</p>
+            <div className="hero-actions">
+              <a className="btn btn-primary" href="/visor">
+                {t("openViewer")}
+              </a>
+              <span className="hero-note">{t("heroNote")}</span>
+            </div>
           </div>
           <NowStrip />
         </div>
@@ -73,10 +66,10 @@ export default function Landing() {
                 ["pathElecTitle", "pathElecWhen", "pathElecText", "elec"],
               ] as const
             ).map(([title, when, text, kind]) => (
-              <article key={kind} className={`path path-${kind}`}>
+              <article key={kind} className={`panel path path-${kind}`}>
                 <PathFigure kind={kind} />
-                <p className="kicker">{t(when)}</p>
                 <h3>{t(title)}</h3>
+                <p className="meta">{t(when)}</p>
                 <p>{t(text)}</p>
               </article>
             ))}
@@ -95,10 +88,10 @@ export default function Landing() {
               const c = fromJson(id);
               return (
                 <li key={id}>
-                  <a className="event-card" href={`/visor?caso=${id}`}>
+                  <a className="panel event-card" href={`/visor?caso=${id}`}>
                     <div className="event-text">
-                      <p className="kicker">{t(k(id, "date"))}</p>
                       <h3>{c ? (lang === "en" ? c.title_en : c.title_es) : t(k(id, "title"))}</h3>
+                      <p className="meta">{t(k(id, "date"))}</p>
                       <p>{c ? (lang === "en" ? c.summary_en : c.summary_es) : t(k(id, "summary"))}</p>
                       <span className="event-link">{t("caseOpen")}</span>
                     </div>
@@ -136,7 +129,7 @@ export default function Landing() {
       <footer className="site-foot">
         <div className="wrap">
           <div className="foot-brand">
-            <Logo size={40} />
+            <Logo />
             <span className="wordmark">CME Sentinel</span>
           </div>
           <div className="foot-meta">
