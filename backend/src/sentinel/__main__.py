@@ -55,7 +55,9 @@ def run_hazard(args) -> int:
         else:
             cmes = hazard.fetch_cmes(t.date() - timedelta(days=args.days), t.date())
         seen = {(r["id"], r["model_version"]) for r in hazard.read_jsonl(args.log)}
-        rows = hazard.predict_cmes(cmes, hazard.fetch_feeds(), model, t, seen)
+        feeds = hazard.fetch_feeds()
+        rows = hazard.predict_cmes(cmes, feeds, model, t, seen)
+        rows += sep.predict_flares(feeds.get("flares") or [], sep.load_model(sep.FLARE_MODEL_PATH), t, seen)
         try:
             flares = sep.normalize_flares(hazard.fetch_donki("FLR", t.date() - timedelta(days=args.days + 1), t.date()))
             rows += sep.predict_cmes(cmes, flares, sep.load_model(), t, seen)

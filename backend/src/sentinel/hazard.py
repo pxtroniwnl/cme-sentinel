@@ -260,8 +260,8 @@ def _window_max(series, a: datetime, b: datetime, span_h: int):
     return max(vals)
 
 
-def transit_hours(speed: float) -> float:
-    return min(96.0, max(36.0, AU_KM / speed / 3600))
+def transit_hours(speed: float | None) -> float:
+    return 72.0 if not speed else min(96.0, max(36.0, AU_KM / speed / 3600))
 
 
 def window_end(inputs: dict) -> datetime:

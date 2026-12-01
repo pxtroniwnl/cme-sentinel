@@ -50,3 +50,25 @@ def test_flare_window_and_parsing():
 def test_connection_is_west_biased():
     assert sep.connection_sep(58.0, 400.0) < 1.0
     assert sep.connection_sep(-60.0, 400.0) == pytest.approx(118.0, abs=0.5)
+
+
+FLARE = sep.load_model(sep.FLARE_MODEL_PATH)
+
+
+def test_flare_probability_matches_sklearn():
+    assert math.isclose(sep.flare_probability(1e-4, 90.0, FLARE), 0.3140682185223094, abs_tol=1e-9)
+    assert math.isclose(sep.flare_probability(2e-5, 1.0, FLARE), 0.00044265701249148343, abs_tol=1e-9)
+
+
+def test_predict_flares_filters_and_dedupes():
+    rows = [{"max_xrlong": 1e-4, "max_time": "2024-05-11T01:23:00Z", "begin_time": "2024-05-11T01:10:00Z",
+             "end_time": "2024-05-11T01:39:00Z"},
+            {"max_xrlong": 3e-6, "max_time": "2024-05-11T05:00:00Z", "begin_time": "2024-05-11T04:50:00Z",
+             "end_time": "2024-05-11T05:10:00Z"},
+            {"max_xrlong": 2e-4, "max_time": "2024-05-11T09:00:00Z", "begin_time": "2024-05-11T08:50:00Z",
+             "end_time": None}]
+    seen = set()
+    out = sep.predict_flares(rows, FLARE, T0, seen)
+    assert [r["id"] for r in out] == ["FLR-2024-05-11T01:23:00Z"]
+    assert out[0]["inputs"]["dur_min"] == 29.0 and 0 < out[0]["p"]["sep24"] < 1
+    assert sep.predict_flares(rows, FLARE, T0, seen) == []

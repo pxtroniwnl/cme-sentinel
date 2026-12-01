@@ -101,3 +101,31 @@ def predict_cmes(cmes: list, flares: list[dict], model: dict, now: datetime, see
                     "inputs": x, "p": {"sep24": round(probability(x, model), 6)}})
         seen.add((cme["activityID"], model["version"]))
     return out
+
+
+FLARE_MODEL_PATH = Path(__file__).with_name("sep_flare_v1.json")
+
+
+def flare_probability(flux: float, dur_min, model: dict) -> float:
+    dur = dur_min if dur_min and dur_min > 0 else model["default_dur_min"]
+    x = {"log_flux": math.log10(flux), "log_dur": math.log10(min(max(dur, 1.0), 720.0))}
+    z = model["intercept"] + sum(c * (x[f] - m) / s for f, m, s, c in
+                                 zip(model["features"], model["mean"], model["scale"], model["coef"]))
+    return 1 / (1 + math.exp(-z)) if z >= 0 else math.exp(z) / (1 + math.exp(z))
+
+
+def predict_flares(rows: list, model: dict, now: datetime, seen: set) -> list[dict]:
+    out = []
+    for r in rows:
+        flux, peak, begin, end = _num(r.get("max_xrlong")), r.get("max_time"), r.get("begin_time"), r.get("end_time")
+        if not (flux and peak and end) or flux < model["min_flux"]:
+            continue
+        key = (f"FLR-{peak}", model["version"])
+        if key in seen:
+            continue
+        dur = (_parse(end) - _parse(begin)).total_seconds() / 60 if begin else None
+        out.append({"id": key[0], "model_version": model["version"], "predicted_at": _iso(now),
+                    "inputs": {"t0": _iso(_parse(peak)), "speed": None, "flux": flux, "dur_min": dur},
+                    "p": {"sep24": round(flare_probability(flux, dur, model), 6)}})
+        seen.add(key)
+    return out
