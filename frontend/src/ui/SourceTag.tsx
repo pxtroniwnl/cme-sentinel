@@ -5,7 +5,7 @@ import { SOURCES, type SourceId } from "../lib/provenance";
 
 const POP_W = 300;
 
-export default function SourceTag({ id }: { id: SourceId }) {
+export default function SourceTag({ id, compact }: { id: SourceId; compact?: boolean }) {
   const t = useT();
   const src = SOURCES[id];
   const [pos, setPos] = useState<{ left: number; top: number; up: boolean } | null>(null);
@@ -54,14 +54,14 @@ export default function SourceTag({ id }: { id: SourceId }) {
       <button
         ref={btn}
         type="button"
-        className={`src-tag src-${src.kinds[0]}`}
+        className={`src-tag src-${src.kinds[0]}${compact ? " compact" : ""}`}
         aria-expanded={!!pos}
         aria-controls={pos ? popId : undefined}
         aria-label={t("srcTitle", { name: k("name") })}
         onClick={toggle}
       >
         <i aria-hidden="true" />
-        {src.label} · {kinds}
+        {compact ? src.label : `${src.label} · ${kinds}`}
       </button>
       {pos &&
         createPortal(

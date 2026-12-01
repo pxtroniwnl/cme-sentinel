@@ -34,6 +34,9 @@ const NEAR_DIST_SQ = 4e12; // 2,000 km squared
 const KEEP_DIST_SQ = 6.25e12; // 2,500 km squared
 const RANK_EVERY_MS = 150;
 const FADE_MS = 250;
+const PULSE_MS = 1600;
+const STILL = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pulseColor = Color.WHITE.clone();
 const LABEL_DIST_SQ = 2.25e12; // 1,500 km squared
 
 export function modelUrlFor(obj: CatalogObject): string {
@@ -169,6 +172,13 @@ export class SatelliteLayer {
       } else {
         this.items[i].show = this.pointVisible(i);
       }
+    }
+    if (this.selected !== null && !STILL) {
+      const p = this.items[this.selected];
+      const b = 0.5 + 0.5 * Math.sin((now / PULSE_MS) * Math.PI * 2);
+      p.pixelSize = SELECTED_RING_SIZE + 6 * b;
+      pulseColor.alpha = 1 - 0.65 * b;
+      p.outlineColor = pulseColor;
     }
   }
 

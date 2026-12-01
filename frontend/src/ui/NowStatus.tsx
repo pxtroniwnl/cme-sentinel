@@ -26,7 +26,7 @@ export default function NowStatus({ sw, cmes, now, titleId, loading }: Props) {
   return (
     <>
       <div aria-live="polite">
-        <h2 id={titleId} className={`now-title${waiting ? "" : ` now-${s.kind}`}`}>
+        <h2 key={waiting ? "wait" : title} id={titleId} className={`now-title${waiting ? "" : ` now-${s.kind}`}`}>
           {waiting ? t("nowLoading") : title}
         </h2>
         {!waiting && <p className="now-sub">{sub}</p>}

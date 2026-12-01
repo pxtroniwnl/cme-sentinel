@@ -171,7 +171,7 @@ export default function CmeView({ viewer, layer, left }: Props) {
         <aside className="panel cme-panel" aria-labelledby="cme-title">
           <header>
             <h2 id="cme-title" className="panel-title">{t("cmeTitle")}</h2>
-            {!active && want ? <span className="cme-src">{t("cmeLoading")}</span> : !active && data && !data.ok ? <span className="cme-src">{t("cmeError")}</span> : <SourceTag id="donki" />}
+            {!active && want ? <span className="cme-src">{t("cmeLoading")}</span> : !active && data && !data.ok ? <span className="cme-src">{t("cmeError")}</span> : <SourceTag id="donki" compact />}
           </header>
           <p className="cme-intro">{t("cmeIntro")}</p>
           {selected && (

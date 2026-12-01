@@ -606,3 +606,21 @@ html, body, #root { margin: 0; min-height: 100%; background: var(--bg); }
 .now-risks dt { flex: 1; min-width: 0; }
 .now-risks dd { flex: none; }
 .src-tag { white-space: normal; text-align: left; }
+
+.hud .left-col > *, .hud .side > *, .hud .viewbar { animation: panel-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.hud .left-col > :nth-child(2) { animation-delay: 0.08s; }
+.hud .side > * { animation-delay: 0.14s; }
+.hud .viewbar { animation-delay: 0.05s; }
+@keyframes panel-in { from { opacity: 0; translate: 0 12px; } }
+.now-title { animation: title-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+@keyframes title-in { from { opacity: 0; translate: 0 6px; filter: blur(3px); } }
+.tc-live.on i, .state.live i { animation: live-pulse 2s ease-out infinite; }
+@keyframes live-pulse { from { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55); } to { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); } }
+.tc-tick { transition: transform 0.3s, box-shadow 0.3s; }
+.tc-tick.near { transform: scaleY(1.45); box-shadow: 0 0 8px #fff9; }
+.tc-tick.is-earth.near { box-shadow: 0 0 10px var(--yellow); }
+@media (prefers-reduced-motion: reduce) {
+  .hud .left-col > *, .hud .side > *, .hud .viewbar, .now-title, .tc-live.on i, .state.live i { animation: none; }
+  .tc-tick { transition: none; }
+}
+.src-tag.compact { white-space: nowrap; flex: none; }
