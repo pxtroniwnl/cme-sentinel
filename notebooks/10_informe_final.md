@@ -100,10 +100,13 @@ Sigue siendo un ranking posterior al análisis de la CME, no una alerta temprana
 
 Cumple 2 de los 3 criterios (≥ 50 % avisados antes y mejor que SWPC; no cumple el de falsas alarmas ≤ v2). Por eso queda en modo sombra (`sep-flare-v1`) y no se muestra en la web.
 
+**Más datos no ayudan.** Se sumó el ciclo 23 (1996–2009, reportes de NOAA y lista oficial de eventos de protones): de 30 a 101 positivas de entrenamiento. Los coeficientes casi no cambian y en prueba el resultado es el mismo (23 de 39 avisados antes, ~80 falsas alarmas al año). El modelo rápido está limitado por la **información** (solo clase y duración), no por la cantidad de ejemplos. Para bajar las falsas alarmas hace falta información nueva en tiempo real: la ubicación de DONKI en una segunda pasada, ráfagas de radio tipo II o la confirmación con la CME.
+
 ## Próximos pasos
 
 1. Recalibrar con 2023–2026 en modo sombra (Platt o isotónica) y repetir la evaluación con 2027, incluida la alerta por fulguración: si mantiene ≥ 50 % de eventos avisados antes con falsas alarmas comparables a v2, se publica como alerta temprana que v2 confirma al llegar la CME.
-2. Mejorar la atribución combinando la regla con los enlaces de DONKI, o con una ventana que dependa de la conexión.
-3. Ampliar con el catálogo CDAW/LASCO (ciclo 23) para duplicar los eventos.
-4. Probar el fondo de protones relativo (+0,02 de TSS en validación y +0,04 en prueba, no significativo aún).
-5. Corte geomagnético dependiente de Kp/Dst en la etapa 2.
+2. Alerta por fulguración en dos pasadas: alerta rápida con el feed de SWPC y recálculo con la ubicación cuando DONKI publica la fulguración. Buscar una fuente en tiempo real de ráfagas de radio tipo II.
+3. Mejorar la atribución combinando la regla con los enlaces de DONKI, o con una ventana que dependa de la conexión.
+4. Ampliar v2 con el catálogo CDAW/LASCO (ciclo 23) solo si el problema es la cantidad de datos; en la alerta por fulguración no lo fue.
+5. Probar el fondo de protones relativo (+0,02 de TSS en validación y +0,04 en prueba, no significativo aún).
+6. Corte geomagnético dependiente de Kp/Dst en la etapa 2.

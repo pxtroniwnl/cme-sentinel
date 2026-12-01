@@ -144,6 +144,7 @@ def test_write_cases(tmp_path):
     assert saved == r and saved["generated_at"] == "2026-10-26T12:00:00Z"
     assert [c["id"] for c in saved["cases"]] == [c["id"] for c in cases.CASES]
     assert all(len(c["cmes"]) == 3 and c["storms"] and c["summary_es"] and c["summary_en"] for c in saved["cases"])
+    assert all("sep_risk" in m for c in saved["cases"] for m in c["cmes"])
 
 
 def test_cases_cli_source_down(tmp_path, monkeypatch):
