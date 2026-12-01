@@ -64,7 +64,11 @@ const sunToEarthAt = (ms: number): Vec => {
   return [-s.x, -s.y, -s.z];
 };
 
+const IMPACT_BEFORE_MS = 3 * 3600_000;
+const IMPACT_AFTER_MS = 6 * 3600_000;
+
 export class CmeLayer {
+  private readonly still = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   readonly changed = new Event();
   mode: ViewMode = "earth";
   arrivalText: (arrival: number, t: number) => string = () => "";
@@ -98,8 +102,17 @@ export class CmeLayer {
     viewer.container.appendChild(this.tags);
     this.offTags = viewer.scene.postRender.addEventListener(() => this.updateTags());
     const sunPos = new CallbackProperty((time) => (this.frame(time!), this.sunF), false);
+    const sunView = new DistanceDisplayCondition(5e9, Number.POSITIVE_INFINITY);
     this.sun = viewer.entities.add({
       position: sunPos as never,
+      point: {
+        pixelSize: new CallbackProperty(() => 12 + 3 * this.breath(5200), false),
+        color: YELLOW.withAlpha(0.95),
+        outlineColor: new CallbackProperty(() => YELLOW.withAlpha(0.18 + 0.12 * this.breath(5200)), false),
+        outlineWidth: new CallbackProperty(() => 7 + 6 * this.breath(5200), false),
+        disableDepthTestDistance: Number.POSITIVE_INFINITY,
+        distanceDisplayCondition: sunView,
+      },
       label: {
         text: "",
         font: FONT,
@@ -113,7 +126,14 @@ export class CmeLayer {
     const far = new DistanceDisplayCondition(5e7, Number.POSITIVE_INFINITY);
     this.earth = viewer.entities.add({
       position: Cartesian3.ZERO,
-      point: { pixelSize: 7, color: EARTH, outlineColor: Color.WHITE, outlineWidth: 1, disableDepthTestDistance: Number.POSITIVE_INFINITY, distanceDisplayCondition: far },
+      point: {
+        pixelSize: new CallbackProperty(() => (this.impact() ? 7 + 9 * this.breath(1400) : 7), false),
+        color: EARTH,
+        outlineColor: new CallbackProperty(() => (this.impact() ? YELLOW.withAlpha(0.35 + 0.45 * this.breath(1400)) : Color.WHITE), false),
+        outlineWidth: new CallbackProperty(() => (this.impact() ? 2 + 4 * this.breath(1400) : 1), false),
+        disableDepthTestDistance: Number.POSITIVE_INFINITY,
+        distanceDisplayCondition: far,
+      },
       label: {
         text: "",
         font: FONT,
@@ -125,6 +145,14 @@ export class CmeLayer {
         distanceDisplayCondition: far,
       },
     });
+  }
+
+  private breath(periodMs: number): number {
+    return this.still ? 0.5 : 0.5 + 0.5 * Math.sin((performance.now() / periodMs) * Math.PI * 2);
+  }
+
+  private impact(): boolean {
+    return this.items.some((it) => it.on && it.arrival !== null && this.tMs >= it.arrival - IMPACT_BEFORE_MS && this.tMs <= it.arrival + IMPACT_AFTER_MS);
   }
 
   setLabels(sun: string, earth: string): void {
@@ -251,7 +279,8 @@ export class CmeLayer {
       f.show = it.on;
       if (!it.on) continue;
       Matrix4.fromTranslationQuaternionRotationScale(it.line[0], it.q, it.radii, f.modelMatrix);
-      Color.clone(it.fill, (f.appearance as MaterialAppearance).material.uniforms.color);
+      const c = Color.clone(it.fill, (f.appearance as MaterialAppearance).material.uniforms.color);
+      c.alpha = it.fill.alpha * (0.8 + 0.4 * this.breath(2600 + (it.arrival ?? 0) % 900));
     }
   }
 

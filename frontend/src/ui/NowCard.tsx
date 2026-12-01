@@ -1,20 +1,26 @@
 import { useId, useState } from "react";
 import type { Viewer } from "cesium";
-import type { Catalog, CmeEvent, FeaturedCase } from "../data/types";
+import type { Catalog, CmeEvent, FeaturedCase, SpaceWeatherPayload } from "../data/types";
 import { setClock } from "../globe/useClock";
 import { useLang, useT, type Messages } from "../i18n";
 import NowStatus from "./NowStatus";
 import SpaceWeatherPanel from "./SpaceWeatherPanel";
-import { useSpaceWeather } from "./useSpaceWeather";
 
 const PAST_MS = 6 * 3.6e6;
 
-type Props = { catalog: Catalog; cmes: CmeEvent[]; viewer: Viewer; clockT: number; active: FeaturedCase | null };
+type Props = {
+  catalog: Catalog;
+  cmes: CmeEvent[];
+  viewer: Viewer;
+  clockT: number;
+  active: FeaturedCase | null;
+  sw: SpaceWeatherPayload | null;
+  now: Date;
+};
 
-export default function NowCard({ catalog, cmes, viewer, clockT, active }: Props) {
+export default function NowCard({ catalog, cmes, viewer, clockT, active, sw, now }: Props) {
   const t = useT();
   const [lang] = useLang();
-  const { sw, now } = useSpaceWeather();
   const [open, setOpen] = useState(false);
   const titleId = useId();
   const bodyId = useId();

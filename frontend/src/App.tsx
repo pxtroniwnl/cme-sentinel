@@ -4,7 +4,9 @@ import { JulianDate, ScreenSpaceEventHandler, ScreenSpaceEventType, type Viewer 
 import { createViewer } from "./globe/createViewer";
 import { SatelliteLayer } from "./globe/satelliteLayer";
 import { CmeLayer } from "./globe/cmeLayer";
+import { AuroraLayer } from "./globe/aurora";
 import { Inspector } from "./globe/inspector";
+import { OrbitTrail } from "./globe/orbitTrail";
 import { modelFor } from "./globe/models";
 import { parseSat } from "./lib/route";
 import CmeView from "./ui/CmeView";
@@ -18,6 +20,7 @@ import SatelliteCard from "./ui/SatelliteCard";
 import TopBar from "./ui/TopBar";
 import Help from "./ui/Help";
 import NowCard from "./ui/NowCard";
+import { useSpaceWeather } from "./ui/useSpaceWeather";
 
 const noFilters = (): Filters => ({
   regimes: new Set(),
@@ -39,6 +42,9 @@ export default function App() {
   const objsRef = useRef<Catalog["objects"]>([]);
   const [cme, setCme] = useState<{ viewer: Viewer; layer: CmeLayer } | null>(null);
   const cmeRef = useRef<CmeLayer | null>(null);
+  const auroraRef = useRef<AuroraLayer | null>(null);
+  const trailRef = useRef<OrbitTrail | null>(null);
+  const { sw, now } = useSpaceWeather();
   const [failed, setFailed] = useState(false);
   const [cat, setCat] = useState<Catalog | null>(null);
   const [filters, setFilters] = useState<Filters>(noFilters);
@@ -50,6 +56,7 @@ export default function App() {
     if (!layer || !inspector) return;
     layer.setSelected(i);
     setSelected(i);
+    trailRef.current?.set(i === null ? null : objsRef.current[i]);
     if (i === null) {
       layer.setInspected(null);
       inspector.clear();
@@ -67,6 +74,10 @@ export default function App() {
     const inspector = new Inspector(viewer);
     inspectorRef.current = inspector;
     cmeRef.current = cmeLayer;
+    const aurora = new AuroraLayer(viewer);
+    auroraRef.current = aurora;
+    trailRef.current = new OrbitTrail(viewer);
+    const offMode = cmeLayer.changed.addEventListener((m: string) => aurora.setVisible(m === "earth"));
     setCme({ viewer, layer: cmeLayer });
     let worker: Worker | null = null;
     let layer: SatelliteLayer | null = null;
@@ -131,10 +142,19 @@ export default function App() {
       inspectorRef.current = null;
       viewerRef.current = null;
       cmeRef.current = null;
+      offMode();
+      aurora.destroy();
+      auroraRef.current = null;
+      trailRef.current?.destroy();
+      trailRef.current = null;
       cmeLayer.destroy();
       viewer.destroy();
     };
   }, [select]);
+
+  useEffect(() => {
+    auroraRef.current?.setKp(sw?.latest.kp ?? null);
+  }, [sw]);
 
   const mask = useMemo(() => (cat ? applyFilters(cat.objects, filters) : null), [cat, filters]);
   const count = useMemo(() => (mask ? mask.reduce((a, b) => a + b, 0) : 0), [mask]);
@@ -181,7 +201,7 @@ export default function App() {
             left={(ctx) =>
               cat && (
                 <>
-                  <NowCard catalog={cat} viewer={cme.viewer} {...ctx} />
+                  <NowCard catalog={cat} viewer={cme.viewer} sw={sw} now={now} {...ctx} />
                   {facets && <FilterPanel filters={filters} onChange={setFilters} count={count} {...facets} />}
                 </>
               )

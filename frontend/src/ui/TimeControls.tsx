@@ -60,7 +60,7 @@ export default function TimeControls({ viewer, cmes, range, selected, onPick, ap
                 <button
                   key={m.id}
                   type="button"
-                  className={`tc-tick${m.earth_directed ? " is-earth" : ""}${m.id === selected ? " sel" : ""}`}
+                  className={`tc-tick${m.earth_directed ? " is-earth" : ""}${m.id === selected ? " sel" : ""}${head !== null && Math.abs(pos(at) - head) < 1.2 ? " near" : ""}`}
                   style={{ left: `${pos(at)}%` }}
                   title={`CME ${iso(at).slice(0, 16).replace("T", " ")} UTC${m.speed ? ` · ${Math.round(m.speed)} km/s` : ""}`}
                   aria-label={`CME ${iso(at).slice(0, 16).replace("T", " ")} UTC`}
