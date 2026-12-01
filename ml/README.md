@@ -10,9 +10,10 @@ Investigación causal **CME → evento de protones solares (SEP) → exposición
 ```bash
 cd ml
 uv sync
-uv run pytest                                   # 31 tests
+uv run pytest                                   # 33 tests
 uv run python -m cmeimpact.pipeline             # descarga lo que falte y ejecuta los notebooks en orden
 uv run python -m cmeimpact.pipeline 06_modelo   # solo algunos notebooks
+uv run python -m cmeimpact.export               # reexporta sep_v2.json y sep_flare_v1.json al backend
 ```
 
 La primera ejecución baja ~1,3 GB (GOES, OMNI, DONKI, SWPC) y tarda del orden de una hora. Las descargas son idempotentes: si el archivo crudo existe, no se vuelve a pedir.
@@ -32,6 +33,7 @@ La primera ejecución baja ~1,3 GB (GOES, OMNI, DONKI, SWPC) y tarda del orden d
 | 09 | `09_validacion_anomalias` | NCEI, TDRS-1 y Flying Laptop | SEU ×2,2 con ≥10 pfu (TDRS-1, p = 7·10⁻⁵⁹) |
 | 10 | `10_informe_final.md` | Informe de una página | Veredicto y criterios del §7 del plan |
 | 11 | `11_validacion_produccion` | Métricas clásicas, pronóstico oficial de SWPC y anticipación | Mejor que SWPC en MCC, F1 y PR-AUC, pero 27 de 38 eventos empiezan antes de tener la predicción |
+| 12 | `12_alerta_fulguracion` | Alerta disparada por fulguración (catálogo NOAA) y anticipación estricta por evento | La alerta rápida sin ubicación avisa antes 23 de 39 eventos (v2: 14; SWPC: 6) con ~80 falsas alarmas al año (v2: ~61). Queda en modo sombra |
 
 ## Paquete `src/cmeimpact/`
 
@@ -48,7 +50,9 @@ La primera ejecución baja ~1,3 GB (GOES, OMNI, DONKI, SWPC) y tarda del orden d
 | `stats.py` | Tasas por intervalo con intervalo de Wilson |
 | `evaluate.py` | TSS, HSS, POD, FAR, PR-AUC, Brier, BSS, precisión, F1, especificidad, MCC, ROC-AUC; bootstrap por bloques mensuales; diferencias pareadas; validación dejando un año fuera; universo de modelado |
 | `models.py` | Réplica de v1 con Platt, diseño de la logística v2, boosting monótono (`FINAL_GBM`) |
-| `swpc.py` | Reportes diarios RSGA de SWPC y probabilidad oficial de protones antes y después de cada CME |
+| `swpc.py` | Reportes diarios de NOAA (RSGA, eventos y regiones) y probabilidad oficial de protones antes y después de cada CME |
+| `flare_alert.py` | Catálogo de fulguraciones ≥M1 de NOAA con ubicación, disponibilidad real (DONKI), etiqueta, diseños y anticipación por evento |
+| `export.py` | Ajusta y exporta al backend la logística v2 en tiempo real (`sep_v2.json`) y la alerta por fulguración (`sep_flare_v1.json`) |
 | `exposure.py` | Catálogo de CelesTrak (vía `sentinel.catalog`), propagación kepleriana, capas L dipolares, exposición y nivel de riesgo |
 | `anomalies.py` | Cargadores de NCEI y Flying Laptop, épocas superpuestas y razón de tasas |
 | `pipeline.py` | Un comando: descargas y ejecución de los notebooks |
@@ -57,8 +61,8 @@ La primera ejecución baja ~1,3 GB (GOES, OMNI, DONKI, SWPC) y tarda del orden d
 
 | Carpeta | En git | Contenido |
 |---|---|---|
-| `raw/` | no | Crudos tal como llegan (DONKI, OMNI, GOES, NOAA SEP, SWPC RSGA, CelesTrak, Flying Laptop). Nunca se editan |
-| `processed/` | no | `protons_5m.parquet`, `sep_events.parquet`, `dataset_sep_v2.parquet` y predicciones de los notebooks 05 y 06 |
+| `raw/` | no | Crudos tal como llegan (DONKI, OMNI, GOES, NOAA SEP, SWPC RSGA, eventos y regiones, CelesTrak, Flying Laptop). Nunca se editan |
+| `processed/` | no | `protons_5m.parquet`, `sep_events.parquet`, `dataset_sep_v2.parquet`, `flares_m.parquet` y predicciones de los notebooks 05 y 06 |
 | `external/ngdc_anomalies/` | sí | Anomalías de NCEI (`anom5j.xls`, `tdrs5j.xls`) |
 
 ## Reglas

@@ -80,9 +80,29 @@ v2 discrimina mejor que SWPC (MCC +0,13 sobre SWPC después, significativo; ROC-
 
 **Veredicto:** no es válido como alerta temprana operativa. Sí es útil como ranking de riesgo posterior a la CME (bajo/medio/alto). Para producción como alerta haría falta una entrada más rápida (velocidades automáticas de coronógrafo, o un disparo por fulguración) y volver a medir con anticipación estricta.
 
+## En producción (diciembre de 2026)
+
+**v2 en la web como nivel de riesgo.** Se reentrenó la logística v2 solo con datos que existen en tiempo real: la fulguración automática de DONKI, la longitud de la CME y un viento fijo de 400 km/s. En validación rinde igual que el modelo final (TSS 0,76 contra 0,74). En prueba queda en TSS 0,71 y PR-AUC 0,49, contra 0,74 y 0,51; ese periodo ya se había mirado, así que sirve como control y no como evaluación limpia. Se muestra en la tarjeta de cada CME como bajo, medio o alto, sin porcentaje:
+
+| Nivel (umbral elegido en 2010–2022) | CMEs de prueba | Con evento | Tasa |
+|---|---|---|---|
+| Alto (p ≥ 0,106: 1 de cada 3 alertas acierta en validación) | 98 | 26 de 38 | 26 % |
+| Medio (p ≥ 0,029: umbral de TSS) | 185 | 3 | 1,6 % |
+| Bajo | 4 896 | 9 | 0,2 % |
+
+Sigue siendo un ranking posterior al análisis de la CME, no una alerta temprana. El backend lo calcula con stdlib (`backend/src/sentinel/sep.py`, paridad con sklearn testeada) y el modo sombra lo registra como `sep-v2-rt`.
+
+**Alerta por fulguración (notebook 12), en modo sombra.** La fulguración de rayos X se ve en minutos, mucho antes que el análisis de la CME. Con un catálogo completo de fulguraciones ≥M1 de NOAA (DONKI está incompleto antes de 2014):
+- Una alerta rápida sin ubicación (clase y duración, disponible al terminar la fulguración) avisa **antes del inicio 23 de 39 eventos** de prueba (59 %, mediana 4,4 h), contra 14 de v2 (+9, IC 95 % [+2; +16]) y 6 de SWPC.
+- La pagan con **~80 falsas alarmas al año**, contra ~61 de v2. Con la ubicación de DONKI llega tarde: DONKI tarda horas en publicar las fulguraciones de los eventos.
+- Techo físico: solo 63 de los 89 eventos tienen una fulguración ≥M1 en las 24 h previas.
+- La fuente rápida se eligió después de ver la prueba, así que hay que confirmarla con datos nuevos.
+
+Cumple 2 de los 3 criterios (≥ 50 % avisados antes y mejor que SWPC; no cumple el de falsas alarmas ≤ v2). Por eso queda en modo sombra (`sep-flare-v1`) y no se muestra en la web.
+
 ## Próximos pasos
 
-1. Recalibrar con 2023–2026 en modo sombra (Platt o isotónica) y repetir la evaluación con 2027.
+1. Recalibrar con 2023–2026 en modo sombra (Platt o isotónica) y repetir la evaluación con 2027, incluida la alerta por fulguración: si mantiene ≥ 50 % de eventos avisados antes con falsas alarmas comparables a v2, se publica como alerta temprana que v2 confirma al llegar la CME.
 2. Mejorar la atribución combinando la regla con los enlaces de DONKI, o con una ventana que dependa de la conexión.
 3. Ampliar con el catálogo CDAW/LASCO (ciclo 23) para duplicar los eventos.
 4. Probar el fondo de protones relativo (+0,02 de TSS en validación y +0,04 en prueba, no significativo aún).
