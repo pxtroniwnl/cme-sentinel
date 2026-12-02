@@ -39,6 +39,12 @@
     -1.0291271701885396
   ],
   "intercept": -4.868158613917121,
+  "calibration": {
+    "method": "platt",
+    "coef": 1.070733827483011,
+    "intercept": -0.5123837385375775,
+    "fitted_on": "2023-01-01..2025-01-01"
+  },
   "universe": {
     "speed": 500.0,
     "half_angle": 20.0

@@ -51,3 +51,19 @@ def test_attribute_fastest_candidate_and_flags():
     assert out["y"].to_dict() == {"a": 0, "b": 0, "c": 1, "d": 0}
     assert out["ambigua"].to_dict() == {"a": 0, "b": 1, "c": 0, "d": 0}
     assert out["evento_en_curso"].to_dict() == {"a": 0, "b": 0, "c": 0, "d": 1}
+
+
+def test_hybrid_labels_credit_the_donki_linked_cme():
+    import pandas as pd
+
+    from cmeimpact.sep import hybrid_labels
+
+    t = lambda s: pd.Timestamp(s, tz="UTC")
+    cmes = pd.DataFrame(
+        {"t0": [t("2024-01-01 00:00"), t("2024-01-02 10:00"), t("2024-02-01")], "speed": [900, 1500, 800],
+         "y": [0.0, 1.0, 1.0], "y_donki": [1, 0, 0], "evento": [pd.NA, 0, 1]},
+        index=["donki", "fast", "other"],
+    )
+    events = pd.DataFrame({"inicio": [t("2024-01-02 20:00"), t("2024-02-01 12:00")]})
+    y = hybrid_labels(cmes, events)
+    assert y.tolist() == [1.0, 0.0, 1.0]

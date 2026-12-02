@@ -111,3 +111,17 @@ def attribute(events: pd.DataFrame, cmes: pd.DataFrame, window_h: float) -> tupl
         cmes.loc[rest, "ambigua"] = 1
     cmes.loc[cmes["y"] == 1, "ambigua"] = 0
     return events, cmes
+
+
+def hybrid_labels(cmes: pd.DataFrame, events: pd.DataFrame, hours: float = 96) -> pd.Series:
+    """Rule labels, except that an event DONKI links to a CME (y_donki) is credited to the fastest linked CME
+    launched within `hours` before onset."""
+    y = cmes["y"].copy()
+    span = pd.Timedelta(hours=hours)
+    for i, e in events.iterrows():
+        cand = cmes[(cmes["y_donki"] == 1) & (cmes["t0"] < e["inicio"]) & (cmes["t0"] >= e["inicio"] - span)]
+        if cand.empty:
+            continue
+        y[cmes.index[(cmes["evento"] == i) & (cmes["y"] == 1)]] = 0
+        y[cand["speed"].idxmax()] = 1
+    return y.where(cmes["y"].notna())
