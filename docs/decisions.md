@@ -30,6 +30,12 @@ Add a new entry with every PR that changes behaviour, a model, data or the docs 
 
 ## Log
 
+### 2026-12-02 · Satellite card in the left column
+- **What:** the satellite card moved from the bottom centre to the left column, replacing the status and filter panels while it is open, with a single-column layout (380 px).
+- **Result:** checked at 1600 px on the Gannon case: the 3D model and the globe stay visible in the centre. At 390 px it is still a bottom sheet.
+- **Decision:** replace the left column rather than stack on it, so nothing overlaps.
+- **Why:** the centred card covered the satellite and its 3D model, which is what the user is looking at.
+
 ### 2026-12-02 · Fleet zones on the globe, desktop notice, repository button
 - **What:** "Show on the globe" now colours exposed satellites by zone, and opening a zone filters the globe to it. The landing and small or touch screens say the viewer is made for a computer. The repository is linked from the top bar and the hero.
 - **Result:** checked in the browser on the Nov 30 CME (Earth arrival Dec 3 12:00 UTC): the zones (GEO 570, medium/high 189, polar LEO 6,197, shielded LEO 5,862) show in their colours, and the notice appears at 390 px.

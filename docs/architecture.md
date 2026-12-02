@@ -181,7 +181,7 @@ flowchart TD
 3. CME list for the visible time window.
 4. Opening a CME shows its card: speed, direction, arrival, SEP risk, and the satellites exposed by zone. "Show on the globe" colours them by zone; opening a zone shows only that zone.
 6. On a small or touch screen the viewer shows a dismissible "made for a computer" notice (`ui/DesktopNote.tsx`, remembered in `localStorage`). The top bar links to the repository (hidden in the viewer below 700 px).
-5. Clicking a satellite opens its card: exposure over 24 h, drag, and risk now or from that CME.
+5. Clicking a satellite opens its card: exposure over 24 h, drag, and risk now or from that CME. On a computer the card takes the place of the left column (status and filters come back when it closes), so the centre stays free for the globe and the 3D model. On a small screen it stays a bottom sheet.
 
 ## 9. Real vs estimated vs modelled
 
@@ -214,6 +214,7 @@ Newest first. One line per change that touches the architecture, data, models or
 
 | Date | PR | Change |
 |---|---|---|
+| 2026-12-02 | frontend | Satellite card docked in the left column instead of the centre. |
 | 2026-12-02 | frontend | Fleet zones coloured on the globe; "made for a computer" notice on the landing and on small screens; repository button. |
 | 2026-12-02 | docs | `science-and-techniques.md` links its notebooks and the model cards. |
 | 2026-12-02 | docs | Model cards list features, importance, training data, sample rows and notebook links. |
