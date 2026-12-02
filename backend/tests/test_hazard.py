@@ -1,5 +1,4 @@
 import json
-import math
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -8,13 +7,10 @@ import pytest
 from sentinel import __main__ as cli
 from sentinel import hazard
 from sentinel.http import SourceError
-from sentinel.spaceweather import _parse
 
 FIX = Path(__file__).parent / "fixtures"
-PARITY = json.loads((FIX / "hazard_parity.json").read_text())
 SWPC = json.loads((FIX / "hazard_swpc.json").read_text())
-FEEDS = {k: SWPC[k] for k in ("kp", "f107", "flares", "electrons", "protons")}
-MODEL = hazard.load_model()
+FEEDS = {k: SWPC[k] for k in ("kp", "flares", "electrons", "protons")}
 
 
 def cme(activity_id, analyses):
@@ -25,60 +21,25 @@ def analysis(submitted, speed, lat=10.0, lon=-20.0, half=45.0):
     return {"submissionTime": submitted, "speed": speed, "latitude": lat, "longitude": lon, "halfAngle": half}
 
 
-def test_model_is_versioned_and_consistent():
-    assert MODEL["version"] == PARITY["model_version"] == "1.0.0"
-    assert set(MODEL["targets"]) == {"protons", "electrons", "kp5", "any"}
-    assert len(MODEL["trained"]["table_sha256"]) == 64
-    for spec in MODEL["targets"].values():
-        n = len(spec["features"])
-        assert n == len(spec["medians"]) == len(spec["mean"]) == len(spec["scale"]) == len(spec["coef"])
-        assert set(spec["test"]) == {"ROC-AUC", "PR-AUC", "BSS"}
 
 
-@pytest.mark.parametrize("case", PARITY["cases"], ids=lambda c: c["id"])
-def test_probabilities_match_sklearn(case):
-    for name, expected in case["p"].items():
-        assert abs(hazard.predict_target(case["features"], MODEL["targets"][name]) - expected) < 1e-9
 
 
-@pytest.mark.parametrize("case", PARITY["cases"], ids=lambda c: c["id"])
-def test_features_match_notebook(case):
-    got = hazard.features_from_inputs(case["inputs"])
-    for name, expected in case["features"].items():
-        if expected is None:
-            assert got[name] is None
-        else:
-            assert got[name] == pytest.approx(expected, abs=1e-6)
 
 
-def test_b0_meeus_reference_and_seasons():
-    assert hazard.b0_meeus(datetime(1992, 10, 13, 0, 1, tzinfo=timezone.utc)) == pytest.approx(5.99, abs=0.02)
-    assert hazard.b0_meeus(datetime(2024, 9, 8, tzinfo=timezone.utc)) == pytest.approx(7.25, abs=0.05)
-    assert hazard.b0_meeus(datetime(2024, 3, 6, tzinfo=timezone.utc)) == pytest.approx(-7.25, abs=0.05)
-    assert abs(hazard.b0_meeus(datetime(2024, 6, 6, tzinfo=timezone.utc))) < 0.5
 
 
-def test_geometry_without_direction():
-    g = hazard.geometry(datetime(2024, 5, 8, tzinfo=timezone.utc), None, 10.0, 70.0)
-    assert g == {"ang_tierra": None, "solapamiento": None, "ancha_60": 1.0}
 
 
-def test_union_is_never_below_a_mechanism():
-    spec = {"features": ["speed"], "medians": [0.0], "mean": [0.0], "scale": [1.0], "coef": [0.0],
-            "platt_coef": 1.0}
-    model = {"targets": {"protons": {**spec, "intercept": 2.0, "platt_intercept": 0.0},
-                         "electrons": {**spec, "intercept": -2.0, "platt_intercept": 0.0},
-                         "kp5": {**spec, "intercept": -2.0, "platt_intercept": 0.0},
-                         "any": {**spec, "intercept": -1.0, "platt_intercept": 0.0}}}
-    p = hazard.predict({"speed": 1.0}, model)
-    assert p["any"] == pytest.approx(p["protons"])
-    assert p["any"] > 0.8
 
 
-def test_missing_features_use_training_medians():
-    spec = MODEL["targets"]["kp5"]
-    medians = dict(zip(spec["features"], spec["medians"]))
-    assert hazard.predict_target({}, spec) == pytest.approx(hazard.predict_target(medians, spec))
+
+
+
+
+
+
+
 
 
 def test_first_analysis_is_earliest_submission():
@@ -89,23 +50,10 @@ def test_first_analysis_is_earliest_submission():
     assert hazard.first_analysis(cme("x", [])) is None
 
 
-def test_inputs_from_recorded_swpc_feeds():
-    raw = cme("2026-10-30T12:00:00-CME-001", [analysis("2026-10-30T15:00Z", 800.0, lat=999.0)])
-    x = hazard.inputs_for_cme(raw, FEEDS)
-    assert x["t0"] == "2026-10-30T12:00:00Z"
-    assert x["analysis_submitted"] == "2026-10-30T15:00:00Z"
-    assert x["lat"] is None and x["lon"] == -20.0
-    assert x["kp_max_ayer"] == 2.33
-    assert x["f107_90d"] == 111.0
-    assert x["e2_log_ayer"] == pytest.approx(math.log10(40400584.52), abs=1e-6)
-    assert x["flare_auto"] == hazard.FLARE_FLOOR
 
 
-def test_flare_association_uses_three_hours_before_onset():
-    peak = _parse("2026-10-26T18:40:00Z")
-    assert hazard.flare_auto(FEEDS["flares"], peak) == pytest.approx(math.log10(2.8671595e-6), abs=1e-6)
-    assert hazard.flare_auto(FEEDS["flares"], _parse("2026-10-26T21:41:00Z")) < math.log10(2.8671595e-6)
-    assert hazard.flare_auto(FEEDS["flares"], _parse("2026-10-26T18:39:00Z")) < math.log10(2.8671595e-6)
+
+
 
 
 def test_observe_only_keeps_complete_days():
@@ -212,10 +160,8 @@ def test_cli_predict_observe_score(tmp_path, monkeypatch):
     assert cli.main(args) == 0
     assert cli.main(args) == 0
     rows = hazard.read_jsonl(log)
-    assert [r["model_version"] for r in rows] == ["1.0.0", "sep-v2-rt"]
-    assert rows[1]["inputs"]["flare_log_peak"] == -4.0 and 0 < rows[1]["p"]["sep24"] < 1
-    assert set(rows[0]["p"]) == {"protons", "electrons", "kp5", "any"}
-    assert rows[0]["p"]["any"] >= max(rows[0]["p"][k] for k in hazard.TARGETS)
+    assert [r["model_version"] for r in rows] == ["sep-v2-rt"]
+    assert rows[0]["inputs"]["flare_log_peak"] == -4.0 and 0 < rows[0]["p"]["sep24"] < 1
 
     assert cli.main(["hazard", "observe", "--obs", str(obs)]) == 0
     assert len(hazard.read_jsonl(obs)) >= 3
@@ -228,8 +174,8 @@ def test_cli_predict_observe_score(tmp_path, monkeypatch):
     assert cli.main(score) == 0
     assert cli.main(score) == 0
     scored = hazard.read_jsonl(out)
-    assert len(scored) == 2 and set(scored[0]["observed"]) == {"protons", "electrons", "kp5", "any", "sep24"}
-    assert "1.0.0" in json.loads(met.read_text())["by_version"]
+    assert len(scored) == 1 and set(scored[0]["observed"]) == {"protons", "electrons", "kp5", "any", "sep24"}
+    assert "sep-v2-rt" in json.loads(met.read_text())["by_version"]
 
 
 def test_cli_predict_reports_source_errors(tmp_path, monkeypatch, capsys):
@@ -239,3 +185,10 @@ def test_cli_predict_reports_source_errors(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(hazard, "fetch_cmes", down)
     assert cli.main(["hazard", "predict", "--log", str(tmp_path / "p.jsonl")]) == 1
     assert "DONKI caído" in capsys.readouterr().err
+
+
+def test_drift_flags_only_with_enough_data_and_large_miscalibration():
+    assert hazard.drift(0.05, 0.01, 500, 5) == {"calibration_ratio": 5.0, "drift": True}
+    assert hazard.drift(0.012, 0.01, 500, 5)["drift"] is False
+    assert hazard.drift(0.05, 0.01, 50, 5)["drift"] is False
+    assert hazard.drift(0.05, 0.0, 500, 0) == {"calibration_ratio": None, "drift": False}

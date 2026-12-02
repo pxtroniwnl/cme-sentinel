@@ -35,9 +35,9 @@ The research question is whether historical data can show that CMEs really affec
                  frontend/ (Vite + React + CesiumJS): landing page + 3D viewer
                  SGP4 propagation runs in a Web Worker (satellite.js)
 
-  backend/data/models/hazard-v1.json, src/sentinel/sep_v2.json, sep_flare_v1.json
+  backend/src/sentinel/sep_v2.json, sep_flare_v1.json, sep_flare_loc_v1.json
                                           │
-  GitHub Actions (daily, shadow.yml) ──▶ hazard.py + sep.py: DONKI first analysis and
+  GitHub Actions (daily, shadow.yml) ──▶ sep.py + hazard.py: DONKI first analysis and
                                           flares, SWPC Kp, F10.7, X-ray flares, GOES
                                           electrons/protons
                                           │
@@ -51,7 +51,7 @@ The research question is whether historical data can show that CMEs really affec
 - **Slow data** (the satellite catalog, about 17k objects) is generated during the build. A daily Vercel cron calls `api/refresh.py`, which fires a deploy hook and rebuilds the catalog. If CelesTrak is down, the build fails and the previous deployment keeps serving.
 - **Curated cases** (Gannon 2024, Starlink 2022 and others) are fetched once from DONKI with `python -m sentinel cases --out backend/data/cases.json`, committed, and copied into `frontend/public/data/` at build time.
 - **Freshness is visible.** Every source reports `ok`, `fetched_at` and `latest_sample`, and the UI marks stale data instead of calling it "live".
-- **Shadow mode.** `hazard.py` evaluates the exported CME hazard model in pure Python (parity with scikit-learn is tested). A daily GitHub Actions job (`.github/workflows/shadow.yml`) predicts every new CME, archives the observed SWPC conditions and scores each prediction once its label windows close. Everything is appended to the `shadow-log` branch. The v1 model did not beat the official SWPC forecast in offline evaluation, so it is not shown on the site. Shadow mode also logs the SEP v2 model (`sep-v2-rt`) and the flare-triggered early warning (`sep-flare-v1`, every M1+ flare in the SWPC feed), each scored against a 24 h proton outcome.
+- **Shadow mode.** A daily GitHub Actions job (`.github/workflows/shadow.yml`) logs predictions of the exported models in pure Python (parity with scikit-learn is tested): SEP v2 for every new CME (`sep-v2-rt`, calibrated probability) and both passes of the flare-triggered early warning (`sep-flare-v1` for every M1+ flare in the SWPC feed, `sep-flare-v1-loc` once DONKI locates it). `hazard.py` archives the observed SWPC conditions and scores each prediction against a 24 h proton outcome once its window closes, and `metrics.json` flags calibration drift. Everything is appended to the `shadow-log` branch. The old v1 hazard model was retired in December 2026.
 - **SEP risk on the site.** `sep.py` evaluates the SEP v2 logistic model (exported from `ml/` to `backend/src/sentinel/sep_v2.json`, inside the package because Vercel excludes `backend/data/` from functions). `api/cme.py` also fetches DONKI flares and adds `sep_risk` (`low`, `medium` or `high`, never a percentage) to each CME, computed from its first DONKI analysis. If the flare source fails, `sep_risk` is `null`. It is a ranking after the CME is analysed, not an early warning: the first analysis usually arrives after the proton event has started (see `notebooks/10_informe_final.md`).
 - **3D models.** Every object has a glTF model. Well-known satellites (ISS, Hubble, Terra, Aqua, Landsat, GOES and others) use public-domain NASA models; the rest use a family archetype (Starlink, OneWeb, GNSS, Iridium, CubeSat, GEO comsat, rocket body, debris), chosen by NORAD ID, name, type and regime (`src/globe/models.ts`). Selecting an object enters inspection mode: the camera tracks the model along its real SGP4 orbit, oriented by its velocity, and it can be rotated and zoomed. A custom shader tints the body with the regime color through a `_TINT` vertex attribute, while solar arrays and antennas keep their material. `/visor?sat=<NORAD>` opens a satellite directly. The models are built by `frontend/scripts/models/build-models.mjs` (glTF Transform + meshopt); sources and licenses are in `frontend/public/models/CREDITS.md`.
 - **Science rules:**
@@ -66,10 +66,10 @@ api/            Vercel function entry points (thin: they only import backend/).
                 Vercel requires Python functions to live in a root-level api/.
 backend/        Python package `sentinel` (src layout, stdlib only at runtime)
   src/sentinel/ catalog, orbital regime, space weather, DONKI CMEs, curated cases,
-                CME hazard model (hazard.py), SEP v2 risk and flare alert (sep.py,
-                sep_v2.json, sep_flare_v1.json), CLI
+                shadow observation and scoring (hazard.py), SEP v2 risk and flare alert (sep.py,
+                sep_v2.json, sep_flare_v1.json, sep_flare_loc_v1.json), CLI
   data/         cases.json: curated CME cases, committed so they work when DONKI is down
-  data/models/  exported models (hazard-v1.json)
+  data/models/  legacy model files from the first prototype (unused)
   tests/        pytest suite with recorded fixtures
 frontend/       Vite + React + TypeScript + CesiumJS
   src/globe/    Cesium viewer, satellite layer, CME rendering, 3D models,
@@ -89,7 +89,8 @@ notebooks/      SEP v2 research notebooks 01-09 (ingestion, SEP label, dataset, 
                 12 flare-triggered early warning,
                 and 10_informe_final.md, in Spanish
 docs/           design spec, implementation plans and the ML plan (ML_PLAN.md, ML_HANDOFF.md)
-.github/        workflows: ci.yml (tests and build), shadow.yml (daily shadow mode)
+.github/        workflows: ci.yml (tests and build), shadow.yml (daily shadow mode),
+                retrain.yml (monthly retrain that opens a pull request)
 vercel.json     build, functions, cron and headers
 ```
 

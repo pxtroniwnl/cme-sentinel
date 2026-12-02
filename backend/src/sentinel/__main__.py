@@ -22,7 +22,6 @@ def main(argv=None) -> int:
     hp.add_argument("--log", required=True, type=Path)
     hp.add_argument("--days", type=int, default=3)
     hp.add_argument("--cmes-file", type=Path)
-    hp.add_argument("--model", type=Path, default=hazard.MODEL_PATH)
     ho = hs.add_parser("observe")
     ho.add_argument("--obs", required=True, type=Path)
     hc = hs.add_parser("score")
@@ -49,15 +48,13 @@ def main(argv=None) -> int:
 def run_hazard(args) -> int:
     t = utcnow()
     if args.action == "predict":
-        model = hazard.load_model(args.model)
         if args.cmes_file:
             cmes = json.loads(args.cmes_file.read_text())
         else:
             cmes = hazard.fetch_cmes(t.date() - timedelta(days=args.days), t.date())
         seen = {(r["id"], r["model_version"]) for r in hazard.read_jsonl(args.log)}
         feeds = hazard.fetch_feeds()
-        rows = hazard.predict_cmes(cmes, feeds, model, t, seen)
-        rows += sep.predict_flares(feeds.get("flares") or [], sep.load_model(sep.FLARE_MODEL_PATH), t, seen)
+        rows = sep.predict_flares(feeds.get("flares") or [], sep.load_model(sep.FLARE_MODEL_PATH), t, seen)
         try:
             flares = sep.normalize_flares(hazard.fetch_donki("FLR", t.date() - timedelta(days=args.days + 1), t.date()))
             rows += sep.predict_cmes(cmes, flares, sep.load_model(), t, seen)

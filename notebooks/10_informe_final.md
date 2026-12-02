@@ -110,6 +110,8 @@ Cumple 2 de los 3 criterios (≥ 50 % avisados antes y mejor que SWPC; no cumple
 
 **Alerta temprana en dos pasadas (notebook 12, sección 8): publicada.** La alerta rápida sale al terminar la fulguración (clase y duración) y se retira si, cuando DONKI la ubica, el modelo con conexión magnética baja de su umbral. En 2023–jul 2026 avisa antes 23 de 39 eventos (59 %, mediana 3,6 h) con 56 falsas alarmas persistentes al año, por debajo de las 61 de v2. Cumple los criterios fijados de antemano, así que la tarjeta "Ahora" la muestra como alerta temprana pendiente, confirmada o retirada. Las dos pasadas siguen registrándose en sombra.
 
+**Mantenimiento.** El modelo v1 se retiró del modo sombra. Cada mes, GitHub Actions reentrena todo (`cmeimpact.retrain`) y abre una PR con los modelos nuevos y un resumen de cambios; la PR no se fusiona sola. Las métricas de sombra marcan **deriva** cuando la probabilidad media se aleja más de ×2 de la frecuencia observada (con al menos 100 casos y 5 eventos).
+
 ## Próximos pasos
 
 1. Recalibrar con 2023–2026 en modo sombra (Platt o isotónica) y repetir la evaluación con 2027, incluida la alerta por fulguración: si mantiene ≥ 50 % de eventos avisados antes con falsas alarmas comparables a v2, se publica como alerta temprana que v2 confirma al llegar la CME.
