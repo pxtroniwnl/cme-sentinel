@@ -112,11 +112,11 @@ Cumple 2 de los 3 criterios (≥ 50 % avisados antes y mejor que SWPC; no cumple
 
 **Mantenimiento.** El modelo v1 se retiró del modo sombra. Cada mes, GitHub Actions reentrena todo (`cmeimpact.retrain`) y abre una PR con los modelos nuevos y un resumen de cambios; la PR no se fusiona sola. Las métricas de sombra marcan **deriva** cuando la probabilidad media se aleja más de ×2 de la frecuencia observada (con al menos 100 casos y 5 eventos).
 
+**Tormentas: zona expuesta y arrastre.** La ficha de cada satélite baja el corte de la zona expuesta con el Kp actual: latitud de corte 60° − 1,5°·(Kp − 2), es decir L ≥ 4 en calma y L ≥ 2,4 con Kp 9. Es una aproximación del orden de lo medido por Leske et al. (2001). El arrastre usa un modelo empírico al estilo de Jacchia (1970): temperatura exosférica según el Kp, perfil isotérmico de oxígeno y F10.7 fijo en 150. A 400 km da ×1,8 con Kp 5, ×2,6 con Kp 7 y ×6 con Kp 9 frente a un día en calma. Es del orden de lo observado en la tormenta Gannon, pero no reemplaza a NRLMSIS ni a JB2008.
+
 ## Próximos pasos
 
-1. Recalibrar con 2023–2026 en modo sombra (Platt o isotónica) y repetir la evaluación con 2027, incluida la alerta por fulguración: si mantiene ≥ 50 % de eventos avisados antes con falsas alarmas comparables a v2, se publica como alerta temprana que v2 confirma al llegar la CME.
-2. Alerta por fulguración en dos pasadas: alerta rápida con el feed de SWPC y recálculo con la ubicación cuando DONKI publica la fulguración. Buscar una fuente en tiempo real de ráfagas de radio tipo II.
-3. Mejorar la atribución combinando la regla con los enlaces de DONKI, o con una ventana que dependa de la conexión.
-4. Ampliar v2 con el catálogo CDAW/LASCO (ciclo 23) solo si el problema es la cantidad de datos; en la alerta por fulguración no lo fue.
-5. Probar el fondo de protones relativo (+0,02 de TSS en validación y +0,04 en prueba, no significativo aún).
-6. Corte geomagnético dependiente de Kp/Dst en la etapa 2.
+1. Revisar el modo sombra cuando junte ≥ 20 eventos: confirmar la calibración (y decidir si se muestran porcentajes) y la alerta en dos pasadas con datos de 2027.
+2. Intensidad y ≥100 MeV: buscar variables en tiempo real que sí informen (fondo de protones de baja energía, ráfagas de radio tipo II).
+3. Arrastre: traer F10.7 en tiempo real al backend y comparar el modelo simplificado con NRLMSIS.
+4. Ampliar v2 con el catálogo CDAW/LASCO (ciclo 23) solo si la cantidad de datos limita; hasta ahora no fue el cuello de botella.

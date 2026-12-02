@@ -28,15 +28,21 @@ export function exposureProfile(entry: SatEntry, startMs: number, hours = 24, st
   return out;
 }
 
-export function exposureFraction(ls: Float64Array): number | null {
+export function lOpen(kp: number | null | undefined): number {
+  const k = Math.min(Math.max(kp ?? 0, 0), 9);
+  const cutoffDeg = 60 - 1.5 * Math.max(k - 2, 0);
+  return 1 / Math.cos(cutoffDeg * DEG) ** 2;
+}
+
+export function exposureFraction(ls: Float64Array, open = L_OPEN): number | null {
   let valid = 0;
-  let open = 0;
+  let inside = 0;
   for (const l of ls) {
     if (Number.isNaN(l)) continue;
     valid++;
-    if (l >= L_OPEN) open++;
+    if (l >= open) inside++;
   }
-  return valid ? open / valid : null;
+  return valid ? inside / valid : null;
 }
 
 export function satelliteRisk(radiation: Level | null, fraction: number | null): Level | null {
