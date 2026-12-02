@@ -1,0 +1,39 @@
+name: retrain
+on:
+  schedule:
+    - cron: "0 7 2 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: retrain
+  cancel-in-progress: false
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Retrain models
+        working-directory: ml
+        run: |
+          uv sync
+          uv run python -m cmeimpact.retrain
+      - name: Open a pull request with the new models
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- backend/src/sentinel; then
+            echo "Sin cambios en los modelos"
+            exit 0
+          fi
+          branch="retrain/$(date -u +%F)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add backend/src/sentinel/*.json
+          git commit -m "chore(ml): monthly retrain $(date -u +%F)"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "chore(ml): monthly retrain $(date -u +%F)" --body-file ml/data/retrain_summary.md

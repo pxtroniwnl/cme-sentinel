@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import math
 import os
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -9,85 +8,19 @@ from pathlib import Path
 from sentinel.http import SourceError, get_json
 from sentinel.spaceweather import _iso, _parse
 
-MODEL_PATH = Path(__file__).resolve().parents[2] / "data" / "models" / "hazard-v1.json"
 AU_KM = 1.495978707e8
 E2_THRESHOLD = 1e8
-FLARE_FLOOR = -6.0
 TARGETS = ("protons", "electrons", "kp5")
+DRIFT_FACTOR = 2.0
+DRIFT_MIN_N = 100
+DRIFT_MIN_POSITIVES = 5
 SWPC = "https://services.swpc.noaa.gov/"
 FEEDS = {
     "kp": SWPC + "products/noaa-planetary-k-index.json",
-    "f107": SWPC + "json/f107_cm_flux.json",
     "flares": SWPC + "json/goes/primary/xray-flares-7-day.json",
     "electrons": SWPC + "json/goes/primary/integral-electrons-7-day.json",
     "protons": SWPC + "json/goes/primary/integral-protons-7-day.json",
 }
-
-
-def load_model(path: Path = MODEL_PATH) -> dict:
-    return json.loads(Path(path).read_text())
-
-
-def _sigmoid(x: float) -> float:
-    if x >= 0:
-        return 1 / (1 + math.exp(-x))
-    e = math.exp(x)
-    return e / (1 + e)
-
-
-def predict_target(features: dict, spec: dict, z_clip: float = 1e-9) -> float:
-    lin = spec["intercept"]
-    for name, med, mu, sd, c in zip(spec["features"], spec["medians"], spec["mean"], spec["scale"], spec["coef"]):
-        v = features.get(name)
-        if v is None or (isinstance(v, float) and math.isnan(v)):
-            v = med
-        lin += c * (v - mu) / sd
-    p = min(max(_sigmoid(lin), z_clip), 1 - z_clip)
-    z = math.log(p / (1 - p))
-    return _sigmoid(spec["platt_coef"] * z + spec["platt_intercept"])
-
-
-def predict(features: dict, model: dict) -> dict:
-    clip = model.get("z_clip", 1e-9)
-    out = {name: predict_target(features, spec, clip) for name, spec in model["targets"].items()}
-    if "any" in out:
-        out["any"] = max(out["any"], *(out[t] for t in TARGETS if t in out))
-    return out
-
-
-def _julian(dt: datetime) -> float:
-    return dt.timestamp() / 86400 + 2440587.5
-
-
-def b0_meeus(dt: datetime) -> float:
-    jd = _julian(dt)
-    t = (jd - 2451545.0) / 36525
-    l0 = 280.46646 + 36000.76983 * t + 0.0003032 * t ** 2
-    m = math.radians(357.52911 + 35999.05029 * t - 0.0001537 * t ** 2)
-    c = ((1.914602 - 0.004817 * t - 0.000014 * t ** 2) * math.sin(m) + (0.019993 - 0.000101 * t) * math.sin(2 * m)
-         + 0.000289 * math.sin(3 * m))
-    lam = math.radians(l0 + c - 0.00569 - 0.00478 * math.sin(math.radians(125.04 - 1934.136 * t)))
-    k = math.radians(73.6667 + 1.3958333 * (jd - 2396758.0) / 36525)
-    return math.degrees(math.asin(math.sin(lam - k) * math.sin(math.radians(7.25))))
-
-
-def geometry(t0: datetime, lat, lon, half_angle) -> dict:
-    wide = 1.0 if half_angle is not None and half_angle >= 60 else 0.0
-    if lat is None or lon is None:
-        return {"ang_tierra": None, "solapamiento": None, "ancha_60": wide}
-    b0 = math.radians(b0_meeus(t0))
-    la, lo = math.radians(lat), math.radians(lon)
-    cos = math.sin(la) * math.sin(b0) + math.cos(la) * math.cos(b0) * math.cos(lo)
-    ang = math.degrees(math.acos(min(1.0, max(-1.0, cos))))
-    return {"ang_tierra": ang, "solapamiento": None if half_angle is None else half_angle - ang, "ancha_60": wide}
-
-
-def features_from_inputs(inputs: dict) -> dict:
-    t0 = _parse(inputs["t0"])
-    out = {k: inputs.get(k) for k in ("speed", "half_angle", "lat", "lon", "kp_max_ayer", "f107_90d",
-                                      "e2_log_ayer", "flare_auto")}
-    out.update(geometry(t0, inputs.get("lat"), inputs.get("lon"), inputs.get("half_angle")))
-    return out
 
 
 def _num(v):
@@ -104,54 +37,11 @@ def _day(dt: datetime) -> date:
     return dt.astimezone(timezone.utc).date()
 
 
-def kp_max_day(kp_rows: list, day: date):
-    vals = [_num(r.get("Kp")) for r in kp_rows if _day(_parse(r["time_tag"])) == day]
-    vals = [v for v in vals if v is not None]
-    return max(vals) if vals else None
-
-
-def f107_90d(f107_rows: list, day: date):
-    rows = [(_parse(r["time_tag"]), _num(r.get("ninety_day_mean"))) for r in f107_rows]
-    rows = [(t, v) for t, v in rows if v is not None and _day(t) < day]
-    return max(rows)[1] if rows else None
-
-
-def flare_auto(flare_rows: list, t0: datetime) -> float:
-    best = None
-    for r in flare_rows:
-        t, f = r.get("max_time"), _num(r.get("max_xrlong"))
-        if t and f and f > 0 and t0 - timedelta(hours=3) <= _parse(t) <= t0:
-            best = f if best is None else max(best, f)
-    return FLARE_FLOOR if best is None else max(FLARE_FLOOR, math.log10(best))
-
-
 def e2_fluence_day(electron_rows: list, day: date):
     vals = [_num(r.get("flux")) for r in electron_rows
             if r.get("energy") == ">=2 MeV" and _day(_parse(r["time_tag"])) == day]
     vals = [v for v in vals if v is not None and v >= 0]
     return sum(vals) / len(vals) * 86400 if len(vals) > 0.25 * 288 else None
-
-
-def inputs_for_cme(cme: dict, feeds: dict) -> dict | None:
-    a = first_analysis(cme)
-    if a is None or not isinstance(cme.get("activityID"), str):
-        return None
-    t0 = _parse(cme["activityID"][:19] + "Z")
-    yesterday = _day(t0) - timedelta(days=1)
-    lat, lon = _num(a.get("latitude")), _num(a.get("longitude"))
-    e2 = e2_fluence_day(feeds.get("electrons") or [], yesterday)
-    return {
-        "t0": _iso(t0),
-        "speed": _num(a.get("speed")),
-        "half_angle": _num(a.get("halfAngle")),
-        "lat": lat if lat is not None and abs(lat) <= 90 else None,
-        "lon": lon if lon is not None and abs(lon) <= 180 else None,
-        "kp_max_ayer": kp_max_day(feeds.get("kp") or [], yesterday),
-        "f107_90d": f107_90d(feeds.get("f107") or [], _day(t0)),
-        "e2_log_ayer": math.log10(e2) if e2 else None,
-        "flare_auto": flare_auto(feeds.get("flares") or [], t0),
-        "analysis_submitted": _iso(_parse(a["submissionTime"])),
-    }
 
 
 def fetch_feeds(fetch=get_json) -> dict:
@@ -192,19 +82,6 @@ def append_jsonl(path: Path, rows: list[dict]) -> None:
     with path.open("a") as f:
         for r in rows:
             f.write(json.dumps(r, sort_keys=True) + "\n")
-
-
-def predict_cmes(cmes: list, feeds: dict, model: dict, now: datetime, seen: set) -> list[dict]:
-    out = []
-    for cme in sorted(cmes, key=lambda c: str(c.get("activityID"))):
-        inputs = inputs_for_cme(cme, feeds)
-        if inputs is None or (cme["activityID"], model["version"]) in seen:
-            continue
-        p = predict(features_from_inputs(inputs), model)
-        out.append({"id": cme["activityID"], "model_version": model["version"], "predicted_at": _iso(now),
-                    "inputs": inputs, "p": {k: round(v, 6) for k, v in p.items()}})
-        seen.add((cme["activityID"], model["version"]))
-    return out
 
 
 def observe(feeds: dict, today: date) -> list[dict]:
@@ -323,6 +200,14 @@ def average_precision(y: list[float], p: list[float]) -> float | None:
     return ap / pos
 
 
+def drift(mean_p: float, rate: float, n: int, positives: int) -> dict:
+    """Calibration-in-the-large: flags when the mean forecast is off the observed rate by more than DRIFT_FACTOR."""
+    ratio = mean_p / rate if rate > 0 else None
+    enough = n >= DRIFT_MIN_N and positives >= DRIFT_MIN_POSITIVES
+    off = ratio is not None and not 1 / DRIFT_FACTOR <= ratio <= DRIFT_FACTOR
+    return {"calibration_ratio": None if ratio is None else round(ratio, 3), "drift": bool(enough and off)}
+
+
 def metrics(scored: list[dict]) -> dict:
     out = {}
     for target in (*TARGETS, "any", "sep24"):
@@ -338,5 +223,5 @@ def metrics(scored: list[dict]) -> dict:
         out[target] = {"n": len(pairs), "positives": int(sum(y)), "brier": round(brier, 5),
                        "bss": round(1 - brier / clim, 4) if clim > 0 else None,
                        "pr_auc": None if (ap := average_precision(y, p)) is None else round(ap, 4),
-                       "mean_p": round(sum(p) / len(p), 4)}
+                       "mean_p": round(sum(p) / len(p), 4), **drift(sum(p) / len(p), rate, len(pairs), int(sum(y)))}
     return out

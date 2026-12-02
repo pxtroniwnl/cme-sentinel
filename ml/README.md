@@ -10,10 +10,11 @@ Investigación causal **CME → evento de protones solares (SEP) → exposición
 ```bash
 cd ml
 uv sync
-uv run pytest                                   # 39 tests
+uv run pytest                                   # 40 tests
 uv run python -m cmeimpact.pipeline             # descarga lo que falte y ejecuta los notebooks en orden
 uv run python -m cmeimpact.pipeline 06_modelo   # solo algunos notebooks
-uv run python -m cmeimpact.export               # reexporta sep_v2.json y sep_flare_v1.json al backend
+uv run python -m cmeimpact.export               # reexporta los modelos al backend (sep_v2, sep_flare_v1, sep_flare_loc_v1)
+uv run python -m cmeimpact.retrain              # refresca datos, reconstruye el dataset y reexporta (lo corre GitHub Actions cada mes)
 ```
 
 La primera ejecución baja ~1,3 GB (GOES, OMNI, DONKI, SWPC) y tarda del orden de una hora. Las descargas son idempotentes: si el archivo crudo existe, no se vuelve a pedir.
@@ -55,6 +56,7 @@ La primera ejecución baja ~1,3 GB (GOES, OMNI, DONKI, SWPC) y tarda del orden d
 | `swpc.py` | Reportes diarios de NOAA (RSGA, eventos y regiones) y probabilidad oficial de protones antes y después de cada CME |
 | `flare_alert.py` | Catálogo de fulguraciones ≥M1 de NOAA con ubicación, disponibilidad real (DONKI), etiqueta, diseños y anticipación por evento |
 | `intensity.py` | Validación dejando un año fuera de la regresión del pico, escala S y probabilidad de ≥100 MeV dado el pico |
+| `retrain.py` | Reentrenamiento completo y resumen de cambios para la PR mensual (`.github/workflows/retrain.yml`) |
 | `export.py` | Ajusta y exporta al backend la logística v2 en tiempo real con su calibración (`sep_v2.json`) y las dos pasadas de la alerta por fulguración (`sep_flare_v1.json`, `sep_flare_loc_v1.json`) |
 | `exposure.py` | Catálogo de CelesTrak (vía `sentinel.catalog`), propagación kepleriana, capas L dipolares, exposición y nivel de riesgo |
 | `anomalies.py` | Cargadores de NCEI y Flying Laptop, épocas superpuestas y razón de tasas |
