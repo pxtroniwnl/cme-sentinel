@@ -212,7 +212,7 @@ export default function App() {
       </TopBar>
       <DesktopNote />
       {failed && <div id="catalog-error" role="alert">{t("catalogError")}</div>}
-      <div className="hud">
+      <div className={`hud${selected !== null ? " sat-open" : ""}`}>
         {cme && (
           <CmeView
             viewer={cme.viewer}
