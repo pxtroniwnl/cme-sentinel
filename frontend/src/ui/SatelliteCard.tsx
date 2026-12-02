@@ -28,6 +28,7 @@ type Props = {
   model: ModelInfo;
   radiation: Level | null;
   kp: number | null;
+  cmeRisk?: { level: Level; kp: number | null } | null;
   positionOf: () => Cartesian3 | null;
   onClose: () => void;
 };
@@ -70,7 +71,8 @@ function Section({ title, rows }: { title: string; rows: Row[] }) {
   );
 }
 
-export default function SatelliteCard({ obj, model, radiation, kp, positionOf, onClose }: Props) {
+export default function SatelliteCard({ obj, model, radiation, kp: liveKp, cmeRisk, positionOf, onClose }: Props) {
+  const kp = cmeRisk ? cmeRisk.kp : liveKp;
   const t = useT();
   const [lang] = useLang();
   const [alt, setAlt] = useState<number | null>(null);
@@ -79,8 +81,8 @@ export default function SatelliteCard({ obj, model, radiation, kp, positionOf, o
   const profile = useMemo(() => exposureProfile(buildSatrecs([obj])[0], start), [obj, start]);
   const cutoff = lOpen(kp);
   const fraction = exposureFraction(profile, cutoff);
-  const drag = alt !== null && alt < DRAG_MAX_KM && kp !== null ? dragFactor(kp, alt) : null;
-  const risk = satelliteRisk(radiation, fraction);
+  const drag = alt !== null && alt < DRAG_MAX_KM && liveKp !== null ? dragFactor(liveKp!, alt) : null;
+  const risk = satelliteRisk(cmeRisk ? cmeRisk.level : radiation, fraction);
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"about" | "data">("about");
   const bodyId = useId();
@@ -191,7 +193,7 @@ export default function SatelliteCard({ obj, model, radiation, kp, positionOf, o
           </div>
         )}
         <div className="exp-row">
-          <span>{t("expRisk")}</span>
+          <span>{t(cmeRisk ? "expRiskCme" : "expRisk")}</span>
           <b className={`lvl${risk ? ` lvl-${risk}` : ""}`}>{risk ? t(`sepLevel_${risk}` as keyof Messages) : t("wxNone")}</b>
         </div>
         <p className="src-row">
