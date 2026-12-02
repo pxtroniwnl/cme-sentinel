@@ -74,6 +74,8 @@ Code is not done until the docs describe it. In every PR, check:
 | Pending work or known gaps | `docs/architecture.md` §10 (add, or delete when done) |
 | You find docs that no longer match the code | Fix them, or list them in `docs/architecture.md` §10 |
 
+Mermaid diagrams must render on GitHub: no `;` inside node labels or sequence messages (it ends the statement), and validate them with `mermaid.parse` before committing.
+
 ## Honest science (part of the product)
 
 - The UI says **"exposure risk"**, never "damage" or "this satellite will fail".
