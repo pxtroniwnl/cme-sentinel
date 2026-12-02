@@ -21,6 +21,7 @@
   "intercept": -4.3697019605884595,
   "min_flux": 1e-05,
   "default_dur_min": 20.0,
+  "v_wind": 400.0,
   "levels": {
     "medium": 0.038817272042970356,
     "high": 0.3532576850337481

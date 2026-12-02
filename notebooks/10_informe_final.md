@@ -108,6 +108,8 @@ Cumple 2 de los 3 criterios (≥ 50 % avisados antes y mejor que SWPC; no cumple
 
 **Atribución híbrida y calibración (notebook 14).** Si cada evento se atribuye a la CME que enlaza DONKI (cuando existe), el mismo v2 en tiempo real pasa de **TSS 0,71 a 0,81** en la prueba: parte de sus "errores" eran errores de la etiqueta. Reentrenar con esa etiqueta (v2.1) solo suma +0,009 de TSS y empeora el BSS, así que v2 se queda. La calibración de Platt ajustada en 2023–2024 sube el BSS de 0,285 a 0,319 en 2025–jul 2026. Se incorporó al modelo (sombra y API), pero la web sigue sin porcentajes: en ese periodo hay solo 8 eventos.
 
+**Alerta temprana en dos pasadas (notebook 12, sección 8): publicada.** La alerta rápida sale al terminar la fulguración (clase y duración) y se retira si, cuando DONKI la ubica, el modelo con conexión magnética baja de su umbral. En 2023–jul 2026 avisa antes 23 de 39 eventos (59 %, mediana 3,6 h) con 56 falsas alarmas persistentes al año, por debajo de las 61 de v2. Cumple los criterios fijados de antemano, así que la tarjeta "Ahora" la muestra como alerta temprana pendiente, confirmada o retirada. Las dos pasadas siguen registrándose en sombra.
+
 ## Próximos pasos
 
 1. Recalibrar con 2023–2026 en modo sombra (Platt o isotónica) y repetir la evaluación con 2027, incluida la alerta por fulguración: si mantiene ≥ 50 % de eventos avisados antes con falsas alarmas comparables a v2, se publica como alerta temprana que v2 confirma al llegar la CME.

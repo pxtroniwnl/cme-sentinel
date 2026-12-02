@@ -325,4 +325,13 @@ export const es = {
   src_exposure_what: "Modelo físico de la etapa 2: el campo magnético terrestre como un dipolo inclinado. Cada punto de la órbita cae en una capa magnética L; con L ≥ 4 los protones solares pueden entrar. Se cuenta la fracción de las 24 h que el satélite pasa ahí (órbita propagada con SGP4).",
   src_exposure_updates: "Al abrir la ficha; la L actual, cada segundo.",
   src_exposure_limit: "No modela cómo las tormentas geomagnéticas amplían la zona expuesta: en septiembre de 2017 Flying Laptop triplicó sus fallos fuera de los casquetes polares. Tampoco considera el blindaje.",
+  alertPending: "Alerta temprana: fulguración {c} a las {t}",
+  alertPendingSub: "Posible evento de protones en las próximas 24 h. Sin confirmar: falta que DONKI ubique la fulguración.",
+  alertConfirmed: "Alerta temprana confirmada: fulguración {c} a las {t}",
+  alertConfirmedSub: "Por su ubicación en el Sol, la alerta se mantiene: posible evento de protones en las próximas 24 h.",
+  alertWithdrawn: "Alerta retirada: la fulguración {c} de las {t} salió de una zona mal conectada con la Tierra.",
+  src_flareAlert_name: "Alerta temprana por fulguración",
+  src_flareAlert_what: "Modelo estadístico de este proyecto en dos pasadas. Primero, apenas termina una fulguración ≥M1 en el feed de GOES, una regresión logística con su clase y duración da la alerta. Después, cuando DONKI publica de dónde salió en el Sol, se recalcula con la conexión magnética y se mantiene o se retira.",
+  src_flareAlert_updates: "Minutos después de cada fulguración; segunda pasada 1–6 horas después.",
+  src_flareAlert_limit: "En 2023–2026 avisó antes 23 de 39 eventos, con unas 56 falsas alarmas al año que la segunda pasada no retira. Solo ~70 % de los eventos tienen una fulguración ≥M1 detrás.",
 };

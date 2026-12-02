@@ -61,6 +61,7 @@ def run_hazard(args) -> int:
         try:
             flares = sep.normalize_flares(hazard.fetch_donki("FLR", t.date() - timedelta(days=args.days + 1), t.date()))
             rows += sep.predict_cmes(cmes, flares, sep.load_model(), t, seen)
+            rows += sep.predict_flares_loc(flares, sep.load_model(sep.FLARE_LOC_MODEL_PATH), t, seen)
         except SourceError as e:
             print(f"sep-v2 omitido: {e}", file=sys.stderr)
         hazard.append_jsonl(args.log, rows)

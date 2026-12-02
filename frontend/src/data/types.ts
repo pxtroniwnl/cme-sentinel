@@ -71,6 +71,7 @@ export interface SpaceWeatherPayload {
     t_protons: string | null;
   };
   status: { g: number; s: number; storm: boolean; sep: boolean };
+  flare_alert?: FlareAlert | null;
   generated_at: string;
   sources: Record<"swpc_wind" | "swpc_mag" | "swpc_kp" | "swpc_protons", SourceStatus>;
 }
@@ -123,4 +124,14 @@ export interface FeaturedCase {
   summary_en: string;
   cmes: CmeEvent[];
   storms: Storm[];
+}
+
+export interface FlareAlert {
+  status: "pending" | "confirmed" | "withdrawn";
+  class: string | null;
+  peak: string;
+  p_fast: number;
+  p_located: number | null;
+  lon: number | null;
+  model: string;
 }

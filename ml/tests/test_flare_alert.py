@@ -54,3 +54,15 @@ def test_noaa_event_list_and_label():
     out = fa.label(fl, ev)
     assert out["y"].tolist() == [1, 0, 0] and out["ambigua"].tolist() == [0, 1, 0]
     assert (out["particion"] == "ciclo 23").all()
+
+
+def test_two_pass_counts_withdrawn_alerts_only_if_the_event_came_first():
+    events = pd.DataFrame({"inicio": [T("2024-01-02 12:00", tz="UTC"), T("2024-01-05 12:00", tz="UTC")]})
+    alerts = pd.DataFrame({
+        "t_fuente": [T("2024-01-02 06:00", tz="UTC"), T("2024-01-05 06:00", tz="UTC")],
+        "t_disponible": [T("2024-01-02 07:00", tz="UTC"), T("2024-01-05 07:00", tz="UTC")],
+        "alerta": [True, True],
+        "t_retirada": [T("2024-01-02 14:00", tz="UTC"), T("2024-01-05 09:00", tz="UTC")],
+    })
+    r = fa.lead_two_pass(events, alerts)
+    assert r["avisado_antes"].tolist() == [True, False]

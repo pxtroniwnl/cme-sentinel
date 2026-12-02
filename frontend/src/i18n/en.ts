@@ -327,4 +327,13 @@ export const en: Messages = {
   src_exposure_what: "The stage-2 physics model: Earth's magnetic field as a tilted dipole. Each point of the orbit sits on a magnetic shell L; at L ≥ 4 solar protons can get in. It counts the fraction of 24 hours the satellite spends there (orbit propagated with SGP4).",
   src_exposure_updates: "When the card opens; the current L, every second.",
   src_exposure_limit: "It does not model how geomagnetic storms widen the exposed region: in September 2017 Flying Laptop tripled its upsets outside the polar caps. It ignores shielding.",
+  alertPending: "Early alert: {c} flare at {t}",
+  alertPendingSub: "Possible proton event in the next 24 h. Unconfirmed: waiting for DONKI to locate the flare.",
+  alertConfirmed: "Early alert confirmed: {c} flare at {t}",
+  alertConfirmedSub: "Given where it erupted on the Sun, the alert stands: possible proton event in the next 24 h.",
+  alertWithdrawn: "Alert withdrawn: the {c} flare at {t} came from a region poorly connected to Earth.",
+  src_flareAlert_name: "Early flare alert",
+  src_flareAlert_what: "This project's two-pass statistical model. First, as soon as a flare of class M1 or above ends in the GOES feed, a logistic regression on its class and duration raises the alert. Then, when DONKI publishes where it erupted on the Sun, it is recomputed with the magnetic connection and kept or withdrawn.",
+  src_flareAlert_updates: "Minutes after each flare; second pass 1–6 hours later.",
+  src_flareAlert_limit: "In 2023–2026 it warned 23 of 39 events in advance, with about 56 false alarms a year that the second pass does not withdraw. Only ~70% of events have an M1+ flare behind them.",
 };

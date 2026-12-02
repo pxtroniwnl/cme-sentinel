@@ -1,4 +1,4 @@
-import type { CmeEvent, SpaceWeatherPayload } from "../data/types";
+import type { CmeEvent, FlareAlert, SpaceWeatherPayload } from "../data/types";
 import { useLang, useT, type Messages } from "../i18n";
 import { formatSample } from "../lib/freshness";
 import { nowStatus, type Level } from "../lib/status";
@@ -37,6 +37,7 @@ export default function NowStatus({ sw, cmes, now, titleId, loading }: Props) {
           </p>
         )}
       </div>
+      {!waiting && sw?.flare_alert && <FlareAlertRow alert={sw.flare_alert} />}
       <dl className="now-risks">
         <div>
           <dt>
@@ -57,5 +58,20 @@ export default function NowStatus({ sw, cmes, now, titleId, loading }: Props) {
       </dl>
       <p className="now-note">{t("nowExposureNote")}</p>
     </>
+  );
+}
+
+function FlareAlertRow({ alert }: { alert: FlareAlert }) {
+  const t = useT();
+  const time = `${alert.peak.slice(11, 16)} UTC`;
+  const c = alert.class ?? "M+";
+  if (alert.status === "withdrawn") return <p className="flare-alert withdrawn">{t("alertWithdrawn", { c, t: time })}</p>;
+  const confirmed = alert.status === "confirmed";
+  return (
+    <div className={`flare-alert${confirmed ? " confirmed" : ""}`} role="status">
+      <p className="flare-alert-title">{t(confirmed ? "alertConfirmed" : "alertPending", { c, t: time })}</p>
+      <p className="flare-alert-sub">{t(confirmed ? "alertConfirmedSub" : "alertPendingSub")}</p>
+      <SourceTag id="flareAlert" />
+    </div>
   );
 }

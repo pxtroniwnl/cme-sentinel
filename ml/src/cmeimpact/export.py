@@ -27,6 +27,8 @@ FLARE2_VERSION = "sep-flare-v2"
 FLARE2_OUT = OUT.with_name("sep_flare_v2.json")
 CYCLE23 = ("1996-08-01", "2010-03-31")
 FLARE_OUT = OUT.with_name("sep_flare_v1.json")
+FLARE_LOC_VERSION = "sep-flare-v1-loc"
+FLARE_LOC_OUT = OUT.with_name("sep_flare_loc_v1.json")
 FLARES = protons.PROTONS_5M.parent / "flares_m.parquet"
 
 
@@ -74,14 +76,14 @@ def fit(df: pd.DataFrame) -> dict:
 
 
 def fit_flare(fl: pd.DataFrame, parts=("ajuste", "calibración"), version: str = FLARE_VERSION,
-              trained_on: str = "2010-2022") -> dict:
+              trained_on: str = "2010-2022", design=flare_alert.design_fast) -> dict:
     tr = (fl["sin_dato"] == 0) & (fl["evento_en_curso"] == 0) & fl["particion"].isin(parts)
-    x, y = flare_alert.design_fast(fl[tr]), fl.loc[tr, "y"].astype(int)
+    x, y = design(fl[tr]), fl.loc[tr, "y"].astype(int)
     oof = oof_by_year(make_logit(), x, y, fl.loc[tr, "peak"].dt.year).to_numpy()
     medium = best_tss_threshold(y, oof)
     return {"version": version, "trained_on": trained_on, "target": "SEP >10 MeV >=10 pfu within 24 h of flare peak",
             **logit_spec(make_logit()().fit(x, y), x.columns), "min_flux": flare_alert.MIN_FLUX,
-            "default_dur_min": flare_alert.DEFAULT_DUR_MIN,
+            "default_dur_min": flare_alert.DEFAULT_DUR_MIN, "v_wind": flare_alert.V_WIND,
             "levels": {"medium": medium, "high": high_threshold(y, oof, medium)}}
 
 
@@ -111,7 +113,9 @@ def flare_dataset() -> pd.DataFrame:
 
 def main() -> None:
     df = pd.read_parquet(protons.PROTONS_5M.parent / "dataset_sep_v2.parquet")
-    for spec, out in ((fit(df), OUT), (fit_flare(pd.read_parquet(FLARES)), FLARE_OUT)):
+    fl = pd.read_parquet(FLARES)
+    loc = fit_flare(fl, version=FLARE_LOC_VERSION, design=lambda x: flare_alert.design(x, ("log_dur",)))
+    for spec, out in ((fit(df), OUT), (fit_flare(fl), FLARE_OUT), (loc, FLARE_LOC_OUT)):
         out.write_text(json.dumps(spec, indent=2) + "\n")
         print(f"{spec['version']} -> {out}  levels={spec['levels']}")
 
