@@ -159,3 +159,18 @@ def srs_days(xra: pd.DataFrame, fla: pd.DataFrame, min_flux: float = MIN_FLUX) -
     known = set(zip(fla["dia"], fla["evento"]))
     need = {d for d, e in zip(big["dia"], big["evento"]) if (d, e) not in known}
     return sorted({pd.Timestamp(d) + pd.Timedelta(days=k) for d in need for k in (0, 1)})
+
+
+def lead_two_pass(events: pd.DataFrame, alerts: pd.DataFrame, window_h: float = WINDOW_H) -> pd.DataFrame:
+    """Like lead_by_event, but an alert with t_retirada (second pass withdrew it) only counts if the event
+    started before the withdrawal."""
+    rows = []
+    for i, e in events.iterrows():
+        a = alerts[alerts["alerta"] & (alerts["t_fuente"] < e["inicio"]) & (alerts["t_fuente"] >= e["inicio"] - pd.Timedelta(hours=window_h))]
+        a = a[a["t_retirada"].isna() | (a["t_retirada"] > e["inicio"])]
+        first = a["t_disponible"].min() if len(a) else pd.NaT
+        rows.append({"evento": i, "inicio": e["inicio"], "avisado": len(a) > 0,
+                     "h_antes": (e["inicio"] - first).total_seconds() / 3600 if len(a) else np.nan})
+    out = pd.DataFrame(rows).set_index("evento")
+    out["avisado_antes"] = out["h_antes"] > 0
+    return out

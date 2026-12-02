@@ -10,7 +10,7 @@ Investigación causal **CME → evento de protones solares (SEP) → exposición
 ```bash
 cd ml
 uv sync
-uv run pytest                                   # 38 tests
+uv run pytest                                   # 39 tests
 uv run python -m cmeimpact.pipeline             # descarga lo que falte y ejecuta los notebooks en orden
 uv run python -m cmeimpact.pipeline 06_modelo   # solo algunos notebooks
 uv run python -m cmeimpact.export               # reexporta sep_v2.json y sep_flare_v1.json al backend
@@ -33,7 +33,7 @@ La primera ejecución baja ~1,3 GB (GOES, OMNI, DONKI, SWPC) y tarda del orden d
 | 09 | `09_validacion_anomalias` | NCEI, TDRS-1 y Flying Laptop | SEU ×2,2 con ≥10 pfu (TDRS-1, p = 7·10⁻⁵⁹) |
 | 10 | `10_informe_final.md` | Informe de una página | Veredicto y criterios del §7 del plan |
 | 11 | `11_validacion_produccion` | Métricas clásicas, pronóstico oficial de SWPC y anticipación | Mejor que SWPC en MCC, F1 y PR-AUC, pero 27 de 38 eventos empiezan antes de tener la predicción |
-| 12 | `12_alerta_fulguracion` | Alerta disparada por fulguración (catálogo NOAA) y anticipación estricta por evento | La alerta rápida sin ubicación avisa antes 23 de 39 eventos (v2: 14; SWPC: 6) con ~80 falsas alarmas al año (v2: ~61). Sumar el ciclo 23 (1996–2009) no lo mejora. Queda en modo sombra |
+| 12 | `12_alerta_fulguracion` | Alerta disparada por fulguración (catálogo NOAA), anticipación estricta por evento y alerta en dos pasadas | Dos pasadas: avisa antes 23 de 39 eventos con 56 falsas alarmas persistentes al año (v2: 61). Publicada como alerta temprana |
 | 13 | `13_intensidad` | Regresión del pico y probabilidad de ≥100 MeV | No le ganan a la climatología en validación: no se publican |
 | 14 | `14_atribucion_calibracion` | Etiqueta híbrida con los enlaces de DONKI y calibración de Platt | v2 sube a TSS 0,81 juzgado con la etiqueta híbrida; v2.1 no aporta; Platt sube el BSS a 0,32 (8 eventos) |
 
@@ -55,7 +55,7 @@ La primera ejecución baja ~1,3 GB (GOES, OMNI, DONKI, SWPC) y tarda del orden d
 | `swpc.py` | Reportes diarios de NOAA (RSGA, eventos y regiones) y probabilidad oficial de protones antes y después de cada CME |
 | `flare_alert.py` | Catálogo de fulguraciones ≥M1 de NOAA con ubicación, disponibilidad real (DONKI), etiqueta, diseños y anticipación por evento |
 | `intensity.py` | Validación dejando un año fuera de la regresión del pico, escala S y probabilidad de ≥100 MeV dado el pico |
-| `export.py` | Ajusta y exporta al backend la logística v2 en tiempo real (`sep_v2.json`) y la alerta por fulguración (`sep_flare_v1.json`) |
+| `export.py` | Ajusta y exporta al backend la logística v2 en tiempo real con su calibración (`sep_v2.json`) y las dos pasadas de la alerta por fulguración (`sep_flare_v1.json`, `sep_flare_loc_v1.json`) |
 | `exposure.py` | Catálogo de CelesTrak (vía `sentinel.catalog`), propagación kepleriana, capas L dipolares, exposición y nivel de riesgo |
 | `anomalies.py` | Cargadores de NCEI y Flying Laptop, épocas superpuestas y razón de tasas |
 | `pipeline.py` | Un comando: descargas y ejecución de los notebooks |
