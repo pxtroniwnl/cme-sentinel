@@ -122,7 +122,7 @@ Code: `frontend/src/lib/fleetRisk.ts`, `orbits/exposure.worker.ts`.
 | Polar low orbit | LEO with exposure ≥ 10 % |
 | Shielded low orbit | LEO with exposure < 10 % |
 
-- **Display:** the 20 most exposed satellites per zone; "Show on the globe" masks the satellite layer to the exposed ones.
+- **Display:** the 20 most exposed satellites per zone; "Show on the globe" masks the satellite layer to the exposed ones and colours them by zone (geostationary #ffc857, medium/high #b28cff, polar low #ff8a3d, shielded low #8a8f98; `ZONE_COLORS`). Opening a zone shows only that zone.
 
 ## 6. Orbital drag
 

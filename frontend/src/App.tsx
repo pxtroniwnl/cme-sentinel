@@ -16,11 +16,13 @@ import { applyFilters, constellationGroups, type Filters } from "./lib/filters";
 import { useT } from "./i18n";
 import FilterPanel from "./ui/FilterPanel";
 import SearchBox from "./ui/SearchBox";
+import type { Highlight } from "./lib/fleetRisk";
 import type { Level } from "./lib/status";
 import FleetRisk from "./ui/FleetRisk";
 import { useFleetExposure } from "./ui/useFleetExposure";
 import SatelliteCard from "./ui/SatelliteCard";
 import TopBar from "./ui/TopBar";
+import DesktopNote from "./ui/DesktopNote";
 import Help from "./ui/Help";
 import NowCard from "./ui/NowCard";
 import { nowStatus } from "./lib/status";
@@ -57,7 +59,7 @@ export default function App() {
   const [filters, setFilters] = useState<Filters>(noFilters);
   const [selected, setSelected] = useState<number | null>(null);
   const [fleetWanted, setFleetWanted] = useState(false);
-  const [highlight, setHighlight] = useState<Uint8Array | null>(null);
+  const [highlight, setHighlight] = useState<Highlight | null>(null);
   const [cmeRisk, setCmeRisk] = useState<{ level: Level; kp: number | null } | null>(null);
 
   const select = useCallback((i: number | null) => {
@@ -171,8 +173,9 @@ export default function App() {
   const count = useMemo(() => (mask ? mask.reduce((a, b) => a + b, 0) : 0), [mask]);
 
   useEffect(() => {
-    const m = highlight ?? mask;
+    const m = highlight?.mask ?? mask;
     if (m) layerRef.current?.setVisible(m);
+    layerRef.current?.setColors(highlight?.colors ?? null);
   }, [mask, highlight]);
 
   const profiles = useFleetExposure(cat?.objects ?? null, fleetWanted);
@@ -207,6 +210,7 @@ export default function App() {
         {cat && <SearchBox objs={cat.objects} onSelect={select} onQuery={setQuery} />}
         <Help />
       </TopBar>
+      <DesktopNote />
       {failed && <div id="catalog-error" role="alert">{t("catalogError")}</div>}
       <div className="hud">
         {cme && (

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { CatalogObject, CmeEvent, Storm } from "../data/types";
 import { useLang, useT, type Messages } from "../i18n";
 import { lOpen } from "../lib/exposure";
-import { TOP_PER_ZONE, ZONES, fleetRisk, stormKp, type Zone } from "../lib/fleetRisk";
+import { TOP_PER_ZONE, ZONES, ZONE_COLORS, fleetRisk, stormKp, zoneHighlight, type Highlight, type Zone } from "../lib/fleetRisk";
 import type { Level } from "../lib/status";
 import SourceTag from "./SourceTag";
 
@@ -13,7 +13,7 @@ type Props = {
   profiles: Float32Array | null;
   onNeed: () => void;
   onSelect: (idx: number, level: Level, kp: number | null) => void;
-  onHighlight: (mask: Uint8Array | null) => void;
+  onHighlight: (h: Highlight | null) => void;
 };
 
 const LEVELS: Level[] = ["high", "medium", "low"];
@@ -34,10 +34,8 @@ export default function FleetRisk({ cme, storms, objs, profiles, onNeed, onSelec
 
   useEffect(() => {
     if (!shown) return onHighlight(null);
-    const mask = new Uint8Array(objs.length);
-    for (const r of exposed) mask[r.idx] = 1;
-    onHighlight(mask);
-  }, [shown, exposed, objs, onHighlight]);
+    onHighlight(zoneHighlight(objs.length, exposed, open));
+  }, [shown, exposed, objs, open, onHighlight]);
 
   if (!rows) return <p className="fleet-wait">{t("fleetComputing")}</p>;
 
@@ -64,6 +62,7 @@ export default function FleetRisk({ cme, storms, objs, profiles, onNeed, onSelec
           <li key={zone}>
             <button type="button" className="fleet-zone" aria-expanded={open === zone} onClick={() => setOpen(open === zone ? null : zone)}>
               <span>
+                <i className="zone-dot" style={{ background: ZONE_COLORS[zone] }} aria-hidden="true" />
                 {t(`zone_${zone}` as keyof Messages)}
                 <small>{t(`zoneHelp_${zone}` as keyof Messages)}</small>
               </span>
