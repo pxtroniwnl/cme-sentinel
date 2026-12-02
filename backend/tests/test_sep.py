@@ -1,6 +1,6 @@
 import math
 from itertools import pairwise
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -82,3 +82,37 @@ def test_calibration_is_monotonic_and_keeps_levels():
     assert sep.calibrated(0.2, {**MODEL, "calibration": None}) == 0.2
     r = sep.risk(x(1500.0, 45.0, 60.0, -4.0), MODEL)
     assert r["level"] == "high" and 0 < r["p"] < 0.8432223037325339
+
+
+LOC = sep.load_model(sep.FLARE_LOC_MODEL_PATH)
+
+
+def test_located_flare_probability_matches_sklearn():
+    assert math.isclose(sep.flare_loc_probability(1e-4, 60.0, 55.0, LOC), 0.43081049872045357, abs_tol=1e-9)
+    assert math.isclose(sep.flare_loc_probability(2e-5, 15.0, -60.0, LOC), 0.0007390046354083917, abs_tol=1e-9)
+    assert math.isclose(sep.flare_loc_probability(3e-4, 40.0, None, LOC), 0.1774837060129547, abs_tol=1e-9)
+
+
+def test_source_lon_parses_and_rejects_far_side():
+    assert sep.source_lon("N12W34") == 34.0
+    assert sep.source_lon("S05E70") == -70.0
+    assert sep.source_lon("N10W130") is None
+    assert sep.source_lon(None) is None
+
+
+NOW = datetime(2024, 5, 11, 3, tzinfo=timezone.utc)
+SWPC_X = [{"max_xrlong": 3e-5, "max_time": "2024-05-11T01:23:00Z", "begin_time": "2024-05-11T00:53:00Z",
+           "end_time": "2024-05-11T01:53:00Z", "max_class": "M3.0"}]
+
+
+def test_flare_alert_two_passes():
+    pending = sep.flare_alert(SWPC_X, [], FLARE, LOC, NOW)
+    assert pending["status"] == "pending" and pending["class"] == "M3.0"
+    west = sep.normalize_flares([{"classType": "M3.0", "peakTime": "2024-05-11T01:23Z", "beginTime": "2024-05-11T00:53Z",
+                                  "endTime": "2024-05-11T01:53Z", "sourceLocation": "S15W45"}])
+    east = [{**west[0], "lon": -70.0}]
+    assert sep.flare_alert(SWPC_X, west, FLARE, LOC, NOW)["status"] == "confirmed"
+    assert sep.flare_alert(SWPC_X, east, FLARE, LOC, NOW)["status"] == "withdrawn"
+    assert sep.flare_alert(SWPC_X, west, FLARE, LOC, NOW + timedelta(days=2)) is None
+    weak = [{**SWPC_X[0], "max_xrlong": 2e-6}]
+    assert sep.flare_alert(weak, [], FLARE, LOC, NOW) is None

@@ -21,6 +21,7 @@ from sentinel.spaceweather import (
     protons10_series,
 )
 
+XRAY_URL = "https://services.swpc.noaa.gov/json/goes/primary/xray-flares-7-day.json"
 GP_URL = "https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=json"
 SATCAT_URL = "https://celestrak.org/pub/satcat.csv"
 SWPC = {
@@ -100,7 +101,21 @@ def spaceweather_payload(fetch: Callable[[str], object] = default_fetch,
     out = build_spaceweather(data["swpc_wind"], data["swpc_mag"], data["swpc_kp"], data["swpc_protons"])
     out["generated_at"] = _iso(t)
     out["sources"] = sources
+    out["flare_alert"] = flare_alert_payload(fetch, t)
     return out
+
+
+def flare_alert_payload(fetch: Callable[[str], object], t: datetime) -> dict | None:
+    try:
+        rows = fetch(XRAY_URL)
+        if not isinstance(rows, list):
+            return None
+        day = t.date()
+        donki, src = _donki(fetch, "FLR", sep.normalize_flares, (day - timedelta(days=2)).isoformat(), day.isoformat(), t)
+        return sep.flare_alert(rows, donki if src["ok"] else [], sep.load_model(sep.FLARE_MODEL_PATH),
+                               sep.load_model(sep.FLARE_LOC_MODEL_PATH), t)
+    except (SourceError, ValueError, TypeError, KeyError, AttributeError):
+        return None
 
 
 def donki_fetch(url: str, timeout: float = 60):
