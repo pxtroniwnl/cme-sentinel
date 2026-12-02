@@ -7,14 +7,13 @@ import { MODELS } from "../lib/provenance";
 import { CASE_IDS } from "../lib/route";
 import SourceTag from "../ui/SourceTag";
 import Logo from "../ui/Logo";
-import TopBar from "../ui/TopBar";
+import TopBar, { REPO } from "../ui/TopBar";
 import { useSpaceWeather } from "../ui/useSpaceWeather";
 import NowStrip from "./NowStrip";
 import SolarWind from "./SolarWind";
 import Starfield from "./Starfield";
 import { useReveal } from "./useReveal";
 
-const REPO = "https://github.com/pxtroniwnl/cme-sentinel";
 const CROPS = ["18% 30%", "52% 28%", "30% 42%", "78% 34%", "88% 30%", "60% 34%"];
 
 export default function Landing() {
@@ -72,7 +71,14 @@ export default function Landing() {
               <a className="btn btn-primary" href="/visor">
                 {t("openViewer")}
               </a>
-              <span className="hero-note">{t("heroNote")}</span>
+              <a className="btn btn-quiet" href={REPO} target="_blank" rel="noreferrer">
+                {t("footerRepo")}
+              </a>
+              <span className="hero-note">
+                {t("heroNote")}
+                <br />
+                {t("desktopNote")}
+              </span>
             </div>
           </div>
           <NowStrip sw={sw} cmes={cmes} now={now} />

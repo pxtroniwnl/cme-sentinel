@@ -8,6 +8,28 @@ export const TOP_PER_ZONE = 20;
 
 export type Zone = "geo" | "high" | "leoPolar" | "leoShielded";
 export const ZONES: Zone[] = ["geo", "high", "leoPolar", "leoShielded"];
+export const ZONE_COLORS: Record<Zone, string> = {
+  geo: "#ffc857",
+  high: "#b28cff",
+  leoPolar: "#ff8a3d",
+  leoShielded: "#8a8f98",
+};
+
+export interface Highlight {
+  mask: Uint8Array;
+  colors: (string | null)[];
+}
+
+export function zoneHighlight(n: number, rows: SatRisk[], only: Zone | null): Highlight {
+  const mask = new Uint8Array(n);
+  const colors: (string | null)[] = new Array(n).fill(null);
+  for (const r of rows) {
+    if (only && r.zone !== only) continue;
+    mask[r.idx] = 1;
+    colors[r.idx] = ZONE_COLORS[r.zone];
+  }
+  return { mask, colors };
+}
 
 export interface SatRisk {
   idx: number;

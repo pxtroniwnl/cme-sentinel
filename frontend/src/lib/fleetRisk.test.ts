@@ -3,7 +3,7 @@ import iss from "../orbits/fixtures/iss.json";
 import { buildSatrecs } from "../orbits/propagate";
 import type { CatalogObject, CmeEvent, OMM } from "../data/types";
 import { exposureProfile } from "./exposure";
-import { STEPS, STEP_MIN, fleetRisk, stormKp, zoneOf } from "./fleetRisk";
+import { STEPS, STEP_MIN, ZONES, ZONE_COLORS, fleetRisk, stormKp, zoneHighlight, zoneOf } from "./fleetRisk";
 
 const omm = iss as unknown as OMM;
 const at = new Date(omm.EPOCH + "Z").getTime();
@@ -57,5 +57,23 @@ describe("helpers", () => {
     expect(stormKp(cme("low"), [])).toBeNull();
     expect(zoneOf("MEO", 1)).toBe("high");
     expect(zoneOf("LEO", 0.05)).toBe("leoShielded");
+  });
+});
+
+describe("zoneHighlight", () => {
+  const rows = [
+    { idx: 0, fraction: 1, level: "low" as const, zone: "geo" as const },
+    { idx: 2, fraction: 0.3, level: "low" as const, zone: "leoPolar" as const },
+  ];
+  it("colours every exposed satellite by its zone", () => {
+    const h = zoneHighlight(3, rows, null);
+    expect([...h.mask]).toEqual([1, 0, 1]);
+    expect(h.colors).toEqual([ZONE_COLORS.geo, null, ZONE_COLORS.leoPolar]);
+  });
+  it("keeps only the open zone", () => {
+    expect([...zoneHighlight(3, rows, "leoPolar").mask]).toEqual([0, 0, 1]);
+  });
+  it("has a colour per zone", () => {
+    for (const z of ZONES) expect(ZONE_COLORS[z]).toMatch(/^#[0-9a-f]{6}$/);
   });
 });

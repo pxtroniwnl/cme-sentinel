@@ -182,6 +182,19 @@ export class SatelliteLayer {
     }
   }
 
+  setColors(css: (string | null)[] | null): void {
+    const cache = new Map<string, Color>();
+    this.objs.forEach((o, i) => {
+      const key = css?.[i] ?? REGIME_COLORS[o.regime];
+      let c = cache.get(key);
+      if (!c) cache.set(key, (c = Color.fromCssColorString(key)));
+      this.colors[i] = c;
+      if (i === this.selected) return;
+      this.items[i].color = c.withAlpha(0.18);
+      this.items[i].outlineColor = c;
+    });
+  }
+
   setVisible(mask: Uint8Array): void {
     this.mask = mask;
     this.items.forEach((p, i) => {
