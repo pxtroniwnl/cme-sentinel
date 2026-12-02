@@ -30,6 +30,12 @@ Add a new entry with every PR that changes behaviour, a model, data or the docs 
 
 ## Log
 
+### 2026-12-02 · Features, data and notebook links in model cards
+- **What:** each trained model in `docs/models.md` (SEP v2, Platt, flare alert) now lists its features with coefficients, the most important features (permutation, SHAP, ablation), the training data with splits, sample rows, and links to the notebooks behind it. The "At a glance" table has a Notebooks column.
+- **Result:** split counts and coefficients were checked against `dataset_sep_v2.parquet`, `flares_m.parquet` and the exported JSONs.
+- **Decision:** a model card must say what data and which notebook produced the model.
+- **Why:** readers could not trace a model back to its data and evidence without opening every notebook.
+
 ### 2026-12-02 · README rewrite and model cards
 - **What:**
   - rewrote the root README: logo, what the app is, what you can do, how it works, headline results, links to every doc;
