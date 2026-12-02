@@ -215,6 +215,7 @@ Newest first. One line per change that touches the architecture, data, models or
 | Date | PR | Change |
 |---|---|---|
 | 2026-12-02 | frontend | Fleet zones coloured on the globe; "made for a computer" notice on the landing and on small screens; repository button. |
+| 2026-12-02 | docs | `science-and-techniques.md` links its notebooks and the model cards. |
 | 2026-12-02 | docs | Model cards list features, importance, training data, sample rows and notebook links. |
 | 2026-12-02 | docs | README rewritten (logo, how it works, links to docs); `docs/models.md` added; `todos.md` folded into §10. |
 | 2026-12-02 | #135 | `docs/` rebuilt: architecture, data sources, science, decision log, todos. Docs-sync and honest-science rules in AGENTS.md / CLAUDE.md. Old spec, plans and ML handoff removed (in git history). |

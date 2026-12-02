@@ -9,18 +9,20 @@ Every constant, threshold, formula and technique the app and its models use, wit
 
 | Item | Value | Where |
 |---|---|---|
-| SEP event | GOES >10 MeV integral flux ≥ **10 pfu** (NOAA S1 threshold) | notebook 02, `ml/src/cmeimpact/sep.py` |
+| SEP event | GOES >10 MeV integral flux ≥ **10 pfu** (NOAA S1 threshold) | notebook [02](../notebooks/02_etiqueta_sep.ipynb), `ml/src/cmeimpact/sep.py` |
 | Horizon | event onset within **24 h** after the CME | `sep_v2.json` `target` |
-| Events since 2010 | **89** of our own: recovers 84 of NOAA's 86; 86 of 89 confirmed by NOAA or DONKI | notebook 02 |
-| Attribution (rule label) | each event goes to the **fastest CME in the previous 24 h** → 84 positives among 9,794 CMEs (base rate 0.9 %) | notebook 03 |
+| Events since 2010 | **89** of our own: recovers 84 of NOAA's 86; 86 of 89 confirmed by NOAA or DONKI | notebook [02](../notebooks/02_etiqueta_sep.ipynb) |
+| Attribution (rule label) | each event goes to the **fastest CME in the previous 24 h** → 84 positives among 9,794 CMEs (base rate 0.9 %) | notebook [03](../notebooks/03_dataset.ipynb) |
 | Hybrid attribution (check only) | if DONKI links the event to a CME launched in the previous 96 h, that CME (the fastest if several); otherwise the rule | `cmeimpact.sep.hybrid_labels` |
-| Splits | fit 2010–2019 · calibration 2020–2022 · **test 2023 → July 2026** (38 events). Shipped models refit on 2010–2022. | notebook 03, `flare_alert.CUTS` |
+| Splits | fit 2010–2019 · calibration 2020–2022 · **test 2023 → July 2026** (38 events). Shipped models refit on 2010–2022. | notebook [03](../notebooks/03_dataset.ipynb), `flare_alert.CUTS` |
 
 **Why a SEP and not "damage":** no public dataset links a satellite failure to a CME (see [data-sources.md](data-sources.md#satellite-anomalies-why-the-model-predicts-exposure-not-damage)). The model predicts the physical hazard; orbital physics decides who is exposed.
 
 ## 2. SEP v2: CME → proton risk (on the web)
 
 File: `backend/src/sentinel/sep_v2.json` (`version: sep-v2-rt`, trained 2010–2022). Code: `backend/src/sentinel/sep.py`.
+
+**Notebooks:** [03](../notebooks/03_dataset.ipynb) dataset and label · [05](../notebooks/05_baselines.ipynb) baselines · [06](../notebooks/06_modelo.ipynb) model choice · [07](../notebooks/07_interpretacion_y_errores.ipynb) interpretation and ablation · [11](../notebooks/11_validacion_produccion.ipynb) vs SWPC. Coefficients, most important features, training data and sample rows: [models.md → SEP v2](models.md#sep-v2-features).
 
 **Universe:** a CME with speed < **500 km/s** or half-angle < **20°** gets p = 0 (`universe`).
 
@@ -50,6 +52,7 @@ File: `backend/src/sentinel/sep_v2.json` (`version: sep-v2-rt`, trained 2010–2
 | Low | below | | 4,896 CMEs, 9 events (0.2 %) |
 
 **Calibration (Platt):**
+- notebook [14](../notebooks/14_atribucion_calibracion.ipynb);
 - p_cal = σ(1.0707·logit(p) − 0.5124), fitted on 2023-01-01..2025-01-01 (`calibration`);
 - it raises BSS from 0.285 to 0.319 on 2025–July 2026, but that period has only 8 events;
 - `sep_risk.p` carries the calibrated value, while **the UI shows only the level**.
@@ -67,6 +70,8 @@ File: `backend/src/sentinel/sep_v2.json` (`version: sep-v2-rt`, trained 2010–2
 ## 3. Early flare alert (two passes, on the web)
 
 Files: `sep_flare_v1.json` (fast) and `sep_flare_loc_v1.json` (located). Code: `sep.flare_alert`.
+
+**Notebook:** [12](../notebooks/12_alerta_fulguracion.ipynb). Coefficients, most important features, training data and sample rows: [models.md → Flare alert](models.md#flare-alert-features).
 
 | Pass | Model | Features | Medium / high |
 |---|---|---|---|
@@ -88,7 +93,7 @@ The criteria were fixed beforehand: ≥ 50 % warned and false alarms ≤ v2. The
 
 ## 4. Exposure: who is outside the magnetic shield
 
-Code: `frontend/src/lib/exposure.ts` (matches the Python in notebook 08 to 5 decimals in L).
+Code: `frontend/src/lib/exposure.ts` (matches the Python in notebook [08](../notebooks/08_exposicion_orbital.ipynb) to 5 decimals in L).
 
 | Item | Value |
 |---|---|
@@ -161,11 +166,11 @@ Code: `backend/src/sentinel/hazard.py`.
 
 | Study | Result | Why not shipped |
 |---|---|---|
-| Event intensity (peak pfu), notebook 13 | Ridge regression vs climatology in leave-one-year-out: 0.534 vs 0.541 dex MAE (no gain); about a factor-of-4 error | Does not beat the baseline on validation |
-| P(≥100 MeV given a SEP), notebook 13 | Brier 0.17–0.18 for every approach | No better than the base rate (~20–30 %) |
-| v2.1 with hybrid labels, notebook 14 | +0.009 TSS, worse BSS | Gain too small |
-| Gradient boosting, notebook 06 | TSS 0.74 vs 0.75 for the logistic | Logistic generalises better with 45 positives |
-| More data (cycle 23) for the flare model, notebook 12 | 30 → 101 positives, same result | The limit is information, not sample size |
+| Event intensity (peak pfu), notebook [13](../notebooks/13_intensidad.ipynb) | Ridge regression vs climatology in leave-one-year-out: 0.534 vs 0.541 dex MAE (no gain); about a factor-of-4 error | Does not beat the baseline on validation |
+| P(≥100 MeV given a SEP), notebook [13](../notebooks/13_intensidad.ipynb) | Brier 0.17–0.18 for every approach | No better than the base rate (~20–30 %) |
+| v2.1 with hybrid labels, notebook [14](../notebooks/14_atribucion_calibracion.ipynb) | +0.009 TSS, worse BSS | Gain too small |
+| Gradient boosting, notebook [06](../notebooks/06_modelo.ipynb) | TSS 0.74 vs 0.75 for the logistic | Logistic generalises better with 45 positives |
+| More data (cycle 23) for the flare model, notebook [12](../notebooks/12_alerta_fulguracion.ipynb) | 30 → 101 positives, same result | The limit is information, not sample size |
 
 ## 10. Viewer techniques
 
