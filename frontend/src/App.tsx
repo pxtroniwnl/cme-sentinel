@@ -219,6 +219,7 @@ export default function App() {
             obj={cat.objects[selected]}
             model={modelFor(cat.objects[selected])}
             radiation={radiation}
+            kp={sw?.latest.kp ?? null}
             positionOf={positionOf}
             onClose={close}
           />

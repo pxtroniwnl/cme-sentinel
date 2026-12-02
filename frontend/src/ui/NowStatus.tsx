@@ -1,5 +1,6 @@
 import type { CmeEvent, FlareAlert, SpaceWeatherPayload } from "../data/types";
 import { useLang, useT, type Messages } from "../i18n";
+import { dragFactor } from "../lib/drag";
 import { formatSample } from "../lib/freshness";
 import { nowStatus, type Level } from "../lib/status";
 import SourceTag from "./SourceTag";
@@ -43,7 +44,11 @@ export default function NowStatus({ sw, cmes, now, titleId, loading }: Props) {
           <dt>
             {t("riskOrbit")}
             <small>{t("riskOrbitHelp")}</small>
+            {sw?.latest.kp != null && (
+              <small className="drag-now">{t("dragAt400", { x: dragFactor(sw.latest.kp, 400).toLocaleString(lang, { maximumFractionDigits: 1 }) })}</small>
+            )}
             <SourceTag id="dragRisk" />
+            <SourceTag id="dragModel" />
           </dt>
           {level(s.orbit)}
         </div>
