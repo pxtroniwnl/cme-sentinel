@@ -118,7 +118,7 @@ sequenceDiagram
   A->>D: CMEs, flares, Kp, protons, electrons
   A->>L: predictions.jsonl (sep-v2-rt, sep-flare-v1, sep-flare-v1-loc)
   A->>L: observations.jsonl (daily Kp, hourly max >10 MeV, >2 MeV electron fluence)
-  A->>L: outcomes.jsonl + metrics.json (scores once the window closes; drift flag)
+  A->>L: outcomes.jsonl + metrics.json (scores once the window closes, plus a drift flag)
 ```
 
 ## 6. Data at rest
