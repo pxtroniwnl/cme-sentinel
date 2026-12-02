@@ -3,6 +3,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.linear_model import LogisticRegression
 
 from cmeimpact import flare_alert, protons, swpc
 from cmeimpact.download import RAW
@@ -17,6 +18,7 @@ from cmeimpact.geometry import connection_sep
 from cmeimpact.models import logit_design, make_logit
 
 VERSION = "sep-v2-rt"
+CAL_WINDOW = ("2023-01-01", "2025-01-01")
 V_WIND = 400.0
 HIGH_PRECISION = 1 / 3
 OUT = Path(__file__).resolve().parents[3] / "backend" / "src" / "sentinel" / "sep_v2.json"
@@ -47,6 +49,13 @@ def logit_spec(model, features: list) -> dict:
             "coef": lr.coef_[0].tolist(), "intercept": float(lr.intercept_[0])}
 
 
+def platt(p: np.ndarray, y: pd.Series) -> dict:
+    z = np.log(np.clip(p, 1e-6, 1 - 1e-6) / (1 - np.clip(p, 1e-6, 1 - 1e-6))).reshape(-1, 1)
+    lr = LogisticRegression(C=1e6, max_iter=5000).fit(z, y)
+    return {"method": "platt", "coef": float(lr.coef_[0][0]), "intercept": float(lr.intercept_[0]),
+            "fitted_on": f"{CAL_WINDOW[0]}..{CAL_WINDOW[1]}"}
+
+
 def fit(df: pd.DataFrame) -> dict:
     principal = (df["sin_dato"] == 0) & (df["evento_en_curso"] == 0)
     tr = principal & df["particion"].isin(["ajuste", "calibración"]) & universe(df)
@@ -54,8 +63,11 @@ def fit(df: pd.DataFrame) -> dict:
     y = df.loc[tr, "y"]
     oof = oof_by_year(make_logit(), x, y, df.loc[tr, "t0"].dt.year).to_numpy()
     medium = best_tss_threshold(y, oof)
+    model = make_logit()().fit(x, y)
+    cal = principal & universe(df) & (df["t0"] >= CAL_WINDOW[0]) & (df["t0"] < CAL_WINDOW[1])
     return {"version": VERSION, "trained_on": "2010-2022", "target": "SEP >10 MeV >=10 pfu within 24 h",
-            **logit_spec(make_logit()().fit(x, y), x.columns),
+            **logit_spec(model, x.columns),
+            "calibration": platt(model.predict_proba(logit_design(realtime_frame(df[cal])))[:, 1], df.loc[cal, "y"]),
             "universe": {"speed": UNIVERSE_SPEED, "half_angle": UNIVERSE_HALF_ANGLE}, "v_wind": V_WIND,
             "flare_window_h": [3.0, 0.5], "no_flare_log_peak": -7.0,
             "levels": {"medium": medium, "high": high_threshold(y, oof, medium)}}

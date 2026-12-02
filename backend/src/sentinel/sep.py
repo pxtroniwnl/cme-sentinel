@@ -76,9 +76,18 @@ def level(p: float, model: dict) -> str:
     return "high" if p >= model["levels"]["high"] else "medium" if p >= model["levels"]["medium"] else "low"
 
 
+def calibrated(p: float, model: dict) -> float:
+    c = model.get("calibration")
+    if not c or p <= 0:
+        return p
+    q = min(max(p, 1e-6), 1 - 1e-6)
+    z = c["coef"] * math.log(q / (1 - q)) + c["intercept"]
+    return 1 / (1 + math.exp(-z)) if z >= 0 else math.exp(z) / (1 + math.exp(z))
+
+
 def risk(x: dict, model: dict) -> dict:
     p = probability(x, model)
-    return {"level": level(p, model), "p": round(p, 6), "model": model["version"]}
+    return {"level": level(p, model), "p": round(calibrated(p, model), 6), "model": model["version"]}
 
 
 def inputs_for_raw_cme(cme: dict, flares: list[dict], model: dict) -> dict | None:
@@ -98,7 +107,7 @@ def predict_cmes(cmes: list, flares: list[dict], model: dict, now: datetime, see
         if x is None or (cme["activityID"], model["version"]) in seen:
             continue
         out.append({"id": cme["activityID"], "model_version": model["version"], "predicted_at": _iso(now),
-                    "inputs": x, "p": {"sep24": round(probability(x, model), 6)}})
+                    "inputs": x, "p": {"sep24": round(calibrated(probability(x, model), model), 6)}})
         seen.add((cme["activityID"], model["version"]))
     return out
 

@@ -106,6 +106,8 @@ Cumple 2 de los 3 criterios (≥ 50 % avisados antes y mejor que SWPC; no cumple
 
 **Intensidad del evento (notebook 13): no se publica.** Una regresión del pico con las variables de v2 no le gana a la climatología en la validación 2010–2022 (0,54 contra 0,53 dex de error). La probabilidad de ≥100 MeV tampoco mejora sobre la tasa base (Brier 0,17–0,18). Con datos se puede decir solo esto: dado un evento, ~20–30 % llega a ≥100 MeV y el pico mediano es de ~30–50 pfu, con un factor 4 de dispersión.
 
+**Atribución híbrida y calibración (notebook 14).** Si cada evento se atribuye a la CME que enlaza DONKI (cuando existe), el mismo v2 en tiempo real pasa de **TSS 0,71 a 0,81** en la prueba: parte de sus "errores" eran errores de la etiqueta. Reentrenar con esa etiqueta (v2.1) solo suma +0,009 de TSS y empeora el BSS, así que v2 se queda. La calibración de Platt ajustada en 2023–2024 sube el BSS de 0,285 a 0,319 en 2025–jul 2026. Se incorporó al modelo (sombra y API), pero la web sigue sin porcentajes: en ese periodo hay solo 8 eventos.
+
 ## Próximos pasos
 
 1. Recalibrar con 2023–2026 en modo sombra (Platt o isotónica) y repetir la evaluación con 2027, incluida la alerta por fulguración: si mantiene ≥ 50 % de eventos avisados antes con falsas alarmas comparables a v2, se publica como alerta temprana que v2 confirma al llegar la CME.

@@ -1,4 +1,5 @@
 import math
+from itertools import pairwise
 from datetime import datetime, timezone
 
 import pytest
@@ -72,3 +73,12 @@ def test_predict_flares_filters_and_dedupes():
     assert [r["id"] for r in out] == ["FLR-2024-05-11T01:23:00Z"]
     assert out[0]["inputs"]["dur_min"] == 29.0 and 0 < out[0]["p"]["sep24"] < 1
     assert sep.predict_flares(rows, FLARE, T0, seen) == []
+
+
+def test_calibration_is_monotonic_and_keeps_levels():
+    raw = [0.0, 0.01, 0.05, 0.2, 0.6]
+    cal = [sep.calibrated(p, MODEL) for p in raw]
+    assert cal[0] == 0.0 and all(a < b for a, b in pairwise(cal[1:]))
+    assert sep.calibrated(0.2, {**MODEL, "calibration": None}) == 0.2
+    r = sep.risk(x(1500.0, 45.0, 60.0, -4.0), MODEL)
+    assert r["level"] == "high" and 0 < r["p"] < 0.8432223037325339
