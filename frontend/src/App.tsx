@@ -20,6 +20,8 @@ import SatelliteCard from "./ui/SatelliteCard";
 import TopBar from "./ui/TopBar";
 import Help from "./ui/Help";
 import NowCard from "./ui/NowCard";
+import { nowStatus } from "./lib/status";
+import type { CmeEvent } from "./data/types";
 import { useSpaceWeather } from "./ui/useSpaceWeather";
 
 const noFilters = (): Filters => ({
@@ -45,6 +47,8 @@ export default function App() {
   const auroraRef = useRef<AuroraLayer | null>(null);
   const trailRef = useRef<OrbitTrail | null>(null);
   const { sw, now } = useSpaceWeather();
+  const [cmes, setCmes] = useState<CmeEvent[]>([]);
+  const radiation = useMemo(() => nowStatus(sw, cmes, now).electronics, [sw, cmes, now]);
   const [failed, setFailed] = useState(false);
   const [cat, setCat] = useState<Catalog | null>(null);
   const [filters, setFilters] = useState<Filters>(noFilters);
@@ -198,6 +202,7 @@ export default function App() {
           <CmeView
             viewer={cme.viewer}
             layer={cme.layer}
+            onCmes={setCmes}
             left={(ctx) =>
               cat && (
                 <>
@@ -213,6 +218,7 @@ export default function App() {
             key={selected}
             obj={cat.objects[selected]}
             model={modelFor(cat.objects[selected])}
+            radiation={radiation}
             positionOf={positionOf}
             onClose={close}
           />

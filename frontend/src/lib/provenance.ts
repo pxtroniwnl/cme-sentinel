@@ -17,6 +17,7 @@ export const SOURCES = {
   dragRisk: { label: "NOAA G", kinds: ["rule"], url: "https://www.swpc.noaa.gov/noaa-scales-explanation" },
   radiationRisk: { label: "NOAA S + SEP v2", kinds: ["rule", "statistical"], url: REPORT_URL },
   helio: { label: "CME Sentinel", kinds: ["physics"], url: "https://ccmc.gsfc.nasa.gov/tools/DONKI/" },
+  exposure: { label: "Dipolo L ≥ 4", kinds: ["physics"], url: "https://github.com/pxtroniwnl/cme-sentinel/blob/main/notebooks/08_exposicion_orbital.ipynb" },
 } satisfies Record<string, Source>;
 
 export type SourceId = keyof typeof SOURCES;
@@ -24,4 +25,4 @@ export type SourceId = keyof typeof SOURCES;
 export const SOURCE_IDS = Object.keys(SOURCES) as SourceId[];
 
 export const PORTALS: SourceId[] = ["satPosition", "solarWind", "donki"];
-export const MODELS: SourceId[] = ["satPosition", "enlil", "sepModel", "noaaScales", "helio"];
+export const MODELS: SourceId[] = ["satPosition", "enlil", "sepModel", "exposure", "noaaScales", "helio"];

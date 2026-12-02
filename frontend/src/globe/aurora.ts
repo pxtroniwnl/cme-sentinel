@@ -8,8 +8,9 @@ import {
   PolygonHierarchy,
   type Viewer,
 } from "cesium";
+import { DIPOLE } from "../lib/exposure";
 
-export const MAG_NORTH = { lat: 80.8, lon: -72.8 };
+export const MAG_NORTH = DIPOLE;
 export const MAG_SOUTH = { lat: -80.8, lon: 107.2 };
 const HEIGHT_M = 110_000;
 const SEGMENTS = 96;

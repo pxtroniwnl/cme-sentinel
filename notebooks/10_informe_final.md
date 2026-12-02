@@ -92,6 +92,8 @@ v2 discrimina mejor que SWPC (MCC +0,13 sobre SWPC después, significativo; ROC-
 
 Sigue siendo un ranking posterior al análisis de la CME, no una alerta temprana. El backend lo calcula con stdlib (`backend/src/sentinel/sep.py`, paridad con sklearn testeada) y el modo sombra lo registra como `sep-v2-rt`.
 
+**Etapa 2 en la web.** La ficha de cada satélite muestra su exposición a protones solares: la fracción de las 24 h con L ≥ 4 (dipolo inclinado, órbita con SGP4), una franja de las 24 h, la capa L actual y un nivel de riesgo para ese satélite. El nivel combina la exposición con el riesgo de radiación actual (escala S + SEP v2), con la misma regla que `risk_level` del notebook 08. El cálculo (`frontend/src/lib/exposure.ts`) reproduce el de Python hasta 5 decimales en L.
+
 **Alerta por fulguración (notebook 12), en modo sombra.** La fulguración de rayos X se ve en minutos, mucho antes que el análisis de la CME. Con un catálogo completo de fulguraciones ≥M1 de NOAA (DONKI está incompleto antes de 2014):
 - Una alerta rápida sin ubicación (clase y duración, disponible al terminar la fulguración) avisa **antes del inicio 23 de 39 eventos** de prueba (59 %, mediana 4,4 h), contra 14 de v2 (+9, IC 95 % [+2; +16]) y 6 de SWPC.
 - La pagan con **~80 falsas alarmas al año**, contra ~61 de v2. Con la ubicación de DONKI llega tarde: DONKI tarda horas en publicar las fulguraciones de los eventos.

@@ -624,3 +624,16 @@ html, body, #root { margin: 0; min-height: 100%; background: var(--bg); }
   .tc-tick { transition: none; }
 }
 .src-tag.compact { white-space: nowrap; flex: none; }
+
+.exposure { padding: var(--s-3) var(--s-5) var(--s-2); border-top: 1px solid var(--line); }
+.exp-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 12.5px; color: var(--text-2); }
+.exp-row b { color: var(--text); font-weight: 600; }
+.exp-row b.lvl { font: 600 11.5px/1 var(--f-title); letter-spacing: var(--track-sm); text-transform: uppercase; }
+.exp-row + .exp-row, .exp-now + .exp-row { margin-top: var(--s-2); }
+.exp-strip { display: block; width: 100%; height: 12px; margin-top: var(--s-2); }
+.exp-base { fill: #ffffff14; }
+.exp-open { fill: var(--yellow); opacity: 0.85; }
+.exp-now-mark { stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.exp-axis { display: flex; justify-content: space-between; margin-top: 2px; color: var(--text-3); font-size: 10px; }
+.exp-now { margin: 6px 0 0; color: var(--text-2); font-size: 12px; }
+.exp-now.open { color: var(--yellow); }

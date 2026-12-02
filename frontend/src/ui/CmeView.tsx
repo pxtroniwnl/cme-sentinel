@@ -13,7 +13,7 @@ import SourceTag from "./SourceTag";
 import TimeControls from "./TimeControls";
 
 export type CmeContext = { cmes: CmeEvent[]; clockT: number; active: FeaturedCase | null };
-type Props = { viewer: Viewer; layer: CmeLayer; left?: (ctx: CmeContext) => ReactNode };
+type Props = { viewer: Viewer; layer: CmeLayer; left?: (ctx: CmeContext) => ReactNode; onCmes?: (cmes: CmeEvent[]) => void };
 
 const relevant = (c: CmeEvent) => c.earth_directed || c.sep_risk?.level === "medium" || c.sep_risk?.level === "high";
 type Api = { win: Win; cmes: CmeEvent[]; ok: boolean };
@@ -34,7 +34,7 @@ const arrivalLabel = (t: T, arrival: number, now: number) =>
 const direction = (lat: number, lon: number) =>
   `${lat >= 0 ? "N" : "S"}${Math.abs(Math.round(lat))} ${lon >= 0 ? "W" : "E"}${Math.abs(Math.round(lon))}`;
 
-export default function CmeView({ viewer, layer, left }: Props) {
+export default function CmeView({ viewer, layer, left, onCmes }: Props) {
   const t = useT();
   const [lang] = useLang();
   const clock = useClock(viewer, 1000);
@@ -94,6 +94,10 @@ export default function CmeView({ viewer, layer, left }: Props) {
   useEffect(() => {
     layer.setCmes(cmes, data?.range);
   }, [layer, cmes, data]);
+
+  useEffect(() => {
+    onCmes?.(cmes);
+  }, [onCmes, cmes]);
 
   useEffect(() => {
     layer.setSelected(sel);
