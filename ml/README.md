@@ -2,7 +2,7 @@
 
 Investigación causal **CME → evento de protones solares (SEP) → exposición de satélites**. El resultado es *riesgo de exposición*, no probabilidad de daño. Este directorio tiene su propio entorno `uv` y **no se despliega**: `backend/` sigue siendo solo stdlib.
 
-- Plan y encargo: [`docs/ML_PLAN.md`](../docs/ML_PLAN.md) y [`docs/ML_HANDOFF.md`](../docs/ML_HANDOFF.md).
+- Constantes, fórmulas y resultados: [`docs/science-and-techniques.md`](../docs/science-and-techniques.md); por qué de cada decisión: [`docs/decisions.md`](../docs/decisions.md).
 - Resultados y veredicto: [`notebooks/10_informe_final.md`](../notebooks/10_informe_final.md).
 
 ## Reproducir
