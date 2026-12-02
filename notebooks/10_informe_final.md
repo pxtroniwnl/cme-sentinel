@@ -114,6 +114,8 @@ Cumple 2 de los 3 criterios (≥ 50 % avisados antes y mejor que SWPC; no cumple
 
 **Tormentas: zona expuesta y arrastre.** La ficha de cada satélite baja el corte de la zona expuesta con el Kp actual: latitud de corte 60° − 1,5°·(Kp − 2), es decir L ≥ 4 en calma y L ≥ 2,4 con Kp 9. Es una aproximación del orden de lo medido por Leske et al. (2001). El arrastre usa un modelo empírico al estilo de Jacchia (1970): temperatura exosférica según el Kp, perfil isotérmico de oxígeno y F10.7 fijo en 150. A 400 km da ×1,8 con Kp 5, ×2,6 con Kp 7 y ×6 con Kp 9 frente a un día en calma. Es del orden de lo observado en la tormenta Gannon, pero no reemplaza a NRLMSIS ni a JB2008.
 
+**Satélites expuestos por CME.** Al abrir cualquier CME con riesgo de protones, su ficha lista los satélites activos que quedarían expuestos, agrupados por zona: geoestacionaria, órbita media y alta, órbita baja polar y órbita baja protegida. Cada uno muestra el % del día fuera del escudo magnético y su nivel de riesgo, con la misma regla de la etapa 2 aplicada al nivel de esa CME. Si la CME desató una tormenta, el corte se baja con su Kp máximo. Tiene dos límites: la exposición se calcula con la órbita actual de cada satélite (la fracción depende de la inclinación y la altura, que cambian poco), y se excluyen los satélites lanzados después de la CME. Se pueden resaltar en el globo y abrir su ficha.
+
 ## Próximos pasos
 
 1. Revisar el modo sombra cuando junte ≥ 20 eventos: confirmar la calibración (y decidir si se muestran porcentajes) y la alerta en dos pasadas con datos de 2027.

@@ -74,8 +74,10 @@ backend/        Python package `sentinel` (src layout, stdlib only at runtime)
 frontend/       Vite + React + TypeScript + CesiumJS
   src/globe/    Cesium viewer, satellite layer, CME rendering, 3D models,
                 orbit tint shader, inspection mode
-  src/orbits/   SGP4 Web Worker
-  src/ui/       panels, cards, time controls
+  src/orbits/   SGP4 Web Workers (positions; 24 h fleet exposure)
+  src/lib/      exposure, drag and fleet-risk models (pure, tested)
+  src/ui/       panels, cards, time controls; each CME card lists the
+                satellites exposed to it by zone and risk level
   src/i18n/     Spanish / English
   public/       textures, fonts, icons, 3D models (models/, see CREDITS.md)
   scripts/models/ glTF pipeline: NASA models + procedural archetypes

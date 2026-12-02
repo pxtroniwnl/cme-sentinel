@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Viewer } from "cesium";
 import { loadCases, loadCme } from "../data/load";
-import type { CmeEvent, FeaturedCase } from "../data/types";
+import type { CmeEvent, FeaturedCase, Storm } from "../data/types";
 import type { CmeLayer, ViewMode } from "../globe/cmeLayer";
 import { setClock, useClock } from "../globe/useClock";
 import { useLang, useT, type Messages, type T } from "../i18n";
@@ -13,10 +13,16 @@ import SourceTag from "./SourceTag";
 import TimeControls from "./TimeControls";
 
 export type CmeContext = { cmes: CmeEvent[]; clockT: number; active: FeaturedCase | null };
-type Props = { viewer: Viewer; layer: CmeLayer; left?: (ctx: CmeContext) => ReactNode; onCmes?: (cmes: CmeEvent[]) => void };
+type Props = {
+  viewer: Viewer;
+  layer: CmeLayer;
+  left?: (ctx: CmeContext) => ReactNode;
+  onCmes?: (cmes: CmeEvent[]) => void;
+  detail?: (cme: CmeEvent, storms: Storm[]) => ReactNode;
+};
 
 const relevant = (c: CmeEvent) => c.earth_directed || c.sep_risk?.level === "medium" || c.sep_risk?.level === "high";
-type Api = { win: Win; cmes: CmeEvent[]; ok: boolean };
+type Api = { win: Win; cmes: CmeEvent[]; storms: Storm[]; ok: boolean };
 
 const WEEK = 7 * 864e5;
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -34,7 +40,7 @@ const arrivalLabel = (t: T, arrival: number, now: number) =>
 const direction = (lat: number, lon: number) =>
   `${lat >= 0 ? "N" : "S"}${Math.abs(Math.round(lat))} ${lon >= 0 ? "W" : "E"}${Math.abs(Math.round(lon))}`;
 
-export default function CmeView({ viewer, layer, left, onCmes }: Props) {
+export default function CmeView({ viewer, layer, left, onCmes, detail }: Props) {
   const t = useT();
   const [lang] = useLang();
   const clock = useClock(viewer, 1000);
@@ -67,8 +73,8 @@ export default function CmeView({ viewer, layer, left, onCmes }: Props) {
     let dead = false;
     const id = setTimeout(() => {
       loadCme(want.start, want.end).then(
-        (p) => !dead && setApi({ win: want, cmes: p.source.ok ? p.cmes : [], ok: p.source.ok }),
-        () => !dead && setApi({ win: want, cmes: [], ok: false }),
+        (p) => !dead && setApi({ win: want, cmes: p.source.ok ? p.cmes : [], storms: p.storms ?? [], ok: p.source.ok }),
+        () => !dead && setApi({ win: want, cmes: [], storms: [], ok: false }),
       );
     }, 400);
     return () => {
@@ -80,9 +86,9 @@ export default function CmeView({ viewer, layer, left, onCmes }: Props) {
   const data = useMemo(
     () =>
       active
-        ? { cmes: active.cmes, range: winRange(active), ok: true }
+        ? { cmes: active.cmes, storms: active.storms, range: winRange(active), ok: true }
         : api
-          ? { cmes: api.cmes, range: winRange(api.win), ok: api.ok }
+          ? { cmes: api.cmes, storms: api.storms, range: winRange(api.win), ok: api.ok }
           : null,
     [active, api],
   );
@@ -231,6 +237,7 @@ export default function CmeView({ viewer, layer, left, onCmes }: Props) {
               </p>
               <p className="cme-est">{t("cmeEstimated")}</p>
               {selected.sep_risk && <p className="cme-est cme-sep-note">{t("cmeSepNote")}</p>}
+              {selected.sep_risk && detail?.(selected, data?.storms ?? [])}
             </div>
           )}
           {cmes.length === 0 ? (

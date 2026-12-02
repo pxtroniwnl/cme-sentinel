@@ -16,6 +16,9 @@ import { applyFilters, constellationGroups, type Filters } from "./lib/filters";
 import { useT } from "./i18n";
 import FilterPanel from "./ui/FilterPanel";
 import SearchBox from "./ui/SearchBox";
+import type { Level } from "./lib/status";
+import FleetRisk from "./ui/FleetRisk";
+import { useFleetExposure } from "./ui/useFleetExposure";
 import SatelliteCard from "./ui/SatelliteCard";
 import TopBar from "./ui/TopBar";
 import Help from "./ui/Help";
@@ -53,6 +56,9 @@ export default function App() {
   const [cat, setCat] = useState<Catalog | null>(null);
   const [filters, setFilters] = useState<Filters>(noFilters);
   const [selected, setSelected] = useState<number | null>(null);
+  const [fleetWanted, setFleetWanted] = useState(false);
+  const [highlight, setHighlight] = useState<Uint8Array | null>(null);
+  const [cmeRisk, setCmeRisk] = useState<{ level: Level; kp: number | null } | null>(null);
 
   const select = useCallback((i: number | null) => {
     const layer = layerRef.current;
@@ -60,6 +66,7 @@ export default function App() {
     if (!layer || !inspector) return;
     layer.setSelected(i);
     setSelected(i);
+    setCmeRisk(null);
     trailRef.current?.set(i === null ? null : objsRef.current[i]);
     if (i === null) {
       layer.setInspected(null);
@@ -164,8 +171,12 @@ export default function App() {
   const count = useMemo(() => (mask ? mask.reduce((a, b) => a + b, 0) : 0), [mask]);
 
   useEffect(() => {
-    if (mask) layerRef.current?.setVisible(mask);
-  }, [mask]);
+    const m = highlight ?? mask;
+    if (m) layerRef.current?.setVisible(m);
+  }, [mask, highlight]);
+
+  const profiles = useFleetExposure(cat?.objects ?? null, fleetWanted);
+  const needFleet = useCallback(() => setFleetWanted(true), []);
 
   const facets = useMemo(() => {
     if (!cat) return null;
@@ -203,6 +214,23 @@ export default function App() {
             viewer={cme.viewer}
             layer={cme.layer}
             onCmes={setCmes}
+            detail={(c, storms) =>
+              cat && (
+                <FleetRisk
+                  key={c.id}
+                  cme={c}
+                  storms={storms}
+                  objs={cat.objects}
+                  profiles={profiles}
+                  onNeed={needFleet}
+                  onSelect={(idx, level, kp) => {
+                    select(idx);
+                    setCmeRisk({ level, kp });
+                  }}
+                  onHighlight={setHighlight}
+                />
+              )
+            }
             left={(ctx) =>
               cat && (
                 <>
@@ -220,6 +248,7 @@ export default function App() {
             model={modelFor(cat.objects[selected])}
             radiation={radiation}
             kp={sw?.latest.kp ?? null}
+            cmeRisk={cmeRisk}
             positionOf={positionOf}
             onClose={close}
           />
