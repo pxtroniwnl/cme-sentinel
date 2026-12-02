@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { Cartographic, type Cartesian3 } from "cesium";
 import type { CatalogObject } from "../data/types";
 import { lookup, useLang, useT, type Messages, type T } from "../i18n";
@@ -7,6 +7,9 @@ import { REGIME_COLORS } from "../globe/satelliteLayer";
 import type { ModelInfo } from "../globe/models";
 import TypeIcon from "./TypeIcon";
 import SourceTag from "./SourceTag";
+import { L_OPEN, exposureFraction, exposureProfile, lShell, satelliteRisk } from "../lib/exposure";
+import type { Level } from "../lib/status";
+import { buildSatrecs } from "../orbits/propagate";
 
 const fmt = (v: number, lang: string, digits = 1) => v.toLocaleString(lang, { maximumFractionDigits: digits });
 const age = (ms: number, t: T, lang: string) => {
@@ -19,7 +22,30 @@ const epochMs = (s: string) => Date.parse(/Z|[+-]\d\d:?\d\d$/.test(s) ? s : s + 
 const epochIso = (s: string) => new Date(epochMs(s)).toISOString().slice(0, 16).replace("T", " ") + " UTC";
 
 type Row = [string, string, string?];
-type Props = { obj: CatalogObject; model: ModelInfo; positionOf: () => Cartesian3 | null; onClose: () => void };
+type Props = {
+  obj: CatalogObject;
+  model: ModelInfo;
+  radiation: Level | null;
+  positionOf: () => Cartesian3 | null;
+  onClose: () => void;
+};
+
+const HALF_DAY_MS = 12 * 3.6e6;
+
+function runs(ls: Float64Array): [number, number][] {
+  const out: [number, number][] = [];
+  let start = -1;
+  ls.forEach((l, i) => {
+    const open = l >= L_OPEN;
+    if (open && start < 0) start = i;
+    if (!open && start >= 0) {
+      out.push([start, i]);
+      start = -1;
+    }
+  });
+  if (start >= 0) out.push([start, ls.length]);
+  return out;
+}
 
 function Section({ title, rows }: { title: string; rows: Row[] }) {
   return (
@@ -40,10 +66,15 @@ function Section({ title, rows }: { title: string; rows: Row[] }) {
   );
 }
 
-export default function SatelliteCard({ obj, model, positionOf, onClose }: Props) {
+export default function SatelliteCard({ obj, model, radiation, positionOf, onClose }: Props) {
   const t = useT();
   const [lang] = useLang();
   const [alt, setAlt] = useState<number | null>(null);
+  const [lNow, setLNow] = useState<number | null>(null);
+  const [start] = useState(() => Date.now() - HALF_DAY_MS);
+  const profile = useMemo(() => exposureProfile(buildSatrecs([obj])[0], start), [obj, start]);
+  const fraction = exposureFraction(profile);
+  const risk = satelliteRisk(radiation, fraction);
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"about" | "data">("about");
   const bodyId = useId();
@@ -52,6 +83,7 @@ export default function SatelliteCard({ obj, model, positionOf, onClose }: Props
     const read = () => {
       const p = positionOf();
       setAlt(p ? Cartographic.fromCartesian(p).height / 1000 : null);
+      setLNow(p ? lShell(p.x, p.y, p.z) : null);
     };
     read();
     const id = setInterval(read, 1000);
@@ -121,6 +153,37 @@ export default function SatelliteCard({ obj, model, positionOf, onClose }: Props
           </svg>
         </button>
       </header>
+      <div className="exposure">
+        <div className="exp-row">
+          <span>{t("expTitle")}</span>
+          <b className="num">{fraction === null ? t("noDataCard") : t("expFraction", { p: Math.round(fraction * 100) })}</b>
+        </div>
+        <svg className="exp-strip" viewBox={`0 0 ${profile.length} 10`} preserveAspectRatio="none" role="img" aria-label={t("expStripLabel")}>
+          <rect className="exp-base" x="0" y="3" width={profile.length} height="4" />
+          {runs(profile).map(([a, b]) => (
+            <rect key={a} className="exp-open" x={a} y="1" width={b - a} height="8" />
+          ))}
+          <line className="exp-now-mark" x1={profile.length / 2} x2={profile.length / 2} y1="0" y2="10" />
+        </svg>
+        <div className="exp-axis" aria-hidden="true">
+          <span>{t("expMinus12")}</span>
+          <span>{t("expNow")}</span>
+          <span>{t("expPlus12")}</span>
+        </div>
+        {lNow !== null && (
+          <p className={`exp-now${lNow >= L_OPEN ? " open" : ""}`}>
+            {t(lNow >= L_OPEN ? "expNowOpen" : "expNowShielded", { l: lNow.toLocaleString(lang, { maximumFractionDigits: 1 }) })}
+          </p>
+        )}
+        <div className="exp-row">
+          <span>{t("expRisk")}</span>
+          <b className={`lvl${risk ? ` lvl-${risk}` : ""}`}>{risk ? t(`sepLevel_${risk}` as keyof Messages) : t("wxNone")}</b>
+        </div>
+        <p className="src-row">
+          <SourceTag id="exposure" />
+          <SourceTag id="radiationRisk" />
+        </p>
+      </div>
       <div className="inspect-bar">
         <span className="inspect-model">
           {t(model.source === "nasa" ? "modelNasa" : "modelArchetype", {
