@@ -25,7 +25,8 @@ El repo contiene:
 - `notebooks/` — notebooks 01–14 del modelo, en español, y el informe `10_informe_final.md`.
 - `docs/` — documentación viva, en **inglés**: `README.md` (índice),
   `architecture.md`, `data-sources.md`, `science-and-techniques.md`,
-  `decisions.md` (registro de decisiones) y `todos.md`.
+  `models.md` (cada modelo: qué, por qué y por qué no otros),
+  `decisions.md` (registro de decisiones).
 - `scripts/vercel-build.sh` — build de Vercel.
 - `AGENTS.md` (este archivo) y `CLAUDE.md`.
 - `LICENSE` y `.gitignore`.
@@ -63,13 +64,14 @@ Code is not done until the docs describe it. In every PR, check:
 | Deployment, `vercel.json`, the build script, environment variables | `docs/architecture.md` §2 and §4, and the README quick start |
 | A scheduled job (Vercel cron, `shadow.yml`, `retrain.yml`, `ci.yml`) | `docs/architecture.md` §5 |
 | Stored data: catalog/cases JSON, model JSON schema, shadow-log files | `docs/architecture.md` §6 |
+| **A model: added, changed, retrained, retired or tested and not shipped** | **`docs/models.md` in the same PR** (what it does, inputs, why it is used, why not the alternatives, validation, limits, code), plus `docs/science-and-techniques.md` for its constants and `docs/decisions.md` |
 | The ML pipeline, a notebook or an exported model | `docs/architecture.md` §7 and `docs/science-and-techniques.md` |
 | Routes, components, the user journey or frontend data flow | `docs/architecture.md` §8 |
 | An external data source (URL, fields, cadence, limits, fallback) | `docs/data-sources.md` and `docs/architecture.md` §1 |
 | A constant, threshold, formula, model or technique (levels, cutoffs, drag, quality, motion, retries) | `docs/science-and-techniques.md`, including "Every number on screen" when it is shown |
 | What is measured vs estimated vs modelled | `docs/architecture.md` §9 |
 | Anything that changes behaviour, a model, data, or the result of an evaluation, including a new or re-run notebook | a new entry in `docs/decisions.md` (what, result, decision, why) and a line in the `docs/architecture.md` changelog |
-| Pending or finished work | `docs/todos.md` (add, or delete when done) |
+| Pending work or known gaps | `docs/architecture.md` §10 (add, or delete when done) |
 | You find docs that no longer match the code | Fix them, or list them in `docs/architecture.md` §10 |
 
 ## Honest science (part of the product)
