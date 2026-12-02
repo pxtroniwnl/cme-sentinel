@@ -30,6 +30,12 @@ Add a new entry with every PR that changes behaviour, a model, data or the docs 
 
 ## Log
 
+### 2026-12-02 · Fleet zones on the globe, desktop notice, repository button
+- **What:** "Show on the globe" now colours exposed satellites by zone, and opening a zone filters the globe to it. The landing and small or touch screens say the viewer is made for a computer. The repository is linked from the top bar and the hero.
+- **Result:** checked in the browser on the Nov 30 CME (Earth arrival Dec 3 12:00 UTC): the zones (GEO 570, medium/high 189, polar LEO 6,197, shielded LEO 5,862) show in their colours, and the notice appears at 390 px.
+- **Decision:** zone colours reuse the regime palette where a zone matches a regime (GEO, MEO), and add orange and grey for the two LEO zones.
+- **Why:** the zones were only in the card list, so the globe did not show where the exposed satellites are. On a phone the viewer is slow and hides panels, and nothing said so.
+
 ### 2026-12-02 · Features, data and notebook links in model cards
 - **What:** each trained model in `docs/models.md` (SEP v2, Platt, flare alert) now lists its features with coefficients, the most important features (permutation, SHAP, ablation), the training data with splits, sample rows, and links to the notebooks behind it. The "At a glance" table has a Notebooks column.
 - **Result:** split counts and coefficients were checked against `dataset_sep_v2.parquet`, `flares_m.parquet` and the exported JSONs.

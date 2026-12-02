@@ -176,10 +176,11 @@ flowchart TD
 | i18n | `i18n/es.ts`, `i18n/en.ts` (UI is bilingual; Spanish by default) |
 
 **User journey:**
-1. The landing page shows a live strip.
+1. The landing page shows a live strip, a "Code on GitHub" button and a note that the viewer is made for a computer.
 2. "Now" card: plain-language status, NOAA G and S scales, drag and radiation risk, early flare alert.
 3. CME list for the visible time window.
-4. Opening a CME shows its card: speed, direction, arrival, SEP risk, and the satellites exposed by zone.
+4. Opening a CME shows its card: speed, direction, arrival, SEP risk, and the satellites exposed by zone. "Show on the globe" colours them by zone; opening a zone shows only that zone.
+6. On a small or touch screen the viewer shows a dismissible "made for a computer" notice (`ui/DesktopNote.tsx`, remembered in `localStorage`). The top bar links to the repository (hidden in the viewer below 700 px).
 5. Clicking a satellite opens its card: exposure over 24 h, drag, and risk now or from that CME.
 
 ## 9. Real vs estimated vs modelled
@@ -203,6 +204,7 @@ Nothing is simulated or invented: if a source is down, the UI shows "no data", n
 - **Intensity and ≥ 100 MeV:** try new real-time signals (low-energy proton background, type II radio bursts); ship only if they beat climatology.
 - **Retraining PRs:** need *Settings → Actions → "Allow GitHub Actions to create and approve pull requests"*.
 - **Vercel MCP:** the connector returns 403 for this project's deployments. Use the Vercel CLI (`vercel inspect <id> --logs`, `vercel api /v13/deployments/<id>`).
+- **Upcoming CMEs use the quiet cutoff:** until DONKI links a storm, fleet exposure uses Kp ≤ 2 (L ≥ 4). Enlil's predicted Kp is not parsed, so exposure for an incoming CME may be understated.
 - **Two exposure samplers:** the CME card uses 10-minute steps from load time and the satellite card 5-minute steps centred on now, so their % can differ by a few points.
 - **Frontend:** the main chunk is ~4.2 MB (1.1 MB gzip), the highlighted count is not shown in the filter panel, and lint reports 7 pre-existing warnings.
 
@@ -212,6 +214,7 @@ Newest first. One line per change that touches the architecture, data, models or
 
 | Date | PR | Change |
 |---|---|---|
+| 2026-12-02 | frontend | Fleet zones coloured on the globe; "made for a computer" notice on the landing and on small screens; repository button. |
 | 2026-12-02 | docs | Model cards list features, importance, training data, sample rows and notebook links. |
 | 2026-12-02 | docs | README rewritten (logo, how it works, links to docs); `docs/models.md` added; `todos.md` folded into §10. |
 | 2026-12-02 | #135 | `docs/` rebuilt: architecture, data sources, science, decision log, todos. Docs-sync and honest-science rules in AGENTS.md / CLAUDE.md. Old spec, plans and ML handoff removed (in git history). |
