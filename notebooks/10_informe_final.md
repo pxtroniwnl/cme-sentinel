@@ -104,6 +104,8 @@ Cumple 2 de los 3 criterios (≥ 50 % avisados antes y mejor que SWPC; no cumple
 
 **Más datos no ayudan.** Se sumó el ciclo 23 (1996–2009, reportes de NOAA y lista oficial de eventos de protones): de 30 a 101 positivas de entrenamiento. Los coeficientes casi no cambian y en prueba el resultado es el mismo (23 de 39 avisados antes, ~80 falsas alarmas al año). El modelo rápido está limitado por la **información** (solo clase y duración), no por la cantidad de ejemplos. Para bajar las falsas alarmas hace falta información nueva en tiempo real: la ubicación de DONKI en una segunda pasada, ráfagas de radio tipo II o la confirmación con la CME.
 
+**Intensidad del evento (notebook 13): no se publica.** Una regresión del pico con las variables de v2 no le gana a la climatología en la validación 2010–2022 (0,54 contra 0,53 dex de error). La probabilidad de ≥100 MeV tampoco mejora sobre la tasa base (Brier 0,17–0,18). Con datos se puede decir solo esto: dado un evento, ~20–30 % llega a ≥100 MeV y el pico mediano es de ~30–50 pfu, con un factor 4 de dispersión.
+
 ## Próximos pasos
 
 1. Recalibrar con 2023–2026 en modo sombra (Platt o isotónica) y repetir la evaluación con 2027, incluida la alerta por fulguración: si mantiene ≥ 50 % de eventos avisados antes con falsas alarmas comparables a v2, se publica como alerta temprana que v2 confirma al llegar la CME.
