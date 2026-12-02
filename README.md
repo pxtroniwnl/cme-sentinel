@@ -90,7 +90,7 @@ notebooks/      SEP v2 research notebooks 01-09 (ingestion, SEP label, dataset, 
                 interpretation, orbital exposure, anomaly validation), 11 production check vs SWPC,
                 12 flare-triggered early warning,
                 and 10_informe_final.md, in Spanish
-docs/           design spec, implementation plans and the ML plan (ML_PLAN.md, ML_HANDOFF.md)
+docs/           architecture, data sources, science and techniques, decision log, todos (start at docs/README.md)
 .github/        workflows: ci.yml (tests and build), shadow.yml (daily shadow mode),
                 retrain.yml (monthly retrain that opens a pull request)
 vercel.json     build, functions, cron and headers
