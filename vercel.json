@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "(PYTHONPATH=backend/src python3 -m sentinel catalog --out frontend/public/data || (mkdir -p frontend/public/data && curl -fsS --retry 3 https://cme-sentinel.vercel.app/data/catalog.json -o frontend/public/data/catalog.json)) && cp backend/data/cases.json frontend/public/data/cases.json && cd frontend && npm ci && npm run build",
+  "buildCommand": "sh scripts/vercel-build.sh",
   "outputDirectory": "frontend/dist",
   "functions": {
     "api/*.py": {
