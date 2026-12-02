@@ -30,6 +30,14 @@ Add a new entry with every PR that changes behaviour, a model, data or the docs 
 
 ## Log
 
+### 2026-12-02 · README rewrite and model cards
+- **What:**
+  - rewrote the root README: logo, what the app is, what you can do, how it works, headline results, links to every doc;
+  - added `docs/models.md` with one card per model (what it does, why it is used, why not the alternatives, validation, limits);
+  - removed `docs/todos.md`, whose open items moved to `architecture.md` §10.
+- **Decision:** a model change is not done until `docs/models.md` is updated in the same PR (rule in AGENTS.md and CLAUDE.md).
+- **Why:** the reasons behind each model were spread across notebooks in Spanish. Readers need one place that says why this model and not another.
+
 ### 2026-12-02 · Rebuild `docs/` and add docs-sync rules
 - **What:** removed the old visor spec, plans, ML plan/handoff and anomaly-source note (all kept in git history), plus an untracked walkthrough HTML. Wrote architecture, data sources, science and techniques, this log, and todos. Added "Keeping docs in sync" and "Honest science" to `AGENTS.md` and a new `CLAUDE.md`.
 - **Decision:** no plans or specs live in the repo. Planning goes in the PR; outcomes and reasons go here.

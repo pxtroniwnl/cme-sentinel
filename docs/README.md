@@ -19,9 +19,9 @@ The frontend turns those levels into risk for each satellite with a tilted-dipol
 |---|---|
 | [architecture.md](architecture.md) | Components, deploy, endpoints, build pipeline, scheduled jobs, stored data, ML pipeline, frontend, real vs modelled, known gaps, changelog. Mermaid diagrams. |
 | [data-sources.md](data-sources.md) | Every external source: URL, fields used, cadence, limits, failure behaviour, where it is used. Includes why no public dataset links a satellite failure to a CME. |
+| [models.md](models.md) | Every model: what it does, why it is used, why this one and not the alternatives, how it was validated, what was retired or not shipped. **Updated in the same PR as any model change.** |
 | [science-and-techniques.md](science-and-techniques.md) | Every constant, threshold, formula and technique, with its value and file. "Every number on screen" maps each figure in the UI to its origin. "Honest limits" lists what the app does not claim. |
 | [decisions.md](decisions.md) | Decision log: what was changed or evaluated, the result, the decision and why. Includes the purpose of every notebook. |
-| [todos.md](todos.md) | Open work, each with why it matters and what gates it. |
 
 Other docs that stay next to their code:
 - [`../README.md`](../README.md): project overview and quick start;
