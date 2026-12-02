@@ -212,6 +212,7 @@ Newest first. One line per change that touches the architecture, data, models or
 
 | Date | PR | Change |
 |---|---|---|
+| 2026-12-02 | docs | Model cards list features, importance, training data, sample rows and notebook links. |
 | 2026-12-02 | docs | README rewritten (logo, how it works, links to docs); `docs/models.md` added; `todos.md` folded into §10. |
 | 2026-12-02 | #135 | `docs/` rebuilt: architecture, data sources, science, decision log, todos. Docs-sync and honest-science rules in AGENTS.md / CLAUDE.md. Old spec, plans and ML handoff removed (in git history). |
 | 2026-12-02 | #134 | CME card lists exposed satellites by zone and risk; fleet exposure worker; satellite card shows the CME's risk when opened from it. |
