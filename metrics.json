@@ -2,34 +2,34 @@
   "by_version": {
     "1.0.0": {
       "any": {
-        "brier": 0.30342,
-        "bss": -0.2188,
-        "calibration_ratio": 0.56,
+        "brier": 0.3124,
+        "bss": -0.2642,
+        "calibration_ratio": 0.537,
         "drift": false,
-        "mean_p": 0.2978,
-        "n": 62,
-        "positives": 33,
-        "pr_auc": 0.5939
+        "mean_p": 0.2976,
+        "n": 65,
+        "positives": 36,
+        "pr_auc": 0.6031
       },
       "electrons": {
-        "brier": 0.35025,
-        "bss": -0.414,
-        "calibration_ratio": 0.395,
+        "brier": 0.36167,
+        "bss": -0.4722,
+        "calibration_ratio": 0.382,
         "drift": false,
-        "mean_p": 0.2166,
-        "n": 73,
-        "positives": 40,
-        "pr_auc": 0.7023
+        "mean_p": 0.2159,
+        "n": 76,
+        "positives": 43,
+        "pr_auc": 0.7033
       },
       "kp5": {
-        "brier": 0.14139,
-        "bss": -0.002,
-        "calibration_ratio": 0.905,
+        "brier": 0.13796,
+        "bss": -0.0011,
+        "calibration_ratio": 0.932,
         "drift": false,
         "mean_p": 0.1538,
-        "n": 100,
+        "n": 103,
         "positives": 17,
-        "pr_auc": 0.1829
+        "pr_auc": 0.1787
       },
       "protons": {
         "brier": 0.00062,
@@ -37,14 +37,38 @@
         "calibration_ratio": null,
         "drift": false,
         "mean_p": 0.024,
-        "n": 104,
+        "n": 107,
         "positives": 0,
         "pr_auc": null
       },
       "sep24": {
         "n": 0
       }
+    },
+    "sep-v2-rt": {
+      "any": {
+        "n": 0
+      },
+      "electrons": {
+        "n": 0
+      },
+      "kp5": {
+        "n": 0
+      },
+      "protons": {
+        "n": 0
+      },
+      "sep24": {
+        "brier": 0.0,
+        "bss": null,
+        "calibration_ratio": null,
+        "drift": false,
+        "mean_p": 0.0012,
+        "n": 3,
+        "positives": 0,
+        "pr_auc": null
+      }
     }
   },
-  "updated_at": "2026-12-03T06:43:29Z"
+  "updated_at": "2026-12-04T14:33:42Z"
 }
