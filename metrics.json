@@ -22,22 +22,22 @@
         "pr_auc": 0.7466
       },
       "kp5": {
-        "brier": 0.13166,
-        "bss": -0.0002,
-        "calibration_ratio": 0.986,
+        "brier": 0.12782,
+        "bss": -0.0001,
+        "calibration_ratio": 1.022,
         "drift": false,
-        "mean_p": 0.1538,
-        "n": 109,
+        "mean_p": 0.1537,
+        "n": 113,
         "positives": 17,
-        "pr_auc": 0.1743
+        "pr_auc": 0.1733
       },
       "protons": {
         "brier": 0.00061,
         "bss": null,
         "calibration_ratio": null,
         "drift": false,
-        "mean_p": 0.0238,
-        "n": 113,
+        "mean_p": 0.0239,
+        "n": 117,
         "positives": 0,
         "pr_auc": null
       },
@@ -63,12 +63,12 @@
         "bss": null,
         "calibration_ratio": null,
         "drift": false,
-        "mean_p": 0.0004,
-        "n": 9,
+        "mean_p": 0.0003,
+        "n": 13,
         "positives": 0,
         "pr_auc": null
       }
     }
   },
-  "updated_at": "2026-12-05T15:24:50Z"
+  "updated_at": "2026-12-06T15:27:32Z"
 }
