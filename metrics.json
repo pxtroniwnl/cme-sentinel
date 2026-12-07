@@ -2,32 +2,32 @@
   "by_version": {
     "1.0.0": {
       "any": {
-        "brier": 0.32615,
-        "bss": -0.3498,
-        "calibration_ratio": 0.505,
+        "brier": 0.32836,
+        "bss": -0.3651,
+        "calibration_ratio": 0.5,
         "drift": false,
-        "mean_p": 0.2987,
-        "n": 71,
-        "positives": 42,
-        "pr_auc": 0.683
+        "mean_p": 0.2988,
+        "n": 72,
+        "positives": 43,
+        "pr_auc": 0.6877
       },
       "electrons": {
-        "brier": 0.37564,
-        "bss": -0.562,
-        "calibration_ratio": 0.366,
+        "brier": 0.37859,
+        "bss": -0.5807,
+        "calibration_ratio": 0.363,
         "drift": false,
-        "mean_p": 0.2189,
-        "n": 82,
-        "positives": 49,
-        "pr_auc": 0.7466
+        "mean_p": 0.2188,
+        "n": 83,
+        "positives": 50,
+        "pr_auc": 0.7481
       },
       "kp5": {
-        "brier": 0.12782,
-        "bss": -0.0001,
-        "calibration_ratio": 1.022,
+        "brier": 0.12691,
+        "bss": -0.0002,
+        "calibration_ratio": 1.031,
         "drift": false,
         "mean_p": 0.1537,
-        "n": 113,
+        "n": 114,
         "positives": 17,
         "pr_auc": 0.1733
       },
@@ -37,7 +37,7 @@
         "calibration_ratio": null,
         "drift": false,
         "mean_p": 0.0239,
-        "n": 117,
+        "n": 118,
         "positives": 0,
         "pr_auc": null
       },
@@ -64,11 +64,11 @@
         "calibration_ratio": null,
         "drift": false,
         "mean_p": 0.0003,
-        "n": 13,
+        "n": 14,
         "positives": 0,
         "pr_auc": null
       }
     }
   },
-  "updated_at": "2026-12-06T15:27:32Z"
+  "updated_at": "2026-12-07T18:53:01Z"
 }
