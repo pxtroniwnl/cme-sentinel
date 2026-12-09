@@ -59,12 +59,12 @@
         "n": 0
       },
       "sep24": {
-        "brier": 1e-05,
+        "brier": 2e-05,
         "bss": null,
         "calibration_ratio": null,
         "drift": false,
-        "mean_p": 0.0035,
-        "n": 1,
+        "mean_p": 0.0047,
+        "n": 2,
         "positives": 0,
         "pr_auc": null
       }
@@ -88,7 +88,7 @@
         "calibration_ratio": null,
         "drift": false,
         "mean_p": 0.0001,
-        "n": 1,
+        "n": 2,
         "positives": 0,
         "pr_auc": null
       }
@@ -112,11 +112,11 @@
         "calibration_ratio": null,
         "drift": false,
         "mean_p": 0.0002,
-        "n": 16,
+        "n": 19,
         "positives": 0,
         "pr_auc": null
       }
     }
   },
-  "updated_at": "2026-12-08T17:56:21Z"
+  "updated_at": "2026-12-09T20:19:40Z"
 }
