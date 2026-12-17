@@ -157,3 +157,6 @@
 {"id": "2026-12-09T01:48:00-CME-001", "model_version": "sep-v2-rt", "observed": {"any": null, "electrons": null, "kp5": 0.0, "protons": 0.0, "sep24": 0.0}, "p": {"sep24": 0.0}, "scored_at": "2026-12-15T01:06:17Z"}
 {"id": "2026-12-10T05:53:00-CME-001", "model_version": "sep-v2-rt", "observed": {"any": null, "electrons": null, "kp5": 0.0, "protons": 0.0, "sep24": 0.0}, "p": {"sep24": 0.0}, "scored_at": "2026-12-16T02:05:22Z"}
 {"id": "2026-12-10T20:00:00-CME-001", "model_version": "sep-v2-rt", "observed": {"any": null, "electrons": null, "kp5": 0.0, "protons": 0.0, "sep24": 0.0}, "p": {"sep24": 0.0}, "scored_at": "2026-12-16T02:05:22Z"}
+{"id": "2026-12-11T06:24:00-CME-001", "model_version": "sep-v2-rt", "observed": {"any": null, "electrons": null, "kp5": 0.0, "protons": 0.0, "sep24": 0.0}, "p": {"sep24": 0.0}, "scored_at": "2026-12-17T12:41:42Z"}
+{"id": "2026-12-11T15:48:00-CME-001", "model_version": "sep-v2-rt", "observed": {"any": null, "electrons": null, "kp5": 0.0, "protons": 0.0, "sep24": 0.0}, "p": {"sep24": 0.001757}, "scored_at": "2026-12-17T12:41:42Z"}
+{"id": "2026-12-11T16:36:00-CME-001", "model_version": "sep-v2-rt", "observed": {"any": null, "electrons": null, "kp5": 0.0, "protons": 0.0, "sep24": 0.0}, "p": {"sep24": 0.0}, "scored_at": "2026-12-17T12:41:42Z"}
