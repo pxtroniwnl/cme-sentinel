@@ -107,16 +107,16 @@
         "n": 0
       },
       "sep24": {
-        "brier": 1e-05,
+        "brier": 0.0,
         "bss": null,
         "calibration_ratio": null,
         "drift": false,
-        "mean_p": 0.0007,
-        "n": 43,
+        "mean_p": 0.0006,
+        "n": 49,
         "positives": 0,
         "pr_auc": null
       }
     }
   },
-  "updated_at": "2026-12-24T13:32:39Z"
+  "updated_at": "2026-12-25T13:23:34Z"
 }

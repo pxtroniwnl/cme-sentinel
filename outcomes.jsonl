@@ -178,3 +178,9 @@
 {"id": "2026-12-18T12:12:00-CME-001", "model_version": "sep-v2-rt", "observed": {"any": 0.0, "electrons": 0.0, "kp5": 0.0, "protons": 0.0, "sep24": 0.0}, "p": {"sep24": 0.0}, "scored_at": "2026-12-24T13:32:39Z"}
 {"id": "2026-12-18T21:12:00-CME-001", "model_version": "sep-v2-rt", "observed": {"any": null, "electrons": 0.0, "kp5": null, "protons": 0.0, "sep24": 0.0}, "p": {"sep24": 0.0}, "scored_at": "2026-12-24T13:32:39Z"}
 {"id": "2026-12-18T23:00:00-CME-001", "model_version": "sep-v2-rt", "observed": {"any": null, "electrons": 0.0, "kp5": null, "protons": 0.0, "sep24": 0.0}, "p": {"sep24": 0.0}, "scored_at": "2026-12-24T13:32:39Z"}
+{"id": "2026-12-19T10:24:00-CME-001", "model_version": "sep-v2-rt", "observed": {"any": 0.0, "electrons": 0.0, "kp5": 0.0, "protons": 0.0, "sep24": 0.0}, "p": {"sep24": 0.0}, "scored_at": "2026-12-25T13:23:34Z"}
+{"id": "2026-12-19T13:26:00-CME-001", "model_version": "sep-v2-rt", "observed": {"any": 1.0, "electrons": 0.0, "kp5": 1.0, "protons": 0.0, "sep24": 0.0}, "p": {"sep24": 0.0}, "scored_at": "2026-12-25T13:23:34Z"}
+{"id": "2026-12-19T17:00:00-CME-001", "model_version": "sep-v2-rt", "observed": {"any": 1.0, "electrons": 0.0, "kp5": 1.0, "protons": 0.0, "sep24": 0.0}, "p": {"sep24": 0.0}, "scored_at": "2026-12-25T13:23:34Z"}
+{"id": "2026-12-19T18:36:00-CME-001", "model_version": "sep-v2-rt", "observed": {"any": 1.0, "electrons": 0.0, "kp5": 1.0, "protons": 0.0, "sep24": 0.0}, "p": {"sep24": 0.0}, "scored_at": "2026-12-25T13:23:34Z"}
+{"id": "2026-12-19T21:12:00-CME-001", "model_version": "sep-v2-rt", "observed": {"any": 1.0, "electrons": 0.0, "kp5": 1.0, "protons": 0.0, "sep24": 0.0}, "p": {"sep24": 0.0}, "scored_at": "2026-12-25T13:23:34Z"}
+{"id": "2026-12-19T22:12:00-CME-001", "model_version": "sep-v2-rt", "observed": {"any": 1.0, "electrons": 0.0, "kp5": 1.0, "protons": 0.0, "sep24": 0.0}, "p": {"sep24": 0.0}, "scored_at": "2026-12-25T13:23:34Z"}
