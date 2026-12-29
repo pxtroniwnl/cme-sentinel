@@ -112,11 +112,11 @@
         "calibration_ratio": null,
         "drift": false,
         "mean_p": 0.0008,
-        "n": 60,
+        "n": 69,
         "positives": 0,
         "pr_auc": null
       }
     }
   },
-  "updated_at": "2026-12-28T15:58:18Z"
+  "updated_at": "2026-12-29T14:46:42Z"
 }
