@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import iss from "../orbits/fixtures/iss.json";
 import { buildSatrecs } from "../orbits/propagate";
 import type { OMM } from "../data/types";
-import { exposureFraction, exposureProfile, lShell, satelliteRisk } from "./exposure";
+import { L_OPEN, cutoffLatitude, exposureFraction, exposureProfile, lOpen, lShell, satelliteRisk } from "./exposure";
 
 const RE = 6371.2;
 const geo = (lat: number, lon: number, altKm: number) => {
@@ -39,6 +39,22 @@ describe("exposure over one day", () => {
     expect(polarFrac).toBeGreaterThan(0.15);
     expect(polarFrac).toBeLessThan(0.5);
     expect(polarFrac).toBeGreaterThan(issFrac);
+  });
+});
+
+describe("lOpen", () => {
+  it("follows the 29-64 MeV proton cutoff measured by SAMPEX (Smart & Shea 2003)", () => {
+    expect(cutoffLatitude(1)).toBe(65);
+    expect(cutoffLatitude(6)).toBe(60);
+    expect(lOpen(6)).toBeCloseTo(4, 10);
+    expect(L_OPEN).toBeCloseTo(5.6, 2);
+  });
+
+  it("widens the exposed region with Kp and treats unknown Kp as quiet", () => {
+    expect(lOpen(5)).toBeLessThan(lOpen(3));
+    expect(lOpen(9)).toBeCloseTo(3.37, 2);
+    expect(lOpen(0)).toBe(L_OPEN);
+    expect(lOpen(null)).toBe(L_OPEN);
   });
 });
 

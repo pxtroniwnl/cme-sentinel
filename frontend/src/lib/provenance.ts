@@ -18,8 +18,8 @@ export const SOURCES = {
   radiationRisk: { label: "NOAA S + SEP v2", kinds: ["rule", "statistical"], url: REPORT_URL },
   helio: { label: "CME Sentinel", kinds: ["physics"], url: "https://ccmc.gsfc.nasa.gov/tools/DONKI/" },
   flareAlert: { label: "Alerta por fulguración", kinds: ["statistical"], url: "https://github.com/pxtroniwnl/cme-sentinel/blob/main/notebooks/12_alerta_fulguracion.ipynb" },
-  dragModel: { label: "Jacchia (aprox.)", kinds: ["physics"], url: "https://github.com/pxtroniwnl/cme-sentinel/blob/main/frontend/src/lib/drag.ts" },
-  exposure: { label: "Dipolo L ≥ 4", kinds: ["physics"], url: "https://github.com/pxtroniwnl/cme-sentinel/blob/main/notebooks/08_exposicion_orbital.ipynb" },
+  dragModel: { label: "NRLMSIS 2.1", kinds: ["physics"], url: "https://github.com/pxtroniwnl/cme-sentinel/blob/main/frontend/src/lib/drag.ts" },
+  exposure: { label: "Dipolo + Kp", kinds: ["physics"], url: "https://github.com/pxtroniwnl/cme-sentinel/blob/main/notebooks/08_exposicion_orbital.ipynb" },
 } satisfies Record<string, Source>;
 
 export type SourceId = keyof typeof SOURCES;

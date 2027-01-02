@@ -38,12 +38,18 @@ export interface SatRisk {
   zone: Zone;
 }
 
-export function stormKp(cme: CmeEvent, storms: Storm[]): number | null {
-  let kp: number | null = null;
-  for (const s of storms) {
-    if (s.linked.includes(cme.id) && s.kp_max != null) kp = Math.max(kp ?? 0, s.kp_max);
-  }
-  return kp;
+const DAY_MS = 24 * 3.6e6;
+
+const maxKp = (storms: Storm[]) => storms.reduce<number | null>((kp, s) => (s.kp_max == null ? kp : Math.max(kp ?? 0, s.kp_max)), null);
+
+export function sepWindowKp(cme: CmeEvent, storms: Storm[]): number | null {
+  const launch = Date.parse(cme.start);
+  return maxKp(storms.filter((s) => Math.abs(Date.parse(s.start) - launch) <= DAY_MS));
+}
+
+export function laterStormKp(cme: CmeEvent, storms: Storm[]): number | null {
+  const end = Date.parse(cme.start) + DAY_MS;
+  return maxKp(storms.filter((s) => s.linked.includes(cme.id) && Date.parse(s.start) > end));
 }
 
 export function zoneOf(regime: CatalogObject["regime"], fraction: number): Zone {

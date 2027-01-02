@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { CatalogObject, CmeEvent, Storm } from "../data/types";
 import { useLang, useT, type Messages } from "../i18n";
 import { lOpen } from "../lib/exposure";
-import { TOP_PER_ZONE, ZONES, ZONE_COLORS, fleetRisk, stormKp, zoneHighlight, type Highlight, type Zone } from "../lib/fleetRisk";
+import { TOP_PER_ZONE, ZONES, ZONE_COLORS, fleetRisk, laterStormKp, sepWindowKp, zoneHighlight, type Highlight, type Zone } from "../lib/fleetRisk";
 import type { Level } from "../lib/status";
 import SourceTag from "./SourceTag";
 
@@ -23,7 +23,8 @@ export default function FleetRisk({ cme, storms, objs, profiles, onNeed, onSelec
   const [lang] = useLang();
   const [open, setOpen] = useState<Zone | null>(null);
   const [shown, setShown] = useState(false);
-  const kp = stormKp(cme, storms);
+  const kp = sepWindowKp(cme, storms);
+  const laterKp = laterStormKp(cme, storms);
   const rows = useMemo(() => (profiles ? fleetRisk(objs, profiles, cme, kp) : null), [objs, profiles, cme, kp]);
   const pct = (f: number) => `${Math.round(f * 100).toLocaleString(lang)} %`;
 
@@ -39,15 +40,17 @@ export default function FleetRisk({ cme, storms, objs, profiles, onNeed, onSelec
 
   if (!rows) return <p className="fleet-wait">{t("fleetComputing")}</p>;
 
-  const cutoff = lOpen(kp).toLocaleString(lang, { maximumFractionDigits: 1 });
+  const num = (v: number) => v.toLocaleString(lang, { maximumFractionDigits: 1 });
+  const cutoff = num(lOpen(kp));
   const byZone = ZONES.map((z) => ({ zone: z, list: exposed.filter((r) => r.zone === z) })).filter((g) => g.list.length);
 
   return (
     <section className="fleet" aria-label={t("fleetTitle")}>
       <h4>{t("fleetTitle")}</h4>
       <p className="fleet-sub">
-        {kp !== null ? t("fleetCutStorm", { kp: kp.toLocaleString(lang, { maximumFractionDigits: 1 }), l: cutoff }) : t("fleetCutQuiet", { l: cutoff })}
+        {kp !== null ? t("fleetCutStorm", { kp: num(kp), l: cutoff }) : t("fleetCutQuiet", { l: cutoff })}
       </p>
+      {laterKp !== null && laterKp > (kp ?? 1) && <p className="fleet-sub">{t("fleetCutLater", { kp: num(laterKp), l: num(lOpen(laterKp)) })}</p>}
       <p className="fleet-counts">
         {LEVELS.map((lv) => (
           <span key={lv}>
