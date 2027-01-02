@@ -21,6 +21,10 @@ jobs:
         run: |
           uv sync
           uv run python -m cmeimpact.retrain
+      - name: Test the new models
+        run: |
+          (cd backend && uv run pytest)
+          (cd ml && uv run pytest)
       - name: Open a pull request with the new models
         env:
           GH_TOKEN: ${{ github.token }}

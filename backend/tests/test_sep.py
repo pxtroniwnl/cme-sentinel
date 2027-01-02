@@ -1,12 +1,14 @@
 import math
 from itertools import pairwise
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
 from sentinel import sep
 
-MODEL = sep.load_model()
+FIX = Path(__file__).parent / "fixtures"
+MODEL = sep.load_model(FIX / "sep_v2.json")
 T0 = datetime(2024, 5, 8, 12, tzinfo=timezone.utc)
 
 
@@ -53,7 +55,7 @@ def test_connection_is_west_biased():
     assert sep.connection_sep(-60.0, 400.0) == pytest.approx(118.0, abs=0.5)
 
 
-FLARE = sep.load_model(sep.FLARE_MODEL_PATH)
+FLARE = sep.load_model(FIX / "sep_flare_v1.json")
 
 
 def test_flare_probability_matches_sklearn():
@@ -84,7 +86,7 @@ def test_calibration_is_monotonic_and_keeps_levels():
     assert r["level"] == "high" and 0 < r["p"] < 0.8432223037325339
 
 
-LOC = sep.load_model(sep.FLARE_LOC_MODEL_PATH)
+LOC = sep.load_model(FIX / "sep_flare_loc_v1.json")
 
 
 def test_located_flare_probability_matches_sklearn():
@@ -116,3 +118,24 @@ def test_flare_alert_two_passes():
     assert sep.flare_alert(SWPC_X, west, FLARE, LOC, NOW + timedelta(days=2)) is None
     weak = [{**SWPC_X[0], "max_xrlong": 2e-6}]
     assert sep.flare_alert(weak, [], FLARE, LOC, NOW) is None
+
+
+SHIPPED = [sep.load_model(p) for p in (sep.MODEL_PATH, sep.FLARE_MODEL_PATH, sep.FLARE_LOC_MODEL_PATH)]
+
+
+@pytest.mark.parametrize("model", SHIPPED, ids=lambda m: m["version"])
+def test_shipped_model_is_well_formed(model):
+    n = len(model["features"])
+    assert n and all(len(model[k]) == n for k in ("mean", "scale", "coef"))
+    assert all(math.isfinite(v) for k in ("mean", "scale", "coef") for v in model[k]) and min(model["scale"]) > 0
+    assert 0 < model["levels"]["medium"] <= model["levels"]["high"] < 1
+
+
+def test_shipped_models_follow_the_physics():
+    cme, fast, loc = SHIPPED
+    west = sep.probability(x(1500.0, 45.0, 60.0, -4.0), cme)
+    assert west > sep.probability(x(1500.0, 45.0, -70.0, -4.0), cme)
+    assert west > sep.probability(x(700.0, 45.0, 60.0, -4.0), cme)
+    assert sep.level(west, cme) == "high"
+    assert sep.flare_probability(1e-4, 60.0, fast) > sep.flare_probability(1e-5, 10.0, fast)
+    assert sep.flare_loc_probability(1e-4, 60.0, 55.0, loc) > sep.flare_loc_probability(1e-4, 60.0, -70.0, loc)
