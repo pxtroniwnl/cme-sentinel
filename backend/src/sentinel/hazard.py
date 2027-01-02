@@ -148,7 +148,26 @@ def window_end(inputs: dict) -> datetime:
     return max(t0 + timedelta(hours=72), t0 + timedelta(hours=tt + 24), day0 + timedelta(days=6))
 
 
-def outcomes(inputs: dict, observations: list[dict]) -> dict:
+def _strength(inputs: dict) -> float:
+    return inputs.get("flux") or inputs.get("speed") or 0.0
+
+
+def sep24_outcome(inputs: dict, p10: list[tuple[datetime, float | None]], rivals: list[dict]) -> float | None:
+    """Same rule as the training label: an event counts only for the strongest source in the 24 h before its onset."""
+    t0, day = _parse(inputs["t0"]), timedelta(hours=24)
+    current = _window_max(p10, t0, t0 + timedelta(seconds=1), 1)
+    if current is None or current >= 10 or _window_max(p10, t0, t0 + day, 1) is None:
+        return None
+    onsets = [t for (_, a), (t, b) in zip(p10, p10[1:]) if b is not None and b >= 10 and (a is None or a < 10)]
+    for onset in (t for t in onsets if t0 < t <= t0 + day):
+        near = [r for r in rivals if onset - day <= _parse(r["t0"]) < onset]
+        best = max(sorted([inputs, *near], key=lambda r: _parse(r["t0"])), key=_strength)
+        if _parse(best["t0"]) == t0 and _strength(best) == _strength(inputs):
+            return 1.0
+    return 0.0
+
+
+def outcomes(inputs: dict, observations: list[dict], rivals: list[dict] = ()) -> dict:
     obs = {date.fromisoformat(r["day"]): r for r in observations}
     t0 = _parse(inputs["t0"])
     kp = _series(obs, "kp", 3)
@@ -157,8 +176,7 @@ def outcomes(inputs: dict, observations: list[dict]) -> dict:
     before = _window_max(p10, t0 - timedelta(hours=48), t0, 1)
     after = _window_max(p10, t0, t0 + timedelta(hours=72), 1)
     out["protons"] = None if before is None or after is None or before >= 10 else float(after >= 10)
-    after24 = _window_max(p10, t0, t0 + timedelta(hours=24), 1)
-    out["sep24"] = None if before is None or after24 is None or before >= 10 else float(after24 >= 10)
+    out["sep24"] = sep24_outcome(inputs, p10, rivals)
     d0 = _day(t0)
     yesterday = (obs.get(d0 - timedelta(days=1)) or {}).get("e2_fluence")
     window = [(obs.get(d0 + timedelta(days=k)) or {}).get("e2_fluence") for k in range(2, 6)]
@@ -178,12 +196,15 @@ def outcomes(inputs: dict, observations: list[dict]) -> dict:
 
 def score(predictions: list[dict], observations: list[dict], done: set, now: datetime) -> list[dict]:
     out = []
+    sources: dict[str, list[dict]] = {}
+    for p in predictions:
+        sources.setdefault(p["model_version"], []).append(p["inputs"])
     for p in predictions:
         key = (p["id"], p["model_version"])
         if key in done or window_end(p["inputs"]) > now:
             continue
         out.append({"id": p["id"], "model_version": p["model_version"], "scored_at": _iso(now),
-                    "p": p["p"], "observed": outcomes(p["inputs"], observations)})
+                    "p": p["p"], "observed": outcomes(p["inputs"], observations, sources[p["model_version"]])})
         done.add(key)
     return out
 
