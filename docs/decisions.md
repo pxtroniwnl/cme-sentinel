@@ -30,6 +30,24 @@ Add a new entry with every PR that changes behaviour, a model, data or the docs 
 
 ## Log
 
+### 2027-01-01 · Drag, magnetic cutoff and timing of the exposure
+- **What:** a theory review found two physics errors and one timing mismatch, and some claims stated too strongly.
+  - **Drag:** the Jacchia-style formula assumed pure oxygen. Against NRLMSIS 2.1 it gave ×14 instead of ×4.9 at 550 km and Kp 9, and ×77 instead of ×6.1 at 900 km. It is now a table of NRLMSIS ratios.
+  - **Cutoff:** ours was 60° on quiet days and 54° at Kp 6. Measurements for 29–64 MeV protons give 65° and 60° (Smart and Shea 2003, cited in Dmitriev et al. 2010). It is now Λc = 66° − Kp.
+  - **Timing:** SEP v2 predicts the 24 h after launch, but the list of satellites used the peak Kp of the storm that arrives 30 to 95 h later. It now uses the storms under way in those 24 h and mentions the later one in a note.
+  - **Claims:** the README and `models.md` now say that the TSS is not clearly better than the speed-only rule, that the SWPC comparison is not like for like, that the test years were reused, and that SEP v2 flags only 9 of 38 events before onset.
+- **Result:** over the 17,033 satellites in the catalog, for a high-risk CME whose Kp 9 storm arrives after the first 24 h:
+
+| Level | Before | Now |
+|---|---|---|
+| High | 1,193 | 746 |
+| Medium | 11,820 | 6,194 |
+| Low | 4,020 | 10,093 |
+
+  The ISS goes from 19 % of the day exposed to 0 %. GPS on a quiet day goes from 100 % to 57 %.
+- **Decision:** ship the three changes. F10.7 stays at 150 until a feed is added. Supersedes the formulas of 2026-12-02 (#131). Notebook 08 keeps L ≥ 4 as the record of that study.
+- **Why:** the old values exaggerated both effects, and an exposure tool that flags almost every satellite is of little use. The risk now lies on the other side: above Kp 6 the cutoff is extrapolated, and the Dst fits of Leske et al. (2001) and Birch et al. (2005) go lower in extreme storms (43° and 52° at Dst −400 nT, against 57° here), so exposure may be understated there. The UI says so.
+
 ### 2026-12-02 · Satellite card in the left column
 - **What:** the satellite card moved from the bottom centre to the left column, replacing the status and filter panels while it is open, with a single-column layout (380 px).
 - **Result:** checked at 1600 px on the Gannon case: the 3D model and the globe stay visible in the centre. At 390 px it is still a bottom sheet.

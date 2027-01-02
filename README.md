@@ -59,9 +59,9 @@ flowchart LR
 ```
 
 1. **Data.** The build downloads the active-satellite catalog from CelesTrak. Two small Python functions on Vercel proxy NOAA SWPC and NASA DONKI, and the CDN caches them (5 min and 30 min). The browser never calls those services directly. → [data sources](docs/data-sources.md)
-2. **Models.** Each CME is scored by **SEP v2**, a logistic regression trained on 2010–2022 that predicts a solar proton event within 24 h. Each large flare is scored by a **two-pass early alert**. The browser then turns those levels into risk per satellite with a **tilted-dipole magnetic shield**, a **storm cutoff by Kp** and a **Jacchia-style drag** model. → [models: what, why and why not the alternatives](docs/models.md)
+2. **Models.** Each CME is scored by **SEP v2**, a logistic regression trained on 2010–2022 that predicts a solar proton event within 24 h. Each large flare is scored by a **two-pass early alert**. The browser then turns those levels into risk per satellite with a **tilted-dipole magnetic shield**, a **storm cutoff by Kp** and a **drag table computed with NRLMSIS 2.1**. → [models: what, why and why not the alternatives](docs/models.md)
 3. **Honesty.**
-   - The models are tested against climatology, simple rules, the previous model and NOAA's own forecast, on years never used to build them.
+   - The models are tested against climatology, simple rules, the previous model and NOAA's own forecast, on years after the training data (2010–2022). Those test years were reused across several studies, and the internal calibration was fitted on 2023–2024, so the real confirmation is the 2027 shadow log.
    - Anything that did not beat its baseline was not shipped, and that is documented.
    - Live predictions are logged every day and scored once the outcome is known. → [decision log](docs/decisions.md)
 
@@ -73,9 +73,13 @@ flowchart LR
 | MCC | **0.31** | 0.18 | 0.15 |
 | False alarms per year | **57** | 170 | 256 |
 
-TSS is from the real-time variant on the web; MCC and false alarms come from the production check (notebook 11), which compared the offline v2 with SWPC's forecast issued after the CME.
+How to read it:
+- TSS is from the real-time variant on the web; MCC and false alarms come from the production check (notebook 11), which compared the offline v2 with SWPC's forecast issued after the CME.
+- **The TSS is not clearly better than the speed-only rule:** with 38 events the difference is within the uncertainty. The clear gain is far fewer false alarms.
+- **The SWPC comparison is not like for like:** SWPC forecasts "a proton event on this day", v2 "an event from this CME", and the test uses v2's definition. On ROC-AUC the two tie.
+- **It is not an early warning:** DONKI's analysis arrives after most events have started, so only **9 of 38** are flagged before onset (median 2 h ahead).
 
-The early flare alert warns **23 of 39** events before they start (median 3.6 h ahead), with 56 false alarms per year. What the models do **not** claim is listed in [Honest limits](docs/science-and-techniques.md#honest-limits).
+The early flare alert warns **23 of 39** events before they start (median 3.6 h ahead), with 56 false alarms per year that stay up and about 23 more that the second pass withdraws. What the models do **not** claim is listed in [Honest limits](docs/science-and-techniques.md#honest-limits).
 
 ## Documentation
 
