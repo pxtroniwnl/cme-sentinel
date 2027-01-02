@@ -48,6 +48,24 @@ Add a new entry with every PR that changes behaviour, a model, data or the docs 
 - **Decision:** ship the three changes. F10.7 stays at 150 until a feed is added. Supersedes the formulas of 2026-12-02 (#131). Notebook 08 keeps L ≥ 4 as the record of that study.
 - **Why:** the old values exaggerated both effects, and an exposure tool that flags almost every satellite is of little use. The risk now lies on the other side: above Kp 6 the cutoff is extrapolated, and the Dst fits of Leske et al. (2001) and Birch et al. (2005) go lower in extreme storms (43° and 52° at Dst −400 nT, against 57° here), so exposure may be understated there. The UI says so.
 
+### 2027-01-01 · Honest status, shadow label and model operations
+- **What:** a review of the whole project found and fixed:
+  - the now card said "calm" when only Kp or only protons was missing, or when DONKI was down, and stayed on "loading" if the API failed;
+  - a broken X-ray feed looked the same as "no flare alert";
+  - `/api/spaceweather` fetched its feeds one after another, up to about 36 s against a 30 s limit;
+  - shadow `sep24` marked every CME in the 24 h before an event as a hit, while the training label credits only the fastest one;
+  - `cmeimpact.retrain` failed on a clean checkout because `ml/data/raw` did not exist, and its PR had no performance figures;
+  - backend parity tests pinned numbers from the shipped coefficients, so any retrain that changed them would have failed;
+  - CI did not run the ML tests or the linter; `npm audit` listed Vite (critical) and DOMPurify (high).
+- **Result:** the five source states were checked in the browser with simulated failures. Re-scoring the real shadow log (104 `sep24` rows) still gives 0 positives; 5 rows excluded for data gaps in the 48 h before launch are now scored as 0, because, as in training, only an event in progress at launch excludes a source. `npm audit` reports 0.
+- **Decision:**
+  - "calm" needs Kp, protons and DONKI; otherwise the status is "unconfirmed";
+  - shadow mode uses the training attribution;
+  - parity tests use frozen copies of the models in `backend/tests/fixtures/`, and the shipped models get format and physics checks;
+  - the retrain job runs the tests itself and reports old → new metrics;
+  - the fit window stays at 2010–2022.
+- **Why:** missing data must read as missing. With the old shadow rule, calibration would have looked wrong from the first event for reasons unrelated to the model. Widening the fit window would use up the test period, so it needs its own study.
+
 ### 2026-12-02 · Satellite card in the left column
 - **What:** the satellite card moved from the bottom centre to the left column, replacing the status and filter panels while it is open, with a single-column layout (380 px).
 - **Result:** checked at 1600 px on the Gannon case: the 3D model and the globe stay visible in the centre. At 390 px it is still a bottom sheet.

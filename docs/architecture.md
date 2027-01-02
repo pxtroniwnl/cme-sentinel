@@ -38,7 +38,7 @@ flowchart LR
   F3 -- deploy hook --> B
   SW --> SH
   DK --> SH
-  RT -- PR with new models --> CI
+  RT -- tests, then PR with new models --> HR[Human review]
 ```
 
 | Part | Where | Runtime |
@@ -78,11 +78,13 @@ All return JSON; timestamps are ISO-8601 UTC.
 
 | Endpoint | Params | Status | Cache | Payload |
 |---|---|---|---|---|
-| `GET /api/spaceweather` | none | 200 | `public, s-maxage=300, stale-while-revalidate=600` | `series` (wind, kp, protons10), `latest`, `status` (`g`, `s`, `storm`, `sep`), `flare_alert` (or `null`), `sources` (per-feed `ok`, `fetched_at`, `latest_sample`, `error`), `generated_at` |
+| `GET /api/spaceweather` | none | 200 | `public, s-maxage=300, stale-while-revalidate=600` | `series` (wind, kp, protons10), `latest`, `status` (`g`, `s`, `storm`, `sep`), `flare_alert` (or `null`), `sources` (`swpc_wind`, `swpc_mag`, `swpc_kp`, `swpc_protons`, `swpc_xray`: each `ok`, `fetched_at`, `latest_sample`, `error`), `generated_at` |
 | `GET /api/cme` | `start`, `end` (YYYY-MM-DD; default the last 30 days, max window 31 days, not before 2010-01-01) | 200; 400 on a bad window | 200: `public, s-maxage=1800, stale-while-revalidate=3600` when DONKI CME and GST are OK, otherwise `s-maxage=60`; 400: `no-store` | `cmes[]` (id, start, lat, lon, half_angle, speed, earth_directed, earth_arrival, linked, `sep_risk` {level, p, model}), `storms[]` (id, start, kp_max, linked), `source`, `storms_source`, `flares_source`, `start`, `end` |
 | `GET /api/refresh` | header `Authorization: Bearer $CRON_SECRET` | 200 `{triggered: true}`; 401; 502 if the hook fails | `no-store` | |
 
 - A source that fails never breaks a response: its `sources[...]`/`*_source` entry carries `ok: false` and `error`, and the data is empty.
+- `/api/spaceweather` fetches its feeds in parallel (6 s timeout each). The slowest path, X-rays and then DONKI FLR with its fallback, is about 18 s, inside the 30 s `maxDuration`.
+- `flare_alert: null` means "no alert" only when `sources.swpc_xray.ok` is true.
 - `sep_risk` is `null` when the CME has no first analysis or DONKI FLR is down.
 - `sep_risk.p` is the **calibrated** probability; the level comes from the raw one. The UI shows only the level.
 
@@ -107,8 +109,8 @@ flowchart TD
 |---|---|---|
 | Vercel cron → `/api/refresh` | daily 06:00 UTC | POSTs the deploy hook → production rebuild with a fresh catalog |
 | `.github/workflows/shadow.yml` | daily 06:00 UTC (+ manual) | `sentinel hazard predict` → `observe` → `score` on the `shadow-log` branch |
-| `.github/workflows/retrain.yml` | 2nd of each month, 07:00 UTC (+ manual) | `cmeimpact.retrain`, then opens a PR `chore(ml): monthly retrain YYYY-MM-DD` with the new model JSONs and `retrain_summary.md`. **Never auto-merges.** Needs the repo setting "Allow GitHub Actions to create and approve pull requests". |
-| `.github/workflows/ci.yml` | every PR / push | backend `uv run pytest`; frontend `npm ci`, `vitest run`, `npm run build` |
+| `.github/workflows/retrain.yml` | 2nd of each month, 07:00 UTC (+ manual) | `cmeimpact.retrain`, then the backend and ML tests, then opens a PR `chore(ml): monthly retrain YYYY-MM-DD` with the new model JSONs and `retrain_summary.md`. The summary compares the old and new models (TSS, PR-AUC, false alarms) on the periods outside the fit. The tests run inside this job because GitHub does not start `ci.yml` for PRs opened with the workflow token. **Never auto-merges.** Needs the repo setting "Allow GitHub Actions to create and approve pull requests". |
+| `.github/workflows/ci.yml` | every PR / push | backend `uv run pytest`; ML `uv run pytest`; frontend `npm ci`, `npm run lint`, `vitest run`, `npm run build` |
 
 ```mermaid
 sequenceDiagram
@@ -177,11 +179,11 @@ flowchart TD
 
 **User journey:**
 1. The landing page shows a live strip, a "Code on GitHub" button and a note that the viewer is made for a computer.
-2. "Now" card: plain-language status, NOAA G and S scales, drag and radiation risk, early flare alert.
+2. "Now" card: plain-language status, NOAA G and S scales, drag and radiation risk, early flare alert. It says "calm" only when Kp, protons and DONKI all answered; otherwise the status is "unconfirmed" and says which source is missing. If the API fails it shows "no data", not an endless "loading".
 3. CME list for the visible time window.
 4. Opening a CME shows its card: speed, direction, arrival, SEP risk, and the satellites exposed by zone. "Show on the globe" colours them by zone; opening a zone shows only that zone.
-6. On a small or touch screen the viewer shows a dismissible "made for a computer" notice (`ui/DesktopNote.tsx`, remembered in `localStorage`). The top bar links to the repository (hidden in the viewer below 700 px).
 5. Clicking a satellite opens its card: exposure over 24 h, drag, and risk now or from that CME. On a computer the card takes the place of the left column (status and filters come back when it closes), so the centre stays free for the globe and the 3D model. On a small screen it stays a bottom sheet.
+6. On a small or touch screen the viewer shows a dismissible "made for a computer" notice (`ui/DesktopNote.tsx`, remembered in `localStorage`). The top bar links to the repository (hidden in the viewer below 700 px).
 
 ## 9. Real vs estimated vs modelled
 
@@ -200,6 +202,9 @@ Nothing is simulated or invented: if a source is down, the UI shows "no data", n
 ## 10. Known gaps and open work
 
 - **Shadow review at ≥ 20 new events:** confirm SEP v2's calibration on live data (and decide whether to show percentages); re-measure the two-pass flare alert on 2027 data.
+- **First retrain run:** `retrain.yml` had never run when it was fixed (2027-01-01). The start on a clean checkout is tested; the full ~1.3 GB download and notebooks 01–03 on a GitHub runner are not.
+- **Retraining does not learn from new events:** the fit window is fixed at 2010–2022, so a retrain only picks up corrections to past data. Moving the window is a model change and needs a fresh test period.
+- **Shadow mode is slow to confirm:** SEP events ran at about 10 per year in 2023–2026, so 20 new events may take about two years.
 - **Drag uses a fixed F10.7 of 150:** add the SWPC F10.7 feed to `/api/spaceweather` and a third dimension to `dragTable.json`. At 550 km and Kp 9 the factor goes from ×3.8 (F10.7 = 200) to ×11.6 (70).
 - **Intensity and ≥ 100 MeV:** try new real-time signals (low-energy proton background, type II radio bursts); ship only if they beat climatology.
 - **Retraining PRs:** need *Settings → Actions → "Allow GitHub Actions to create and approve pull requests"*.
@@ -217,6 +222,7 @@ Newest first. One line per change that touches the architecture, data, models or
 
 | Date | PR | Change |
 |---|---|---|
+| 2027-01-01 | fix | Now card no longer claims calm with a source missing; `swpc_xray` source status; `/api/spaceweather` fetches in parallel; shadow `sep24` uses the training attribution; retrain starts on a clean checkout, reports metrics and runs tests; CI runs ML tests and lint; Vite and DOMPurify updated. |
 | 2027-01-01 | fix | Drag from an NRLMSIS 2.1 table instead of the Jacchia-style formula; exposure cutoff Λc = 66° − Kp (L ≥ 5.6 on quiet days); fleet exposure per CME uses the storms of its first 24 h, and its own later storm is a note; README claims tightened. |
 | 2026-12-02 | frontend | Satellite card docked in the left column instead of the centre. |
 | 2026-12-02 | frontend | Fleet zones coloured on the globe; "made for a computer" notice on the landing and on small screens; repository button. |

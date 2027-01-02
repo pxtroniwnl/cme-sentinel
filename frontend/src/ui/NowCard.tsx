@@ -3,6 +3,7 @@ import type { Viewer } from "cesium";
 import type { Catalog, CmeEvent, FeaturedCase, SpaceWeatherPayload } from "../data/types";
 import { setClock } from "../globe/useClock";
 import { useLang, useT, type Messages } from "../i18n";
+import type { CmeFeed } from "../lib/status";
 import NowStatus from "./NowStatus";
 import SpaceWeatherPanel from "./SpaceWeatherPanel";
 
@@ -11,14 +12,16 @@ const PAST_MS = 6 * 3.6e6;
 type Props = {
   catalog: Catalog;
   cmes: CmeEvent[];
+  cmeFeed: CmeFeed;
   viewer: Viewer;
   clockT: number;
   active: FeaturedCase | null;
   sw: SpaceWeatherPayload | null;
+  swFailed: boolean;
   now: Date;
 };
 
-export default function NowCard({ catalog, cmes, viewer, clockT, active, sw, now }: Props) {
+export default function NowCard({ catalog, cmes, cmeFeed, viewer, clockT, active, sw, swFailed, now }: Props) {
   const t = useT();
   const [lang] = useLang();
   const [open, setOpen] = useState(false);
@@ -45,7 +48,7 @@ export default function NowCard({ catalog, cmes, viewer, clockT, active, sw, now
 
   return (
     <section className="panel now" aria-labelledby={titleId}>
-      <NowStatus sw={sw} cmes={cmes} now={now} titleId={titleId} />
+      <NowStatus sw={sw} swFailed={swFailed} cmes={cmes} cmeFeed={cmeFeed} now={now} titleId={titleId} />
       <button type="button" className="panel-toggle now-more" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
         {t("nowTechnical")}
         <svg className="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">

@@ -9,10 +9,11 @@ import { caseAt, cmeWindow, covered, winRange, type Win } from "../lib/cmeWindow
 import { parseUtc } from "../lib/freshness";
 import { geometry } from "../lib/helio";
 import { parseCaso } from "../lib/route";
+import type { CmeFeed } from "../lib/status";
 import SourceTag from "./SourceTag";
 import TimeControls from "./TimeControls";
 
-export type CmeContext = { cmes: CmeEvent[]; clockT: number; active: FeaturedCase | null };
+export type CmeContext = { cmes: CmeEvent[]; cmeFeed: CmeFeed; clockT: number; active: FeaturedCase | null };
 type Props = {
   viewer: Viewer;
   layer: CmeLayer;
@@ -136,6 +137,7 @@ export default function CmeView({ viewer, layer, left, onCmes, detail }: Props) 
     [viewer, layer],
   );
 
+  const cmeFeed: CmeFeed = active ? "ok" : want || !api ? "loading" : api.ok ? "ok" : "down";
   const selected = cmes.find((c) => c.id === sel) ?? null;
   const shown = showAll ? cmes : cmes.filter((c) => relevant(c) || c.id === sel);
   const caseTitle = (c: FeaturedCase) => t(`case_${c.id}_title` as keyof Messages);
@@ -175,7 +177,7 @@ export default function CmeView({ viewer, layer, left, onCmes, detail }: Props) 
         </div>
       </nav>
 
-      {left && <div className="left-col">{left({ cmes, clockT: clock.t, active })}</div>}
+      {left && <div className="left-col">{left({ cmes, cmeFeed, clockT: clock.t, active })}</div>}
 
       <div className="side">
         <aside className="panel cme-panel" aria-labelledby="cme-title">

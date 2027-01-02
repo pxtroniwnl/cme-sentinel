@@ -101,7 +101,35 @@ def test_outcomes_exclude_conditions_already_active():
     obs["2026-09-30"]["e2_fluence"] = 2e8
     obs["2026-09-29"]["p10_hourly_max"][12] = 40.0
     out = hazard.outcomes({"t0": "2026-10-01T00:00:00Z", "speed": 1000.0}, list(obs.values()))
-    assert out == {"protons": None, "electrons": None, "kp5": None, "any": None, "sep24": None}
+    assert out == {"protons": None, "electrons": None, "kp5": None, "any": None, "sep24": 0.0}
+    obs["2026-10-01"]["p10_hourly_max"][0] = 40.0
+    assert hazard.outcomes({"t0": "2026-10-01T00:30:00Z", "speed": 1000.0}, list(obs.values()))["sep24"] is None
+
+
+def test_sep24_credits_only_the_strongest_source_like_the_training_label():
+    obs = {r["day"]: r for r in synthetic_obs(date(2026, 9, 25), 14)}
+    for h in range(12, 24):
+        obs["2026-10-01"]["p10_hourly_max"][h] = 50.0
+    rows = list(obs.values())
+
+    def prediction(i, t0, **inputs):
+        return {"id": i, "model_version": "v", "inputs": {"t0": t0, "speed": None, **inputs}, "p": {"sep24": 0.1}}
+
+    def observed(predictions):
+        scored = hazard.score(predictions, rows, set(), datetime(2026, 11, 1, tzinfo=timezone.utc))
+        return {r["id"]: r["observed"]["sep24"] for r in scored}
+
+    assert observed([
+        prediction("slow", "2026-10-01T02:00:00Z", speed=250.0),
+        prediction("fast", "2026-10-01T10:00:00Z", speed=1800.0),
+        prediction("tie", "2026-10-01T11:00:00Z", speed=1800.0),
+        prediction("too-early", "2026-09-30T11:00:00Z", speed=2500.0),
+        prediction("during", "2026-10-01T13:00:00Z", speed=2500.0),
+    ]) == {"slow": 0.0, "fast": 1.0, "tie": 0.0, "too-early": 0.0, "during": None}
+    assert observed([
+        prediction("weak", "2026-10-01T02:00:00Z", flux=1e-5),
+        prediction("strong", "2026-10-01T04:00:00Z", flux=2e-4),
+    ]) == {"weak": 0.0, "strong": 1.0}
 
 
 def test_outcomes_unknown_when_data_missing():

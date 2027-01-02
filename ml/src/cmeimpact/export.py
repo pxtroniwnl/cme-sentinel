@@ -51,6 +51,11 @@ def logit_spec(model, features: list) -> dict:
             "coef": lr.coef_[0].tolist(), "intercept": float(lr.intercept_[0])}
 
 
+def spec_probability(spec: dict, x: pd.DataFrame) -> np.ndarray:
+    z = (x[spec["features"]].to_numpy(float) - spec["mean"]) / spec["scale"] @ np.array(spec["coef"]) + spec["intercept"]
+    return 1 / (1 + np.exp(-z))
+
+
 def platt(p: np.ndarray, y: pd.Series) -> dict:
     z = np.log(np.clip(p, 1e-6, 1 - 1e-6) / (1 - np.clip(p, 1e-6, 1 - 1e-6))).reshape(-1, 1)
     lr = LogisticRegression(C=1e6, max_iter=5000).fit(z, y)
@@ -58,8 +63,23 @@ def platt(p: np.ndarray, y: pd.Series) -> dict:
             "fitted_on": f"{CAL_WINDOW[0]}..{CAL_WINDOW[1]}"}
 
 
+def usable(df: pd.DataFrame) -> pd.Series:
+    return (df["sin_dato"] == 0) & (df["evento_en_curso"] == 0)
+
+
+def cme_probability(spec: dict, df: pd.DataFrame) -> np.ndarray:
+    p = pd.Series(0.0, index=df.index)
+    u = universe(df)
+    p[u] = spec_probability(spec, logit_design(realtime_frame(df[u])))
+    return p.to_numpy()
+
+
+def design_located(fl: pd.DataFrame) -> pd.DataFrame:
+    return flare_alert.design(fl, ("log_dur",))
+
+
 def fit(df: pd.DataFrame) -> dict:
-    principal = (df["sin_dato"] == 0) & (df["evento_en_curso"] == 0)
+    principal = usable(df)
     tr = principal & df["particion"].isin(["ajuste", "calibración"]) & universe(df)
     x = logit_design(realtime_frame(df[tr]))
     y = df.loc[tr, "y"]
@@ -77,7 +97,7 @@ def fit(df: pd.DataFrame) -> dict:
 
 def fit_flare(fl: pd.DataFrame, parts=("ajuste", "calibración"), version: str = FLARE_VERSION,
               trained_on: str = "2010-2022", design=flare_alert.design_fast) -> dict:
-    tr = (fl["sin_dato"] == 0) & (fl["evento_en_curso"] == 0) & fl["particion"].isin(parts)
+    tr = usable(fl) & fl["particion"].isin(parts)
     x, y = design(fl[tr]), fl.loc[tr, "y"].astype(int)
     oof = oof_by_year(make_logit(), x, y, fl.loc[tr, "peak"].dt.year).to_numpy()
     medium = best_tss_threshold(y, oof)
@@ -114,7 +134,7 @@ def flare_dataset() -> pd.DataFrame:
 def main() -> None:
     df = pd.read_parquet(protons.PROTONS_5M.parent / "dataset_sep_v2.parquet")
     fl = pd.read_parquet(FLARES)
-    loc = fit_flare(fl, version=FLARE_LOC_VERSION, design=lambda x: flare_alert.design(x, ("log_dur",)))
+    loc = fit_flare(fl, version=FLARE_LOC_VERSION, design=design_located)
     for spec, out in ((fit(df), OUT), (fit_flare(fl), FLARE_OUT), (loc, FLARE_LOC_OUT)):
         out.write_text(json.dumps(spec, indent=2) + "\n")
         print(f"{spec['version']} -> {out}  levels={spec['levels']}")

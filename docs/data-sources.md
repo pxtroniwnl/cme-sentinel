@@ -39,7 +39,7 @@ Every external source the app or the models use. Rules for all of them:
 | Solar wind field | `json/rtsw/rtsw_mag_1m.json` | Bz min, Bt max | 45 min |
 | Planetary Kp | `products/noaa-planetary-k-index.json` | Kp, NOAA G scale, aurora ovals, storm exposure cutoff, drag | 360 min |
 | GOES integral protons (1 day) | `json/goes/primary/integral-protons-1-day.json` | >10 MeV flux, NOAA S scale | 45 min |
-| GOES X-ray flares (7 days) | `json/goes/primary/xray-flares-7-day.json` | fast pass of the flare alert | none (alert is `null` if missing) |
+| GOES X-ray flares (7 days) | `json/goes/primary/xray-flares-7-day.json` | fast pass of the flare alert | none; a failed feed gives `sources.swpc_xray.ok: false` and the now card says the alert has no data |
 | GOES integral protons/electrons (7 days) | `json/goes/primary/integral-{protons,electrons}-7-day.json` | shadow-mode observations | none |
 
 - Base URL: `https://services.swpc.noaa.gov/`.

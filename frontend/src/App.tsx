@@ -51,9 +51,9 @@ export default function App() {
   const cmeRef = useRef<CmeLayer | null>(null);
   const auroraRef = useRef<AuroraLayer | null>(null);
   const trailRef = useRef<OrbitTrail | null>(null);
-  const { sw, now } = useSpaceWeather();
+  const { sw, now, failed: swFailed } = useSpaceWeather();
   const [cmes, setCmes] = useState<CmeEvent[]>([]);
-  const radiation = useMemo(() => nowStatus(sw, cmes, now).electronics, [sw, cmes, now]);
+  const radiation = useMemo(() => nowStatus(sw, cmes, now, "ok").electronics, [sw, cmes, now]);
   const [failed, setFailed] = useState(false);
   const [cat, setCat] = useState<Catalog | null>(null);
   const [filters, setFilters] = useState<Filters>(noFilters);
@@ -238,7 +238,7 @@ export default function App() {
             left={(ctx) =>
               cat && (
                 <>
-                  <NowCard catalog={cat} viewer={cme.viewer} sw={sw} now={now} {...ctx} />
+                  <NowCard catalog={cat} viewer={cme.viewer} sw={sw} swFailed={swFailed} now={now} {...ctx} />
                   {facets && <FilterPanel filters={filters} onChange={setFilters} count={count} {...facets} />}
                 </>
               )

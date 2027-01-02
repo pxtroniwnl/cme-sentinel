@@ -1,4 +1,5 @@
 import json
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -18,12 +19,13 @@ BY_URL = {
     build.SWPC["swpc_mag"]: json.loads((FIX / "rtsw_mag_1m.json").read_text()),
     build.SWPC["swpc_kp"]: json.loads((FIX / "kp.json").read_text()),
     build.SWPC["swpc_protons"]: json.loads((FIX / "protons.json").read_text()),
+    build.XRAY_URL: json.loads((FIX / "hazard_swpc.json").read_text())["flares"],
 }
 
 
 def fake(down=()):
     def fetch(url):
-        if url in down:
+        if url in down or "DONKI" in url:
             raise SourceError(f"{url}: caído")
         return BY_URL[url]
     return fetch
@@ -54,7 +56,7 @@ def test_catalog_down_raises(tmp_path):
 def test_all_sources_ok():
     p = build.spaceweather_payload(fake(), lambda: NOW)
     assert all(s["ok"] and s["latest_sample"].endswith("Z") for s in p["sources"].values())
-    assert set(p["sources"]) == set(build.SWPC)
+    assert set(p["sources"]) == {*build.SWPC, "swpc_xray"}
     assert p["generated_at"] == "2026-10-26T12:00:00Z"
 
 
@@ -101,3 +103,25 @@ def test_wind_latest_sample_ignores_inactive_spacecraft():
     p = build.spaceweather_payload(fetch, lambda: NOW)
     assert active is not None
     assert p["sources"]["swpc_wind"]["latest_sample"] < "2099"
+
+
+@pytest.mark.parametrize("rows", [None, {"error": "x"}, ["x"]])
+def test_xray_feed_down_is_reported_not_silent(rows):
+    base = fake(down=(build.XRAY_URL,))
+    p = build.spaceweather_payload(lambda url: rows if rows is not None and url == build.XRAY_URL else base(url), lambda: NOW)
+    assert p["flare_alert"] is None
+    assert p["sources"]["swpc_xray"]["ok"] is False and p["sources"]["swpc_xray"]["error"]
+    assert all(p["sources"][k]["ok"] for k in build.SWPC)
+
+
+def test_spaceweather_feeds_are_fetched_in_parallel():
+    together = threading.Barrier(len(build.SWPC) + 1, timeout=5)
+    base = fake()
+
+    def fetch(url):
+        if "DONKI" not in url:
+            together.wait()
+        return base(url)
+
+    p = build.spaceweather_payload(fetch, lambda: NOW)
+    assert all(s["ok"] for s in p["sources"].values())
