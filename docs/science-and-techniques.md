@@ -148,7 +148,7 @@ The values are of the order seen during the May 2024 storm. It is **not** NRLMSI
 | G scale | Kp ≥ 5, 6, 7, 8, 9 → G1–G5 | `backend/src/sentinel/spaceweather.py` |
 | S scale | >10 MeV ≥ 10, 10², 10³, 10⁴, 10⁵ pfu → S1–S5 | same |
 | Drag risk ("orbit") | from G: G ≥ 3 high, G ≥ 1 medium, else low | `lib/status.ts` |
-| Status kind | storm (G ≥ 1) > radiation (S ≥ 1) > incoming CME > calm; unknown when Kp and protons are both stale | `nowStatus` |
+| Status kind | storm (G ≥ 1) > radiation (S ≥ 1) > incoming CME > unknown (Kp or protons stale or missing, or DONKI CMEs not available) > calm | `nowStatus` |
 | Freshness | live if the newest sample is younger than: wind/mag/protons 45 min, Kp 360 min, catalog 2,880 min | `lib/freshness.ts` |
 | Aurora ovals | outer colatitude 23° + 2°·Kp, width 6° + 0.5°·Kp around both magnetic poles; opacity 0.05 + 0.035·Kp (max 0.36); drawn when the camera is beyond 2,500 km | `globe/aurora.ts` |
 
@@ -156,8 +156,8 @@ The values are of the order seen during the May 2024 storm. It is **not** NRLMSI
 
 Code: `backend/src/sentinel/hazard.py`.
 - **Outcomes:**
-  - `sep24`: >10 MeV ≥ 10 pfu within 24 h of the CME, with no event in progress in the 48 h before;
-  - `protons`: the same within 72 h;
+  - `sep24`: a >10 MeV ≥ 10 pfu event starts within 24 h of the source. It follows the training label: each event counts only for the **fastest CME** (or the brightest flare) logged by that model in the 24 h before onset, and sources launched while an event is in progress are excluded. Onsets come from hourly maxima, so they are good to the hour (`sep24_outcome`);
+  - `protons`: >10 MeV ≥ 10 pfu within 72 h, for any CME, with no event in the 48 h before (not comparable with SEP v2);
   - `kp5`: Kp ≥ 5 within transit ±24 h (transit = AU/speed, clipped to 36–96 h);
   - `electrons`: >2 MeV fluence over its threshold on days 2–5.
 - **Drift flag:** mean predicted p differs from the observed rate by more than **×2**, once there are **≥ 100** scored predictions and **≥ 5** positives (`DRIFT_FACTOR`, `DRIFT_MIN_N`, `DRIFT_MIN_POSITIVES`).
