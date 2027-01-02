@@ -5,6 +5,7 @@ import { useLang, useT, type Messages } from "../i18n";
 import { headingToEarth } from "../lib/cme";
 import { MODELS } from "../lib/provenance";
 import { CASE_IDS } from "../lib/route";
+import type { CmeFeed } from "../lib/status";
 import SourceTag from "../ui/SourceTag";
 import Logo from "../ui/Logo";
 import TopBar, { REPO } from "../ui/TopBar";
@@ -21,7 +22,8 @@ export default function Landing() {
   const [lang] = useLang();
   const [cases, setCases] = useState<FeaturedCase[] | null>(null);
   const [cmes, setCmes] = useState<CmeEvent[]>([]);
-  const { sw, now } = useSpaceWeather();
+  const [cmeFeed, setCmeFeed] = useState<CmeFeed>("loading");
+  const { sw, now, failed } = useSpaceWeather();
   const root = useRef<HTMLDivElement>(null);
   const earth = useRef<HTMLDivElement>(null);
   useReveal(root);
@@ -29,8 +31,12 @@ export default function Landing() {
   useEffect(() => {
     let dead = false;
     loadCme().then(
-      (p) => !dead && setCmes(p.source.ok ? p.cmes : []),
-      () => {},
+      (p) => {
+        if (dead) return;
+        setCmes(p.source.ok ? p.cmes : []);
+        setCmeFeed(p.source.ok ? "ok" : "down");
+      },
+      () => !dead && setCmeFeed("down"),
     );
     return () => {
       dead = true;
@@ -81,7 +87,7 @@ export default function Landing() {
               </span>
             </div>
           </div>
-          <NowStrip sw={sw} cmes={cmes} now={now} />
+          <NowStrip sw={sw} swFailed={failed} cmes={cmes} cmeFeed={cmeFeed} now={now} />
         </div>
       </section>
 

@@ -60,6 +60,8 @@ Constants and formulas are in [science-and-techniques.md](science-and-techniques
   - TSS 0.71 (0.81 judged with DONKI-linked attribution), PR-AUC 0.49;
   - the high level catches 26 of 38 events, with 26 % precision.
 - **Why levels and not percentages:** in cycle 25, DONKI's speed scale shifted. Between 0.15 and 0.35 announced probability, events happen about 3× less often than announced, so a percentage would overpromise.
+- **Live check:** shadow mode scores it with the same rule as the label (each event credited to the fastest CME of the previous 24 h), so live and test results can be compared.
+- **Monthly retrain:** refits on the same 2010–2022 window, so it only reacts to corrections in past data. The PR compares the old and new model on 2023 → July 2026 and on August 2026 onward. Those periods are for monitoring, not for choosing a model.
 - **Known limit:** it is a ranking after the CME is analysed, not an early warning. 27 of 38 events start before the first analysis exists. The flare alert covers the early part.
 
 ### SEP v2: features

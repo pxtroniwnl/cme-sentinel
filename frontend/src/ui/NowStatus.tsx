@@ -2,15 +2,22 @@ import type { CmeEvent, FlareAlert, SpaceWeatherPayload } from "../data/types";
 import { useLang, useT, type Messages } from "../i18n";
 import { dragFactor } from "../lib/drag";
 import { formatSample } from "../lib/freshness";
-import { nowStatus, type Level } from "../lib/status";
+import { nowStatus, type CmeFeed, type Level } from "../lib/status";
 import SourceTag from "./SourceTag";
 
-type Props = { sw: SpaceWeatherPayload | null; cmes: CmeEvent[]; now: Date; titleId: string; loading?: boolean };
+type Props = {
+  sw: SpaceWeatherPayload | null;
+  swFailed: boolean;
+  cmes: CmeEvent[];
+  cmeFeed: CmeFeed;
+  now: Date;
+  titleId: string;
+};
 
-export default function NowStatus({ sw, cmes, now, titleId, loading }: Props) {
+export default function NowStatus({ sw, swFailed, cmes, cmeFeed, now, titleId }: Props) {
   const t = useT();
   const [lang] = useLang();
-  const s = nowStatus(sw, cmes, now);
+  const s = nowStatus(sw, cmes, now, cmeFeed);
   const arrival = s.next?.earth_arrival ? t("nowArrival", { d: formatSample(s.next.earth_arrival, now, lang, -Infinity) }) : null;
   const title =
     s.kind === "storm"
@@ -18,11 +25,17 @@ export default function NowStatus({ sw, cmes, now, titleId, loading }: Props) {
       : s.kind === "radiation"
         ? t("nowRadiation", { name: t(`scaleName_${Math.min(s.s!, 5)}` as keyof Messages), s: `S${s.s}` })
         : t(`now_${s.kind}` as keyof Messages);
-  const sub = s.kind === "calm" || s.kind === "unknown" ? t(`now_${s.kind}_sub` as keyof Messages) : arrival ?? t("nowSourcesNote");
+  const noaaMissing = s.g === null || s.s === null;
+  const sub =
+    s.kind === "calm"
+      ? t("now_calm_sub")
+      : s.kind === "unknown"
+        ? t(noaaMissing ? "now_unknown_sub" : "now_unknown_cme_sub")
+        : arrival ?? t("nowSourcesNote");
   const level = (l: Level | null) => (
     <dd className={`lvl${l ? ` lvl-${l}` : ""}`}>{l ? t(`sepLevel_${l}` as keyof Messages) : t("wxNone")}</dd>
   );
-  const waiting = loading ?? sw === null;
+  const waiting = (sw === null && !swFailed) || (s.kind === "unknown" && !noaaMissing && cmeFeed === "loading");
 
   return (
     <>
@@ -39,12 +52,13 @@ export default function NowStatus({ sw, cmes, now, titleId, loading }: Props) {
         )}
       </div>
       {!waiting && sw?.flare_alert && <FlareAlertRow alert={sw.flare_alert} />}
+      {!waiting && sw?.sources.swpc_xray?.ok === false && <p className="flare-alert withdrawn">{t("alertNoData")}</p>}
       <dl className="now-risks">
         <div>
           <dt>
             {t("riskOrbit")}
             <small>{t("riskOrbitHelp")}</small>
-            {sw?.latest.kp != null && (
+            {s.g !== null && sw?.latest.kp != null && (
               <small className="drag-now">{t("dragAt400", { x: dragFactor(sw.latest.kp, 400).toLocaleString(lang, { maximumFractionDigits: 1 }) })}</small>
             )}
             <SourceTag id="dragRisk" />

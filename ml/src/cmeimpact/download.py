@@ -30,12 +30,12 @@ def fetch_donki(kind: str, start: date, end: date, retries: int = 3) -> list:
                 if attempt == retries - 1:
                     raise
                 time.sleep(2 * (attempt + 1))
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(rows))
     return rows
 
 
 if __name__ == "__main__":
-    RAW.mkdir(parents=True, exist_ok=True)
     end = date.today()
     for kind in ("CME", "FLR"):
         print(kind, len(fetch_donki(kind, date(2010, 4, 1), end)))
