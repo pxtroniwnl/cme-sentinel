@@ -193,7 +193,7 @@ flowchart TD
 | **Analyst-curated** | DONKI CME speed, direction, half-angle, links | "curated" tag |
 | **Physics-model estimate by others** | WSA-Enlil arrival time (DONKI) | "Estimated arrival (WSA-Enlil, DONKI), not measured" |
 | **Our statistical models** | SEP v2 level, flare alert | "statistical" tag; levels only, no percentages |
-| **Our physics approximations** | Exposure (tilted dipole), storm cutoff, drag (Jacchia-style), CME geometry in the Sun–Earth view | "physics" tag + stated limits |
+| **Our physics approximations** | Exposure (tilted dipole), storm cutoff, drag (NRLMSIS 2.1 table), CME geometry in the Sun–Earth view | "physics" tag + stated limits |
 | **Approximate positions** | Satellites on past dates use current TLEs | "Approximate positions (current TLEs)" label in the time bar |
 | **Official rules** | NOAA G/S scales | "rule" tag |
 
@@ -205,11 +205,14 @@ Nothing is simulated or invented: if a source is down, the UI shows "no data", n
 - **First retrain run:** `retrain.yml` had never run when it was fixed (2027-01-01). The start on a clean checkout is tested; the full ~1.3 GB download and notebooks 01–03 on a GitHub runner are not.
 - **Retraining does not learn from new events:** the fit window is fixed at 2010–2022, so a retrain only picks up corrections to past data. Moving the window is a model change and needs a fresh test period.
 - **Shadow mode is slow to confirm:** SEP events ran at about 10 per year in 2023–2026, so 20 new events may take about two years.
-- **Drag uses a fixed F10.7 of 150:** add the SWPC F10.7 feed to `/api/spaceweather` and compare with NRLMSIS.
+- **Drag uses a fixed F10.7 of 150:** add the SWPC F10.7 feed to `/api/spaceweather` and a third dimension to `dragTable.json`. At 550 km and Kp 9 the factor goes from ×3.8 (F10.7 = 200) to ×11.6 (70).
 - **Intensity and ≥ 100 MeV:** try new real-time signals (low-energy proton background, type II radio bursts); ship only if they beat climatology.
 - **Retraining PRs:** need *Settings → Actions → "Allow GitHub Actions to create and approve pull requests"*.
 - **Vercel MCP:** the connector returns 403 for this project's deployments. Use the Vercel CLI (`vercel inspect <id> --logs`, `vercel api /v13/deployments/<id>`).
-- **Upcoming CMEs use the quiet cutoff:** until DONKI links a storm, fleet exposure uses Kp ≤ 2 (L ≥ 4). Enlil's predicted Kp is not parsed, so exposure for an incoming CME may be understated.
+- **Fleet exposure only knows DONKI storms:** it uses the quiet cutoff (L ≥ 5.6) until DONKI lists a storm within ±24 h of the launch. Live Kp and the real end of each storm are not used.
+- **Cutoff above Kp 6 is extrapolated:** a Dst feed would allow a check against the published Dst fits in extreme storms.
+- **Launch filter by year only:** a satellite launched in December 2024 still appears in the May 2024 case, and satellites that have re-entered are missing from past cases.
+- **Polar low orbits never reach "high":** the rule needs 50 % of the day exposed, whatever the strength of the event.
 - **Two exposure samplers:** the CME card uses 10-minute steps from load time and the satellite card 5-minute steps centred on now, so their % can differ by a few points.
 - **Frontend:** the main chunk is ~4.2 MB (1.1 MB gzip), the highlighted count is not shown in the filter panel, and lint reports 7 pre-existing warnings.
 
@@ -220,6 +223,7 @@ Newest first. One line per change that touches the architecture, data, models or
 | Date | PR | Change |
 |---|---|---|
 | 2027-01-01 | fix | Now card no longer claims calm with a source missing; `swpc_xray` source status; `/api/spaceweather` fetches in parallel; shadow `sep24` uses the training attribution; retrain starts on a clean checkout, reports metrics and runs tests; CI runs ML tests and lint; Vite and DOMPurify updated. |
+| 2027-01-01 | fix | Drag from an NRLMSIS 2.1 table instead of the Jacchia-style formula; exposure cutoff Λc = 66° − Kp (L ≥ 5.6 on quiet days); fleet exposure per CME uses the storms of its first 24 h, and its own later storm is a note; README claims tightened. |
 | 2026-12-02 | frontend | Satellite card docked in the left column instead of the centre. |
 | 2026-12-02 | frontend | Fleet zones coloured on the globe; "made for a computer" notice on the landing and on small screens; repository button. |
 | 2026-12-02 | docs | `science-and-techniques.md` links its notebooks and the model cards. |

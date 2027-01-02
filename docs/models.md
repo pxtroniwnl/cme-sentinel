@@ -22,9 +22,9 @@ Constants and formulas are in [science-and-techniques.md](science-and-techniques
 | [Flare alert, located pass](#flare-alert-two-passes) | Logistic regression (ours) | Same, once DONKI gives the source location | Yes: "confirmed" / "withdrawn" | `sep_flare_loc_v1.json` | [12](../notebooks/12_alerta_fulguracion.ipynb) |
 | [SGP4](#sgp4-satellite-positions) | Analytical orbit propagator (standard) | Where is each satellite now? | Yes: globe | `frontend/src/orbits/` (satellite.js) | — |
 | [Tilted dipole exposure](#tilted-dipole-exposure) | Physics approximation (ours) | How much of the day is a satellite outside the magnetic shield? | Yes: satellite card, CME card | `frontend/src/lib/exposure.ts` | [08](../notebooks/08_exposicion_orbital.ipynb) |
-| [Storm cutoff](#storm-cutoff-by-kp) | Empirical approximation (ours) | How far does a storm widen the exposed region? | Yes | `lOpen` in `exposure.ts` | — |
+| [Storm cutoff](#storm-cutoff-by-kp) | Empirical rule (published measurements) | How far does a storm widen the exposed region? | Yes | `lOpen` in `exposure.ts` | — |
 | [Fleet risk per CME](#fleet-risk-per-cme) | Rule over the two above (ours) | Which satellites would this CME put at risk, by zone? | Yes: CME card | `frontend/src/lib/fleetRisk.ts` | — |
-| [Jacchia-style drag](#jacchia-style-drag) | Empirical atmosphere (ours, simplified) | How much denser is the air at this height during this storm? | Yes: now card, satellite card | `frontend/src/lib/drag.ts` | — |
+| [Drag increase](#drag-increase-nrlmsis-table) | Empirical atmosphere (NRLMSIS 2.1, precomputed table) | How much denser is the air at this height during this storm? | Yes: now card, satellite card | `frontend/src/lib/drag.ts`, `dragTable.json`, `ml/scripts/drag_table.py` | — |
 | [WSA-Enlil](#wsa-enlil-arrival-time-external) | MHD heliosphere model (NASA CCMC, external) | When will the CME reach Earth? | Yes: arrival and countdown | read from DONKI | — |
 | [NOAA G and S scales](#noaa-g-and-s-scales-official-rules) | Official thresholds | How strong is the storm or radiation now? | Yes | `backend/src/sentinel/spaceweather.py`, `lib/status.ts` | — |
 | [Aurora ovals](#aurora-ovals) | Empirical rule (ours) | Where is the aurora likely? | Yes: globe | `frontend/src/globe/aurora.ts` | — |
@@ -50,19 +50,20 @@ Constants and formulas are in [science-and-techniques.md](science-and-techniques
 |---|---|---|
 | Climatology (base rate) | TSS 0 | Baseline only |
 | Physical rule (≥ 750 km/s and western source) | TSS 0.61 | Worse; no ranking |
-| Speed-only rule (≥ 750 km/s) | TSS 0.69, 256 false alarms per year | Close in TSS, but 4× more false alarms and no ranking |
+| Speed-only rule (≥ 750 km/s) | TSS 0.69, 256 false alarms per year | TSS within v2's uncertainty, but 4× more false alarms and no ranking |
 | v1 (prototype, its features and label) | TSS 0.45 | Label mixed hazards; superseded |
 | Monotone gradient boosting | TSS 0.74, PR-AUC 0.40, BSS 0.12 | No better, worse calibrated, needs an ML runtime |
 | v2.1 (trained on DONKI-linked labels) | +0.009 TSS, worse BSS | Gain too small to change the shipped model |
-| SWPC official proton forecast | MCC 0.18 vs 0.31 | It is the benchmark v2 beats |
+| SWPC official proton forecast | MCC 0.18 vs 0.31 | v2 does better on MCC, F1 and PR-AUC and ties on ROC-AUC. Not like for like: SWPC forecasts "an event on this day", the test asks for "an event from this CME" |
 
-- **Validation** (test 2023 → July 2026, 38 events, never used to choose):
+- **Validation** (test 2023 → July 2026, 38 events, never used to fit the coefficients, but reused by notebooks 06 and 11–14, so 2027 data has to confirm it):
   - TSS 0.71 (0.81 judged with DONKI-linked attribution), PR-AUC 0.49;
   - the high level catches 26 of 38 events, with 26 % precision.
 - **Why levels and not percentages:** in cycle 25, DONKI's speed scale shifted. Between 0.15 and 0.35 announced probability, events happen about 3× less often than announced, so a percentage would overpromise.
 - **Live check:** shadow mode scores it with the same rule as the label (each event credited to the fastest CME of the previous 24 h), so live and test results can be compared.
 - **Monthly retrain:** refits on the same 2010–2022 window, so it only reacts to corrections in past data. The PR compares the old and new model on 2023 → July 2026 and on August 2026 onward. Those periods are for monitoring, not for choosing a model.
-- **Known limit:** it is a ranking after the CME is analysed, not an early warning. 27 of 38 events start before the first analysis exists. The flare alert covers the early part.
+- **Known limit:** it is a ranking after the CME is analysed, not an early warning. 27 of 38 events start before the first analysis exists, and only 9 of 38 are flagged before onset (median 2 h). The flare alert covers the early part.
+- **Label circularity:** each event without a DONKI link is credited to the **fastest** CME of the previous 24 h, and speed is also a feature. That inflates the apparent importance of speed. Judging with DONKI links (notebook 14) corrects part of it.
 
 ### SEP v2: features
 
@@ -208,22 +209,27 @@ Both are logistic regressions on standardised inputs, trained on 2010–2022.
 
 ## Tilted dipole exposure
 
-- **What:** Earth's field approximated as a dipole tilted to the geomagnetic pole (80.8° N, −72.8°). For each satellite, the share of 24 h spent on field lines with L ≥ 4, where solar protons can reach.
+- **What:** Earth's field approximated as a dipole tilted to the geomagnetic pole (80.8° N, −72.8°). For each satellite, the share of 24 h spent on field lines beyond the cutoff (L ≥ 5.6 on a quiet day), where solar protons can reach.
 - **Why:**
   - It captures the first-order geometry: GEO is always exposed, polar LEO only over the caps, and low-inclination LEO is shielded.
   - It is cheap enough for every satellite in the browser.
-  - It matches the Python in notebook [08](../notebooks/08_exposicion_orbital.ipynb) to 5 decimals.
+  - The L-shell matches the Python in notebook [08](../notebooks/08_exposicion_orbital.ipynb) to 5 decimals. The notebook keeps its original L ≥ 4 threshold.
 - **Why not IGRF + Tsyganenko:**
   - They are more accurate, especially in storms and at the South Atlantic Anomaly.
   - But they cost orders of magnitude more per sample (17,000 satellites × 144 samples) and need real-time solar-wind drivers.
   - The extra precision is below the uncertainty of the hazard itself, which only comes as a level.
-- **Limit:** it underestimates exposure during storms; see the storm cutoff below. Shielding is ignored.
+- **Limit:** a centred dipole has no South Atlantic Anomaly, where 56 % of Flying Laptop's upsets happened. Shielding is ignored.
 
 ## Storm cutoff by Kp
 
-- **What:** the invariant cutoff latitude drops 1.5° per Kp step above 2 (60° at quiet times), so the open region grows from L ≥ 4 to about L ≥ 2.4 at Kp 9.
-- **Why:** observed cutoffs move equatorward in storms, in line with Leske et al. (2001). In September 2017, Flying Laptop tripled its upsets outside the polar caps. Kp is available in real time and is already on screen.
-- **Why not a full cutoff-rigidity model:** it needs a storm-time magnetosphere model (see above). The linear Kp rule gets the size of the effect right at negligible cost.
+- **What:** the invariant latitude where solar protons start to get in: **Λc = 66° − Kp**, with Kp clamped to 1–9. That is 65° (L ≥ 5.6) on a quiet day, 60° (L ≥ 4) at Kp 6 and 57° (L ≥ 3.4) at Kp 9.
+- **Why:** it is the line through the SAMPEX measurements for 29–64 MeV protons, 65° at Kp 1 and 60° at Kp 6 (Smart and Shea 2003, as cited by [Dmitriev et al. 2010](https://arxiv.org/pdf/1305.6710)). Kp is available in real time and is already on screen.
+- **Why not the earlier rule (60° − 1.5°·(Kp − 2)):** it was our own approximation and put the limit 5° too low on quiet days and 6° too low at Kp 6, so it exposed too many satellites.
+- **Why not a Dst fit:** Dst is not in the feeds the app reads, and the published fits disagree: 64.2° + Dst/19.11 (Leske et al. 2001) and 63.6° + Dst/35.7 (Birch et al. 2005).
+- **Why not a full cutoff-rigidity model:** it needs a storm-time magnetosphere model (see above).
+- **Limits:**
+  - above Kp 6 it is an extrapolation. In the deepest storms the Dst fits go lower: at Dst −400 nT they give 43° and 52°, against 57° here, so exposure may be **understated** in extreme storms. Flying Laptop's upsets outside the polar caps rose 3.7× in September 2017;
+  - lower-energy protons are stopped at higher latitudes, and the day–night asymmetry (about 1.5°) is ignored.
 
 ## Fleet risk per CME
 
@@ -231,22 +237,34 @@ Both are logistic regressions on standardised inputs, trained on 2010–2022.
 - **Why:** it answers "who is at risk from this event", using the same rule as the satellite card, so the two always agree on the level.
 - **Design choices:**
   - the exposure profiles are computed once per session in a worker, so re-scoring another CME or storm Kp is instant;
-  - the cutoff uses the Kp of the storm that DONKI links to that CME;
+  - the cutoff uses the highest Kp of any DONKI storm **under way in the 24 h after launch**, the same window SEP v2 predicts. A storm counts if it starts within 24 h of the launch, before or after;
+  - the storm the CME itself causes usually arrives later (30 to 95 h after launch for the 10 medium or high CMEs with a linked storm in the curated cases), so it is shown as a separate note and does not change the list;
   - satellites launched after the CME are excluded.
-- **Limit:** it uses the current orbits, which is acceptable because exposure depends on inclination and height, which change little.
+- **Limit:** it uses the current orbits, which is acceptable because exposure depends on inclination and height, which change little. DONKI gives the start and peak Kp of a storm but the app does not read its end, hence the 24 h rule. Protons that last for days can meet the later storm, which the note says.
 
-## Jacchia-style drag
+## Drag increase (NRLMSIS table)
 
-- **What:**
-  - exospheric temperature from Kp (Jacchia 1970 form, with F10.7 fixed at 150);
-  - an isothermal atomic-oxygen scale height;
-  - density at the satellite's height relative to a quiet day (Kp 1).
+- **What:** air density at the satellite's height relative to a quiet day (Kp 1), read from a table of NRLMSIS 2.1 ratios: 28 Kp values × 9 heights (200–1,000 km), interpolated in the logarithm.
+- **How the table is made:** `ml/scripts/drag_table.py` runs NRLMSIS 2.1 (`pymsis` 0.13.0) at F10.7 = 150 with a sustained ap, and averages over the globe, four seasons and four hours of the day. `uv run --script ml/scripts/drag_table.py` regenerates `frontend/src/lib/dragTable.json`.
 - **Why:**
   - Drag is the main storm effect on low orbits; Starlink lost 38 satellites in February 2022 at Kp 5.
   - A ratio relative to a quiet day cancels most of the model's absolute error.
-  - It needs only Kp, which is already on screen, and runs instantly.
-- **Why not NRLMSIS or JB2008:** both are the reference models, but they need F10.7 and its 81-day mean, Ap history and (JB2008) extra solar indices, plus a heavier implementation. The simplified model is within a factor of about 2 of observed storm enhancements (×2.6 at 400 km for Kp 7).
-- **Limit:** order of magnitude only.
+  - It needs only Kp, which is already on screen, and the browser only reads a 2 kB table.
+- **Why not the earlier Jacchia-style formula:** it assumed pure atomic oxygen at a single temperature. Above about 600 km helium and hydrogen take over, so it overstated storms badly:
+
+| Height | Kp 7: old formula | Kp 7: NRLMSIS | Kp 9: old formula | Kp 9: NRLMSIS |
+|---|---|---|---|---|
+| 400 km | 2.6 | 1.7 | 6.0 | 3.4 |
+| 550 km | 4.1 | 2.1 | 14 | 4.9 |
+| 700 km | 6.2 | 2.3 | 30 | 6.4 |
+| 900 km | 10 | 2.0 | 77 | 6.1 |
+
+- **Why not JB2008:** it needs extra solar indices that the app does not read.
+- **Check:** NRLMSISE-00 gives the same ratios within 17 %.
+- **Limits:**
+  - F10.7 is fixed at 150. At 550 km and Kp 9 the factor is ×11.6 at F10.7 = 70, ×7.7 at 100, ×4.9 at 150 and ×3.8 at 200, so it is **understated** when the Sun is less active;
+  - NRLMSIS is itself a model and can fall short in the largest storms;
+  - it is a global mean, not the density at the satellite's position.
 
 ## WSA-Enlil arrival time (external)
 

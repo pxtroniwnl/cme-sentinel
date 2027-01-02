@@ -3,7 +3,7 @@ import iss from "../orbits/fixtures/iss.json";
 import { buildSatrecs } from "../orbits/propagate";
 import type { CatalogObject, CmeEvent, OMM } from "../data/types";
 import { exposureProfile } from "./exposure";
-import { STEPS, STEP_MIN, ZONES, ZONE_COLORS, fleetRisk, stormKp, zoneHighlight, zoneOf } from "./fleetRisk";
+import { STEPS, STEP_MIN, ZONES, ZONE_COLORS, fleetRisk, laterStormKp, sepWindowKp, zoneHighlight, zoneOf } from "./fleetRisk";
 
 const omm = iss as unknown as OMM;
 const at = new Date(omm.EPOCH + "Z").getTime();
@@ -47,14 +47,27 @@ describe("fleetRisk", () => {
 });
 
 describe("helpers", () => {
-  it("takes the strongest linked storm and maps regimes to zones", () => {
+  const storm = (start: string, kp_max: number | null, linked: string[] = []) => ({ id: start, start, kp_max, linked });
+
+  it("uses only storms under way in the 24 h after launch for the proton window", () => {
+    const own = storm("2024-05-10T15:00:00Z", 9, ["C1"]);
+    expect(sepWindowKp(cme("high"), [own])).toBeNull();
+    expect(sepWindowKp(cme("high"), [own, storm("2024-05-07T18:00:00Z", 6), storm("2024-05-09T03:00:00Z", 7)])).toBe(7);
+    expect(sepWindowKp(cme("high"), [storm("2024-05-06T18:00:00Z", 8), storm("2024-05-08T06:00:00Z", null)])).toBeNull();
+  });
+
+  it("reports the strongest linked storm that starts after that window", () => {
     const storms = [
-      { id: "a", start: "", kp_max: 6, linked: ["C1"] },
-      { id: "b", start: "", kp_max: 8.67, linked: ["C1", "X"] },
-      { id: "c", start: "", kp_max: 9, linked: ["X"] },
+      storm("2024-05-10T15:00:00Z", 6, ["C1"]),
+      storm("2024-05-11T15:00:00Z", 8.67, ["C1", "X"]),
+      storm("2024-05-12T15:00:00Z", 9, ["X"]),
+      storm("2024-05-08T20:00:00Z", 9, ["C1"]),
     ];
-    expect(stormKp(cme("low"), storms)).toBe(8.67);
-    expect(stormKp(cme("low"), [])).toBeNull();
+    expect(laterStormKp(cme("low"), storms)).toBe(8.67);
+    expect(laterStormKp(cme("low"), [])).toBeNull();
+  });
+
+  it("maps regimes to zones", () => {
     expect(zoneOf("MEO", 1)).toBe("high");
     expect(zoneOf("LEO", 0.05)).toBe("leoShielded");
   });

@@ -1,24 +1,19 @@
-const R_GAS = 8.314;
-const M_O = 0.016;
-const G0 = 9.80665;
-const RE_KM = 6371;
-const BASE_KM = 120;
-export const QUIET_KP = 1;
-export const F107_DEFAULT = 150;
+import table from "./dragTable.json";
 
-export function exosphericTemperature(kp: number, f107 = F107_DEFAULT, f107Avg = F107_DEFAULT): number {
-  const k = Math.min(Math.max(kp, 0), 9);
-  return 379 + 3.24 * f107Avg + 1.3 * (f107 - f107Avg) + 28 * k + 0.03 * Math.exp(k);
+export const QUIET_KP = table.quiet_kp;
+
+function locate(nodes: number[], value: number): [number, number] {
+  const v = Math.min(Math.max(value, nodes[0]), nodes[nodes.length - 1]);
+  let i = 0;
+  while (i < nodes.length - 2 && v > nodes[i + 1]) i++;
+  return [i, (v - nodes[i]) / (nodes[i + 1] - nodes[i])];
 }
 
-export function scaleHeightKm(temperature: number, altKm: number): number {
-  const g = G0 * (RE_KM / (RE_KM + altKm)) ** 2;
-  return (R_GAS * temperature) / (M_O * g) / 1000;
-}
-
-export function dragFactor(kp: number, altKm: number, f107 = F107_DEFAULT): number {
-  const h = Math.max(altKm, 200);
-  const hq = scaleHeightKm(exosphericTemperature(QUIET_KP, f107, f107), h);
-  const hs = scaleHeightKm(exosphericTemperature(kp, f107, f107), h);
-  return Math.exp((h - BASE_KM) * (1 / hq - 1 / hs));
+export function dragFactor(kp: number, altKm: number): number {
+  const [k, fk] = locate(table.kp, kp);
+  const [h, fh] = locate(table.alt_km, altKm);
+  const log = (i: number, j: number) => Math.log(table.ratio[i][j]);
+  const low = log(k, h) * (1 - fh) + log(k, h + 1) * fh;
+  const high = log(k + 1, h) * (1 - fh) + log(k + 1, h + 1) * fh;
+  return Math.exp(low * (1 - fk) + high * fk);
 }

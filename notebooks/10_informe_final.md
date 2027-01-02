@@ -33,6 +33,7 @@ Operativamente detecta 30 de los 38 eventos (POD 0,79) con ~7 falsas alarmas por
 - **Flying Laptop (LEO polar, 2017–2018):** 2,2 veces más SEU en los casquetes polares en días SEP (p = 6·10⁻⁵).
 - **NCEI multisatélite sin 1991:** 1,7 veces (p = 0,005).
 - **Control negativo:** las descargas electrostáticas (ESD) no responden.
+- **Cautela con los valores p:** suponen fallos independientes, y los SEU se agrupan por evento. El dato útil es la razón de tasas.
 
 La asociación "flujo alto → más fallos electrónicos" se sostiene donde la medida es homogénea.
 
@@ -92,7 +93,7 @@ v2 discrimina mejor que SWPC (MCC +0,13 sobre SWPC después, significativo; ROC-
 
 Sigue siendo un ranking posterior al análisis de la CME, no una alerta temprana. El backend lo calcula con stdlib (`backend/src/sentinel/sep.py`, paridad con sklearn testeada) y el modo sombra lo registra como `sep-v2-rt`.
 
-**Etapa 2 en la web.** La ficha de cada satélite muestra su exposición a protones solares: la fracción de las 24 h con L ≥ 4 (dipolo inclinado, órbita con SGP4), una franja de las 24 h, la capa L actual y un nivel de riesgo para ese satélite. El nivel combina la exposición con el riesgo de radiación actual (escala S + SEP v2), con la misma regla que `risk_level` del notebook 08. El cálculo (`frontend/src/lib/exposure.ts`) reproduce el de Python hasta 5 decimales en L.
+**Etapa 2 en la web.** La ficha de cada satélite muestra su exposición a protones solares: la fracción de las 24 h por encima del corte magnético (L ≥ 5,6 en calma; dipolo inclinado, órbita con SGP4), una franja de las 24 h, la capa L actual y un nivel de riesgo para ese satélite. El nivel combina la exposición con el riesgo de radiación actual (escala S + SEP v2), con la misma regla que `risk_level` del notebook 08. El cálculo (`frontend/src/lib/exposure.ts`) reproduce el de Python hasta 5 decimales en L.
 
 **Alerta por fulguración (notebook 12), en modo sombra.** La fulguración de rayos X se ve en minutos, mucho antes que el análisis de la CME. Con un catálogo completo de fulguraciones ≥M1 de NOAA (DONKI está incompleto antes de 2014):
 - Una alerta rápida sin ubicación (clase y duración, disponible al terminar la fulguración) avisa **antes del inicio 23 de 39 eventos** de prueba (59 %, mediana 4,4 h), contra 14 de v2 (+9, IC 95 % [+2; +16]) y 6 de SWPC.
@@ -112,9 +113,9 @@ Cumple 2 de los 3 criterios (≥ 50 % avisados antes y mejor que SWPC; no cumple
 
 **Mantenimiento.** El modelo v1 se retiró del modo sombra. Cada mes, GitHub Actions reentrena todo (`cmeimpact.retrain`) y abre una PR con los modelos nuevos y un resumen de cambios; la PR no se fusiona sola. Las métricas de sombra marcan **deriva** cuando la probabilidad media se aleja más de ×2 de la frecuencia observada (con al menos 100 casos y 5 eventos).
 
-**Tormentas: zona expuesta y arrastre.** La ficha de cada satélite baja el corte de la zona expuesta con el Kp actual: latitud de corte 60° − 1,5°·(Kp − 2), es decir L ≥ 4 en calma y L ≥ 2,4 con Kp 9. Es una aproximación del orden de lo medido por Leske et al. (2001). El arrastre usa un modelo empírico al estilo de Jacchia (1970): temperatura exosférica según el Kp, perfil isotérmico de oxígeno y F10.7 fijo en 150. A 400 km da ×1,8 con Kp 5, ×2,6 con Kp 7 y ×6 con Kp 9 frente a un día en calma. Es del orden de lo observado en la tormenta Gannon, pero no reemplaza a NRLMSIS ni a JB2008.
+**Tormentas: zona expuesta y arrastre (corregido el 2027-01-01).** La ficha de cada satélite baja el corte de la zona expuesta con el Kp actual: latitud de corte 66° − Kp, es decir L ≥ 5,6 en calma, L ≥ 4 con Kp 6 y L ≥ 3,4 con Kp 9. Sigue lo medido para protones de 29–64 MeV (Smart y Shea 2003); por encima de Kp 6 es una extrapolación y puede quedarse corta en tormentas extremas. El arrastre sale de una tabla calculada con NRLMSIS 2.1 con F10.7 fijo en 150: a 400 km da ×1,4 con Kp 5, ×1,7 con Kp 7 y ×3,4 con Kp 9 frente a un día en calma. Sustituye a la fórmula anterior al estilo de Jacchia, que exageraba mucho por encima de 500 km.
 
-**Satélites expuestos por CME.** Al abrir cualquier CME con riesgo de protones, su ficha lista los satélites activos que quedarían expuestos, agrupados por zona: geoestacionaria, órbita media y alta, órbita baja polar y órbita baja protegida. Cada uno muestra el % del día fuera del escudo magnético y su nivel de riesgo, con la misma regla de la etapa 2 aplicada al nivel de esa CME. Si la CME desató una tormenta, el corte se baja con su Kp máximo. Tiene dos límites: la exposición se calcula con la órbita actual de cada satélite (la fracción depende de la inclinación y la altura, que cambian poco), y se excluyen los satélites lanzados después de la CME. Se pueden resaltar en el globo y abrir su ficha.
+**Satélites expuestos por CME.** Al abrir cualquier CME con riesgo de protones, su ficha lista los satélites activos que quedarían expuestos, agrupados por zona: geoestacionaria, órbita media y alta, órbita baja polar y órbita baja protegida. Cada uno muestra el % del día fuera del escudo magnético y su nivel de riesgo, con la misma regla de la etapa 2 aplicada al nivel de esa CME. El corte usa el Kp de las tormentas en curso en las 24 h tras la erupción, la misma ventana que predice SEP v2; la tormenta que causa la propia CME suele llegar después y se indica en una nota. Tiene dos límites: la exposición se calcula con la órbita actual de cada satélite (la fracción depende de la inclinación y la altura, que cambian poco), y se excluyen los satélites lanzados después de la CME. Se pueden resaltar en el globo y abrir su ficha.
 
 ## Próximos pasos
 

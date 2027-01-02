@@ -62,6 +62,8 @@ La primera ejecución baja ~1,3 GB (GOES, OMNI, DONKI, SWPC) y tarda del orden d
 | `anomalies.py` | Cargadores de NCEI y Flying Laptop, épocas superpuestas y razón de tasas |
 | `pipeline.py` | Un comando: descargas y ejecución de los notebooks |
 
+Aparte, `scripts/drag_table.py` genera la tabla de arrastre de la web con NRLMSIS 2.1. Lleva sus propias dependencias: `uv run --script ml/scripts/drag_table.py`, desde la raíz.
+
 ## Datos (`data/`)
 
 | Carpeta | En git | Contenido |

@@ -58,6 +58,7 @@ Every external source the app or the models use. Rules for all of them:
 | DONKI (CME, FLR, SEP) since 2010-04 | as above | features, hybrid attribution |
 | Flying Laptop SEU log (DaRUS-443, CC BY 4.0) | `https://darus.uni-stuttgart.de/api/access/datafile/548` | anomaly validation (notebook 09) |
 | NGDC spacecraft anomalies (`anom5j`, `tdrs5j`, 1963–1994) | NGDC archive | anomaly validation (notebook 09) |
+| NRLMSIS 2.1 (US Naval Research Laboratory) | Python package `pymsis` 0.13.0, run offline | storm-to-quiet density ratios in `frontend/src/lib/dragTable.json` (`ml/scripts/drag_table.py`). Only the resulting numbers are in the repo |
 
 All raw downloads go to `ml/data/raw/` (git-ignored) and are never edited by hand.
 

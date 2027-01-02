@@ -61,10 +61,11 @@ File: `backend/src/sentinel/sep_v2.json` (`version: sep-v2-rt`, trained 2010–2
 - the real-time variant reaches TSS **0.71**, PR-AUC 0.49;
 - judged with DONKI-linked attribution, TSS is **0.81**;
 - the offline final model: TSS 0.75 [0.59; 0.89], PR-AUC 0.51, BSS 0.30;
-- against SWPC's official forecast: MCC 0.31 vs 0.18; 57 vs 170 false alarms per year.
+- against SWPC's official forecast: MCC 0.31 vs 0.18; 57 vs 170 false alarms per year; ROC-AUC ties. SWPC forecasts days, not CMEs, so it is not like for like;
+- against the speed-only rule (TSS 0.69), the TSS difference is within the uncertainty; the gain is in false alarms (57 vs 256 per year) and PR-AUC.
 
 **Lead time:** it is a ranking after the CME's first analysis, not an early warning.
-- With the first analysis as input, 27 of 38 events start before the prediction exists.
+- With the first analysis as input, 27 of 38 events start before the prediction exists; 9 of 38 are flagged before onset (median 2 h).
 - DONKI's first analysis takes a median of ~12 h.
 
 ## 3. Early flare alert (two passes, on the web)
@@ -99,8 +100,8 @@ Code: `frontend/src/lib/exposure.ts` (matches the Python in notebook [08](../not
 |---|---|
 | Field model | tilted dipole, north geomagnetic pole at **80.8° N, −72.8°** (`DIPOLE`) |
 | L-shell | L = (r / R_E) / (1 − sin²λ_m), where λ_m is the magnetic latitude from the dipole axis and R_E = 6,371.2 km |
-| Open to solar protons (quiet) | **L ≥ 4** (`L_OPEN`) |
-| Storm cutoff | invariant cutoff latitude Λc = 60° − 1.5°·max(Kp − 2, 0) → L_open = 1/cos²Λc (L 4 when Kp ≤ 2, ≈ 2.7 at Kp 7, ≈ 2.4 at Kp 9). Same order as Leske et al. (2001). (`lOpen`) |
+| Open to solar protons (quiet, Kp ≤ 1 or unknown) | **L ≥ 5.6**, invariant latitude 65° (`L_OPEN`) |
+| Storm cutoff | invariant cutoff latitude Λc = 66° − Kp, Kp clamped to 1–9 → L_open = 1/cos²Λc (5.6 at Kp 1, 4.0 at Kp 6, 3.4 at Kp 9). Line through the 29–64 MeV measurements of Smart and Shea (2003), 65° at Kp 1 and 60° at Kp 6; extrapolated above Kp 6. (`cutoffLatitude`, `lOpen`) |
 | Satellite card | SGP4 every **5 min** over **24 h** centred on now; share of samples with L ≥ cutoff, using the current Kp |
 | Satellite risk rule | exposure < **10 %** → low; radiation high and exposure ≥ **50 %** → high; otherwise medium if the radiation is medium or high, low if it is low (`satelliteRisk`) |
 | Radiation level ("now") | the worse of the NOAA S scale mapped to a level (S ≥ 3 → high, S ≥ 1 → medium) and the highest SEP v2 level among CMEs launched in the last 24 h (`lib/status.ts`) |
@@ -110,7 +111,8 @@ Code: `frontend/src/lib/exposure.ts` (matches the Python in notebook [08](../not
 Code: `frontend/src/lib/fleetRisk.ts`, `orbits/exposure.worker.ts`.
 
 - **Profiles:** a worker computes 24 h L-shell profiles for every catalog satellite, **144 steps × 10 min**, once per session and only when a CME card asks for them. The orbits are the current ones.
-- **Cutoff:** L_open from the **max Kp of DONKI storms linked to that CME**; L ≥ 4 if none is linked.
+- **Cutoff:** L_open from the **max Kp of DONKI storms that start within ±24 h of the launch** (`sepWindowKp`), because SEP v2 predicts the 24 h after launch; the quiet cutoff if there is none.
+- **Later storm:** the max Kp of linked storms that start after that window (`laterStormKp`) is shown as a note with its own cutoff; it does not change the list.
 - **Level:** `satelliteRisk(cme.sep_risk.level, fraction)`. A low-risk CME keeps everyone low, still ranked by exposure.
 - **Exclusions:** satellites whose COSPAR launch year is later than the CME's year.
 - **Zones:**
@@ -126,20 +128,21 @@ Code: `frontend/src/lib/fleetRisk.ts`, `orbits/exposure.worker.ts`.
 
 ## 6. Orbital drag
 
-Code: `frontend/src/lib/drag.ts`. A Jacchia (1970)-style empirical model.
+Code: `frontend/src/lib/drag.ts`, which reads `dragTable.json`. The table is made by `ml/scripts/drag_table.py` with **NRLMSIS 2.1** (`pymsis` 0.13.0).
 
-- **Exospheric temperature:** T∞ = 379 + 3.24·F̄10.7 + 1.3·(F10.7 − F̄10.7) + 28·Kp + 0.03·e^Kp (K), with **F10.7 = F̄10.7 = 150** fixed.
-- **Scale height:** H = R·T∞ / (M_O·g(h)), with an atomic oxygen mass of 0.016 kg/mol and g(h) = 9.80665·(R_E/(R_E+h))².
-- **Drag factor:** ρ_storm/ρ_quiet = exp((h − 120 km)·(1/H_quiet − 1/H_storm)), where quiet means Kp **1**. Heights are floored at 200 km; the factor is shown only below 1,000 km.
+- **Table:** ρ(Kp)/ρ(Kp 1) for 28 Kp values (0 to 9 in thirds) and heights of 200–1,000 km every 100 km.
+- **Inputs:** F10.7 = F̄10.7 = **150** fixed; ap from the standard Kp–ap table (400 at Kp 9), sustained in all seven ap inputs.
+- **Average:** latitudes ±75° every 15° (weighted by cos), longitudes every 60°, equinoxes and solstices, 0/6/12/18 UTC.
+- **Interpolation:** linear in Kp and height on the logarithm of the ratio; under 2 % error against NRLMSIS between heights. Heights are clamped to 200–1,000 km; the factor is shown only below 1,000 km.
 
-| Kp | ×N at 400 km | ×N at 550 km |
-|---|---|---|
-| 3 | 1.4 | 1.6 |
-| 5 | 1.8 | 2.4 |
-| 7 | 2.6 | 4.1 |
-| 9 | 6.0 | 14.1 |
+| Kp | ×N at 400 km | ×N at 550 km | ×N at 800 km |
+|---|---|---|---|
+| 3 | 1.2 | 1.2 | 1.2 |
+| 5 | 1.4 | 1.5 | 1.6 |
+| 7 | 1.7 | 2.1 | 2.3 |
+| 9 | 3.4 | 4.9 | 6.7 |
 
-The values are of the order seen during the May 2024 storm. It is **not** NRLMSIS or JB2008.
+With a less active Sun the real increase is larger (×11.6 instead of ×4.9 at 550 km and Kp 9 when F10.7 = 70).
 
 ## 7. NOAA scales and the now card
 
@@ -195,7 +198,7 @@ Code: `backend/src/sentinel/hazard.py`.
 | Kp, G scale | now card | NOAA SWPC Kp; G from the NOAA table | measured / rule |
 | >10 MeV protons, S scale | now card | GOES via SWPC; S from the NOAA table | measured / rule |
 | Drag risk (orbit) | now card | G scale → level (§7) | rule |
-| "Air density ×N at 400 km" | now card | Jacchia-style model with current Kp (§6) | physics |
+| "Air density ×N at 400 km" | now card | NRLMSIS 2.1 table with current Kp (§6) | physics |
 | Radiation risk (electronics) | now card | S scale + SEP v2 of CMEs in the last 24 h (§4) | rule + statistical |
 | Early flare alert (pending/confirmed/withdrawn) | now card | GOES X-ray flares + DONKI FLR + flare models (§3) | statistical |
 | CME speed, half-angle, direction | CME card | DONKI analysis (most accurate) | curated |
@@ -204,7 +207,7 @@ Code: `backend/src/sentinel/hazard.py`.
 | Satellites exposed: counts, zones, % per satellite, level | CME card | fleet risk (§5) | physics + rule |
 | "% of the day" exposed, 24 h strip, current L | satellite card | dipole exposure (§4) | physics |
 | "Exposed region widens to L ≥ x" | satellite and CME cards | Kp cutoff (§4) | physics |
-| "Drag now ×N" | satellite card (below 1,000 km) | Jacchia-style model at the satellite's height (§6) | physics |
+| "Drag now ×N" | satellite card (below 1,000 km) | NRLMSIS 2.1 table at the satellite's height (§6) | physics |
 | Risk to this satellite (now / from this CME) | satellite card | `satelliteRisk` (§4) | rule |
 | Aurora ovals | globe | Kp (§7) | rule |
 | Freshness badges | everywhere data is live | `sources[...]` timestamps vs §7 limits | measured |
@@ -217,7 +220,11 @@ What the app does **not** claim:
 - **No percentages** for the SEP risk until shadow mode confirms the calibration (≥ 20 new events).
 - **Not an early warning for CMEs.** SEP v2 ranks risk after DONKI's first analysis. The flare alert is the early part and is labelled "not confirmed" until located.
 - **No intensity** (S1 vs S3) and **no ≥100 MeV** forecast: tested, no better than climatology.
-- **Approximate geometry:** the dipole underestimates exposure during storms, so the Kp cutoff only corrects part of it. Past positions use current TLEs. The CME cone is a sketch of DONKI's parameters.
-- **Approximate drag:** fixed F10.7, isothermal oxygen profile; order of magnitude only.
+- **Approximate geometry:** a tilted dipole with a cutoff by Kp, measured up to Kp 6 and extrapolated above. In the most extreme storms it can understate exposure. Past positions use current TLEs. The CME cone is a sketch of DONKI's parameters.
+- **Approximate drag:** NRLMSIS global mean at a fixed F10.7 of 150; understated when the Sun is less active.
+- **Exposure per CME covers its first 24 h.** The storm that CME causes usually arrives later and is shown as a note.
+- **The test years were reused.** 2023 → July 2026 served notebooks 06 and 11–14, and Platt was fitted on 2023–2024. The 2027 shadow log is the clean confirmation.
+- **Label circularity:** without a DONKI link, an event is credited to the fastest CME, and speed is a feature, so its importance is inflated.
+- **Anomaly p-values are too small.** The tests behind TDRS-1 (p = 7·10⁻⁵⁹) and Flying Laptop treat upsets as independent, but they cluster by event. The ratio (2.2×) is the useful figure, and Flying Laptop's rests on 9 days of one month.
 - **Not covered:** electron charging, trapped protons in the SAA, and galactic cosmic rays.
 - **Model drift:** the velocity scale in DONKI changed in cycle 25, with 2–3× more "≥ 1000 km/s" CMEs per unit of activity. This is watched by the drift flag.

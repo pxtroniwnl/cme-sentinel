@@ -2,7 +2,6 @@ import { positionsEcf, type SatEntry } from "../orbits/propagate";
 import type { Level } from "./status";
 
 export const DIPOLE = { lat: 80.8, lon: -72.8 };
-export const L_OPEN = 4;
 const RE_M = 6_371_200;
 const DEG = Math.PI / 180;
 const AXIS = [
@@ -28,11 +27,15 @@ export function exposureProfile(entry: SatEntry, startMs: number, hours = 24, st
   return out;
 }
 
-export function lOpen(kp: number | null | undefined): number {
-  const k = Math.min(Math.max(kp ?? 0, 0), 9);
-  const cutoffDeg = 60 - 1.5 * Math.max(k - 2, 0);
-  return 1 / Math.cos(cutoffDeg * DEG) ** 2;
+export function cutoffLatitude(kp: number | null | undefined): number {
+  return 66 - Math.min(Math.max(kp ?? 1, 1), 9);
 }
+
+export function lOpen(kp: number | null | undefined): number {
+  return 1 / Math.cos(cutoffLatitude(kp) * DEG) ** 2;
+}
+
+export const L_OPEN = lOpen(null);
 
 export function exposureFraction(ls: Float64Array, open = L_OPEN): number | null {
   let valid = 0;
