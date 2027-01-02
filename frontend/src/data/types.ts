@@ -73,7 +73,7 @@ export interface SpaceWeatherPayload {
   status: { g: number; s: number; storm: boolean; sep: boolean };
   flare_alert?: FlareAlert | null;
   generated_at: string;
-  sources: Record<"swpc_wind" | "swpc_mag" | "swpc_kp" | "swpc_protons", SourceStatus>;
+  sources: Record<"swpc_wind" | "swpc_mag" | "swpc_kp" | "swpc_protons", SourceStatus> & { swpc_xray?: SourceStatus };
 }
 
 export interface CmeEvent {

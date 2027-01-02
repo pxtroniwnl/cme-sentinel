@@ -85,9 +85,12 @@ def spaceweather_payload(fetch: Callable[[str], object] = default_fetch,
                          now: Callable[[], datetime] = utcnow) -> dict:
     t = now()
     data, sources = {}, {}
+    with ThreadPoolExecutor(len(SWPC) + 1) as ex:
+        feeds = {name: ex.submit(fetch, url) for name, url in SWPC.items()}
+        alert = ex.submit(flare_alert_payload, fetch, t)
     for name, url in SWPC.items():
         try:
-            rows = fetch(url)
+            rows = feeds[name].result()
             if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
                 raise SourceError(f"{url}: respuesta no es una lista de objetos")
             live = [r for r in rows if r.get("active")] if name in ("swpc_wind", "swpc_mag") else rows
@@ -100,22 +103,23 @@ def spaceweather_payload(fetch: Callable[[str], object] = default_fetch,
             sources[name] = _status(t, False, error=str(e))
     out = build_spaceweather(data["swpc_wind"], data["swpc_mag"], data["swpc_kp"], data["swpc_protons"])
     out["generated_at"] = _iso(t)
+    out["flare_alert"], sources["swpc_xray"] = alert.result()
     out["sources"] = sources
-    out["flare_alert"] = flare_alert_payload(fetch, t)
     return out
 
 
-def flare_alert_payload(fetch: Callable[[str], object], t: datetime) -> dict | None:
+def flare_alert_payload(fetch: Callable[[str], object], t: datetime) -> tuple[dict | None, dict]:
     try:
         rows = fetch(XRAY_URL)
-        if not isinstance(rows, list):
-            return None
+        if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+            raise SourceError(f"{XRAY_URL}: respuesta no es una lista de objetos")
         day = t.date()
         donki, src = _donki(fetch, "FLR", sep.normalize_flares, (day - timedelta(days=2)).isoformat(), day.isoformat(), t)
-        return sep.flare_alert(rows, donki if src["ok"] else [], sep.load_model(sep.FLARE_MODEL_PATH),
-                               sep.load_model(sep.FLARE_LOC_MODEL_PATH), t)
-    except (SourceError, ValueError, TypeError, KeyError, AttributeError):
-        return None
+        alert = sep.flare_alert(rows, donki if src["ok"] else [], sep.load_model(sep.FLARE_MODEL_PATH),
+                                sep.load_model(sep.FLARE_LOC_MODEL_PATH), t)
+        return alert, _status(t, True, _newest([r for r in rows if r.get("max_time")], "max_time"))
+    except (SourceError, ValueError, TypeError, KeyError, AttributeError) as e:
+        return None, _status(t, False, error=str(e))
 
 
 def donki_fetch(url: str, timeout: float = 60):
